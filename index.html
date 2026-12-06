@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F1E8">
+<title>PETOGRAPH 페토그래프 — 반려동물 사진 달력 시안</title>
+<meta name="description" content="지금 이 순간 찍은 강아지·고양이 사진만 쌓이는 감성 사진 달력, PETOGRAPH 모바일 시안">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--sand:#E8DCCB;--terra:#B4532E;--terra-soft:#F1D9CC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E9DFD0;font-family:'Noto Sans KR',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 12px}
+.caption{font-size:13px;color:var(--muted);text-align:center;line-height:1.5;max-width:430px}
+.phone{position:relative;width:100%;max-width:400px;height:min(860px,calc(100dvh - 90px));background:var(--paper);border-radius:40px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(59,42,32,.22),0 0 0 10px #2B211B}
+@media (max-width:520px){
+ body{background:var(--paper)}
+ .stage{padding:0;gap:0;justify-content:flex-start}
+ .caption{display:none}
+ .phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}
+}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 12px 6px 18px;flex:none}
+.logo{display:flex;align-items:center;gap:8px}
+.logo b{font:700 21px 'Fraunces',serif;letter-spacing:.14em}
+.ic{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;border-radius:22px}
+.ic:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(10px + env(safe-area-inset-bottom))}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:10.5px;color:var(--muted);padding:4px 0;min-height:48px;justify-content:flex-end}
+.nv.on{color:var(--ink);font-weight:700}
+.shoot{flex:1;display:flex;justify-content:center;border:0;background:none;padding:0}
+.shoot span{width:54px;height:54px;border-radius:18px;background:var(--terra);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(180,83,46,.35)}
+.serif{font-family:'Gowun Batang',serif}
+.ph{display:block;width:100%;height:100%;object-fit:cover;background:#E8D3B8}
+.ph-fb{width:100%;height:100%;background:#E8D3B8;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px}
+/* stories */
+.stories{display:flex;gap:14px;padding:6px 16px 12px;overflow-x:auto;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0}
+.ring{width:64px;height:64px;border-radius:32px;padding:3px;background:var(--terra)}
+.ring.off{background:#D8CBB8}
+.ring>div{width:100%;height:100%;border-radius:50%;border:2px solid var(--paper);overflow:hidden}
+.story span{font-size:11px;white-space:nowrap}
+/* post */
+.post{border-top:1px solid var(--line);padding-bottom:14px}
+.phead{display:flex;align-items:center;gap:10px;padding:12px 16px 10px}
+.av{width:36px;height:36px;border-radius:18px;overflow:hidden;flex:none}
+.pmeta{flex:1;min-width:0;display:flex;flex-direction:column}
+.pmeta b{font-size:14px}
+.pmeta small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:700;color:var(--terra);border:1px solid #E3B9A2;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.pimg{position:relative;aspect-ratio:4/5;background:#E8D3B8}
+.stampdate{position:absolute;right:12px;bottom:12px;font:500 13px 'Fraunces',serif;color:#FFB15C;letter-spacing:.08em;text-shadow:0 0 6px rgba(255,140,40,.55)}
+.acts{display:flex;align-items:center;padding:4px 6px 0}
+.kkuk{height:44px;padding:0 10px;border:0;background:none;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.kkuk.on{color:var(--terra)}
+.ptext{padding:0 16px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
+.tags{color:var(--terra);font-size:13px}
+.sub{font-size:12px;color:var(--muted)}
+/* calendar */
+.pethead{display:flex;align-items:center;gap:14px;padding:6px 18px 12px}
+.bigav{width:76px;height:76px;border-radius:38px;padding:3px;background:var(--terra);flex:none}
+.bigav>div{width:100%;height:100%;border-radius:50%;border:3px solid var(--paper);overflow:hidden}
+.stats{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.stats b{display:block;font:700 18px 'Gowun Batang',serif}
+.stats small{font-size:11px;color:var(--muted);white-space:nowrap}
+.chips{display:flex;gap:8px;padding:0 16px 12px}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:1.5px solid #D8CBB8;background:var(--card);font-size:13px;font-weight:700;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 6px 18px}
+.mhead h2{margin:0;font:700 20px 'Gowun Batang',serif}
+.mhead small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 12px}
+.wk{font-size:11px;color:var(--muted);text-align:center;margin-bottom:4px}
+.cell{aspect-ratio:1/1;border-radius:10px;position:relative;overflow:hidden;background:#EFE6D8;border:0;padding:0;font-family:inherit}
+.cell.blank{background:none}
+.cell.future{background:transparent;border:1px dashed #E3D6C3}
+.cell .d{position:absolute;left:5px;top:3px;font-size:10px;font-weight:700;color:var(--muted);z-index:2}
+.cell.has .d{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.cell .n{position:absolute;right:3px;top:3px;min-width:17px;height:17px;border-radius:9px;background:var(--terra);color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;z-index:2;padding:0 4px}
+.cell.today{box-shadow:0 0 0 2.5px var(--ink)}
+.note{margin:14px 16px 18px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.note .th{width:54px;height:54px;border-radius:10px;overflow:hidden;flex:none}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(43,33,27,.5);display:flex;flex-direction:column;justify-content:flex-end;z-index:20}
+.sheet{background:var(--paper);border-radius:28px 28px 0 0;max-height:82%;overflow-y:auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0;font:700 21px 'Gowun Batang',serif}
+.dayphoto{margin-top:14px;background:var(--card);border-radius:18px;overflow:hidden}
+.dayphoto .img{aspect-ratio:4/3}
+.dayphoto .cap{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.pill{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--terra-soft);color:#8F3F22}
+.btn{height:52px;border-radius:26px;border:0;font-size:15px;font-weight:700;padding:0 18px}
+.btn.pri{background:var(--terra);color:#FFFBF5}
+.btn.sec{background:var(--card);border:1.5px solid #D8CBB8}
+.btn.dark{background:var(--ink);color:#FFFBF5}
+/* camera */
+.cam{position:absolute;inset:0;background:#15100D;color:#FFFBF5;z-index:30;display:flex;flex-direction:column}
+.cam .bar{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 12px 8px}
+.live{display:flex;align-items:center;gap:6px;background:#2B211B;padding:8px 12px;border-radius:20px;font:700 12px 'Noto Sans KR',sans-serif}
+.live i{width:8px;height:8px;border-radius:4px;background:#FF5A3C;display:block}
+.vf{flex:1;margin:0 12px;border-radius:24px;overflow:hidden;position:relative;background:#2B211B;display:flex;align-items:center;justify-content:center}
+.vf video,.vf img{width:100%;height:100%;object-fit:cover}
+.vf .msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-size:14px;line-height:1.6;color:#E8DCCB}
+.shutter{width:80px;height:80px;border-radius:40px;border:5px solid #FFFBF5;background:var(--terra);padding:0}
+.camfoot{padding:18px 24px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}
+.camfoot small{font-size:12px;color:#BDAE9C}
+.review{position:absolute;inset:0;background:var(--paper);color:var(--ink);z-index:31;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.polar{background:var(--card);padding:10px 10px 14px;border-radius:4px;box-shadow:0 4px 14px rgba(59,42,32,.15);transform:rotate(-1.2deg)}
+.polar .img{aspect-ratio:4/5;position:relative;overflow:hidden}
+.checks{background:var(--card);border-radius:16px;padding:4px 14px}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk:last-child{border-bottom:0}
+.dot{width:22px;height:22px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:#E8DCCB;color:#fff;font-size:12px;font-weight:700}
+.dot.ok{background:#2F8F5B}
+.inp{height:48px;border-radius:14px;border:1.5px solid #D8CBB8;background:#fff;padding:0 14px;font:15px 'Noto Sans KR',sans-serif;width:100%;color:var(--ink)}
+/* swap */
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.env{width:160px;height:118px;border-radius:8px;background:#E3B9A2;position:relative;margin:24px 0 18px;transform:rotate(-3deg);box-shadow:0 8px 20px rgba(180,83,46,.25)}
+.env:before{content:"";position:absolute;inset:0;background:linear-gradient(155deg,transparent 49.5%,#D9A98A 50%) , linear-gradient(205deg,transparent 49.5%,#D9A98A 50%);opacity:.6}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:22px;background:var(--terra);display:flex;align-items:center;justify-content:center}
+.stick{height:36px;padding:0 12px;border-radius:18px;border:1.5px solid #D8CBB8;background:var(--card);font-size:13px}
+.stick.on{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:700}
+/* card */
+.sc{width:240px;aspect-ratio:9/16;border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;gap:10px;position:relative;box-shadow:0 12px 30px rgba(59,42,32,.2);background:#F3E6D6;overflow:hidden}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:13px;z-index:50;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
+.credit a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="caption"><b>PETOGRAPH 페토그래프</b> 모바일 시안 · 휴대폰으로 열면 카메라로 직접 찍어 달력에 올려볼 수 있어요</p>
+  <div class="phone" id="phone">
+    <header class="top">
+      <div class="logo" aria-label="PETOGRAPH">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="#3B2A20" stroke-width="2.4"/><circle cx="16" cy="16" r="10" fill="#B4532E"/><g fill="#FFFBF5"><ellipse cx="16" cy="18.4" rx="3.6" ry="3"/><circle cx="11.6" cy="14.4" r="1.45"/><circle cx="14.4" cy="12.2" r="1.45"/><circle cx="17.6" cy="12.2" r="1.45"/><circle cx="20.4" cy="14.4" r="1.45"/></g></svg>
+        <b>PETOGRAPH</b>
+      </div>
+      <div style="display:flex">
+        <button class="ic" aria-label="받은 꾹" onclick="toast('받은 꾹 알림은 준비 중이에요')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg></button>
+        <button class="ic" aria-label="사진 교환" onclick="go('swap')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg></button>
+      </div>
+    </header>
+    <main id="view"></main>
+    <nav aria-label="메뉴">
+      <button class="nv" data-t="feed" onclick="go('feed')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>홈</button>
+      <button class="nv" data-t="cal" onclick="go('cal')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</button>
+      <button class="shoot" aria-label="지금 찍기" onclick="openCam()"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg></span></button>
+      <button class="nv" data-t="swap" onclick="go('swap')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg>교환</button>
+      <button class="nv" data-t="card" onclick="go('card')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>공유</button>
+    </nav>
+    <div id="layer"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- 사진 (Unsplash 무료 라이선스) ---------- */
+const PH = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=70&auto=format&fit=crop`;
+const IMG = {
+  k1:'1736102764192-14a41c66301d', k2:'1562176546-95420556c872', k3:'1737472461913-8c5daa91942d', k4:'1577175825592-199971058239', k5:'1576457664307-dcb8e6216616',
+  n1:'1659627486747-cd6d95bca782', n2:'1583120513418-c078286682f4', n3:'1557162368-e650b8e267ea', n4:'1534262822984-60dc28435e56',
+  bori:'1681541017501-d7c06092f3bb', mong:'1735956841141-476e898e8a14', seolgi:'1757617941756-8ff50cdc2ee1', cheese:'1767740667991-6f707b1db78f', mango:'1718133461272-2a13c58db912'
+};
+function img(src, alt, w){
+  const url = src.startsWith('data:') ? src : PH(IMG[src] || src, w || 600);
+  return `<img class="ph" src="${url}" alt="${esc(alt||'')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;ph-fb&quot;>사진</div>'">`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- 데이터 ---------- */
+const PETS = {
+  kongi:{name:'콩이', kind:'말티푸 · 3살', together:'함께한 지 413일', pics:['k1','k2','k3','k4','k5'],
+    memos:['산책 가자고 현관에서 대기 중','간식 앞에서 얌전히 기다리기','햇살 맞으며 꾸벅꾸벅','새 장난감 첫 개시','목욕 후 뽀송뽀송','이불 속에서 안 나오는 중'], tags:['행복','산책','졸림','장난','목욕','졸림']},
+  nabi:{name:'나비', kind:'치즈냥 · 5살', together:'함께한 지 1,102일', pics:['n1','n2','n3','n4'],
+    memos:['창가 햇살 독차지','박스는 언제나 옳다','사냥 놀이 삼매경','낮잠 세 번째 타임','츄르 앞 초집중'], tags:['졸림','장난','행복','졸림','간식']}
+};
+const TIMES = ['오전 8:12','오후 1:40','오후 3:12','오후 6:05','오후 9:30'];
+const now = new Date();
+const TODAY = {y:now.getFullYear(), m:now.getMonth(), d:now.getDate()};
+let S = { tab:'feed', pet:'kongi', y:TODAY.y, m:TODAY.m, kkuk:{}, swapOpen:false, swapIdx:0, sticker:-1, swapStamped:false, cardT:0 };
+
+let mine = [];
+try { mine = JSON.parse(localStorage.getItem('petograph_mine')||'[]'); } catch(e) { mine = []; }
+function saveMine(){ try{ localStorage.setItem('petograph_mine', JSON.stringify(mine.slice(-12))); }catch(e){ /* 저장 공간 부족 시 무시 */ } }
+
+function seed(n){ let x = Math.sin(n*9301+49297)*233280; return x - Math.floor(x); }
+function entriesFor(petKey, y, m, d){
+  const p = PETS[petKey];
+  const own = mine.filter(e=>e.pet===petKey && e.y===y && e.m===m && e.d===d).map(e=>({src:e.src, memo:e.memo||'방금 찍은 사진', tag:e.tag, time:e.time, mine:true}));
+  const isPast = (y<TODAY.y) || (y===TODAY.y && m<TODAY.m) || (y===TODAY.y && m===TODAY.m && d<TODAY.d);
+  let sample = [];
+  if (isPast){
+    const r = seed((petKey==='kongi'?1:7)*1000 + y*40 + m*31 + d);
+    const n = r < .28 ? 0 : r < .72 ? 1 : r < .9 ? 2 : 3;
+    for (let k=0;k<n;k++){ const i = (d*3+k+m)%p.pics.length; const j=(d+k)%p.memos.length; sample.push({src:p.pics[i], memo:p.memos[j], tag:p.tags[j], time:TIMES[(k*2+d)%TIMES.length]}); }
+  }
+  return own.concat(sample);
+}
+function monthStats(petKey,y,m){
+  const days = new Date(y,m+1,0).getDate(); let c=0, dd=0;
+  for(let d=1;d<=days;d++){ const e=entriesFor(petKey,y,m,d); if(e.length){dd++; c+=e.length;} }
+  return {c,dd};
+}
+function streak(petKey){
+  let s=0; const t=new Date(TODAY.y,TODAY.m,TODAY.d);
+  if(!entriesFor(petKey,TODAY.y,TODAY.m,TODAY.d).length) t.setDate(t.getDate()-1);
+  while(s<400){ if(entriesFor(petKey,t.getFullYear(),t.getMonth(),t.getDate()).length){s++; t.setDate(t.getDate()-1);} else break; }
+  return s;
+}
+
+/* ---------- 화면 ---------- */
+const PAW = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="5.8" cy="9.5" r="2"/><circle cx="9.6" cy="6.4" r="2"/><circle cx="14.4" cy="6.4" r="2"/><circle cx="18.2" cy="9.5" r="2"/></g></svg>';
+const PAW_O = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="5.8" cy="9.5" r="2"/><circle cx="9.6" cy="6.4" r="2"/><circle cx="14.4" cy="6.4" r="2"/><circle cx="18.2" cy="9.5" r="2"/></svg>';
+const FEED = [
+  {id:'bori', name:'보리와 콩떡', who:'포메 남매 · 마포구', ago:'14분 전', days:214, cap:'둘이 오늘도 레슬링 한 판. 승자는 언제나 동생', tags:'#장난 #산책', k:128, c:12},
+  {id:'seolgi', name:'설기', who:'터키시 앙고라 · 수원시', ago:'38분 전', days:87, cap:'블라인드 사이로 들어온 햇살 줄무늬', tags:'#졸림 #햇살', k:342, c:27},
+  {id:'mong', name:'몽이', who:'버니두들 · 성남시', ago:'1시간 전', days:31, cap:'처음 맞이하는 겨울, 바닥이 제일 따뜻해', tags:'#행복 #아기강아지', k:96, c:8},
+  {id:'cheese', name:'치즈', who:'코리안숏헤어 · 대구 중구', ago:'2시간 전', days:502, cap:'오후 세 시의 일광욕 루틴', tags:'#졸림 #일상', k:211, c:15}
+];
+function dateStamp(){ const y=String(TODAY.y).slice(2), m=String(TODAY.m+1).padStart(2,' '), d=String(TODAY.d).padStart(2,' '); return `'${y} ${m} ${d}`; }
+
+function vFeed(){
+  const st = [['kongi','내 콩이','k1', !!entriesFor('kongi',TODAY.y,TODAY.m,TODAY.d).length],['bori','보리','bori',true],['seolgi','설기','seolgi',true],['mong','몽이','mong',true],['cheese','치즈','cheese',false],['nabi','내 나비','n1',!!entriesFor('nabi',TODAY.y,TODAY.m,TODAY.d).length]];
+  let h = `<div class="stories">${st.map(([k,n,src,on])=>`<button class="story" onclick="${k==='kongi'||k==='nabi'?`S.pet='${k}';go('cal')`:`toast('${n}의 오늘 사진 모아보기는 준비 중이에요')`}"><div class="ring ${on?'':'off'}"><div>${img(src,n,160)}</div></div><span>${n}</span></button>`).join('')}</div>`;
+  const myPosts = mine.slice().reverse().slice(0,3).map(e=>({own:true, src:e.src, name:PETS[e.pet].name, who:PETS[e.pet].kind+' · 나', ago:'방금 전', days:streak(e.pet), cap:e.memo||'오늘의 한 장', tags:'#'+e.tag, k:0, c:0, key:'m'+e.ts}));
+  const list = myPosts.concat(FEED.map(f=>({...f, src:f.id, key:f.id})));
+  h += list.map(p=>{
+    const on = !!S.kkuk[p.key];
+    return `<article class="post">
+      <div class="phead"><div class="av">${img(p.src,p.name,100)}</div><div class="pmeta"><b>${esc(p.name)}</b><small>${esc(p.who)} · ${p.ago}</small></div><span class="badge">${p.days}일째 기록</span></div>
+      <div class="pimg">${img(p.src,p.name+' 사진',800)}<span class="stampdate">${dateStamp()}</span></div>
+      <div class="acts"><button class="kkuk ${on?'on':''}" onclick="S.kkuk['${p.key}']=!S.kkuk['${p.key}'];render()" aria-pressed="${on}">${on?PAW:PAW_O} 꾹 ${p.k+(on?1:0)}</button>
+        <button class="ic" aria-label="댓글" onclick="toast('댓글은 준비 중이에요')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+        <button class="ic" aria-label="공유" onclick="go('card')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
+      <div class="ptext"><span><b>${esc(p.name)}</b> ${esc(p.cap)}</span><span class="tags">${esc(p.tags)}</span>${p.c?`<span class="sub">댓글 ${p.c}개 모두 보기</span>`:'<span class="sub">지금 찍은 사진 · 실시간 촬영 확인됨</span>'}</div>
+    </article>`;}).join('');
+  h += `<p class="credit">시안용 사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> 무료 라이선스</p>`;
+  return h;
+}
+
+function vCal(){
+  const p = PETS[S.pet], y=S.y, m=S.m;
+  const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
+  const ms = monthStats(S.pet,y,m);
+  let total=0, recDays=0; // 누적(최근 12개월)
+  for(let i=0;i<12;i++){ const dt=new Date(TODAY.y,TODAY.m-i,1); const s=monthStats(S.pet,dt.getFullYear(),dt.getMonth()); total+=s.c; recDays+=s.dd; }
+  let cells = '';
+  for(let i=0;i<first;i++) cells += '<div class="cell blank"></div>';
+  for(let d=1; d<=days; d++){
+    const e = entriesFor(S.pet,y,m,d);
+    const isToday = y===TODAY.y && m===TODAY.m && d===TODAY.d;
+    const future = (y>TODAY.y)||(y===TODAY.y&&m>TODAY.m)||(y===TODAY.y&&m===TODAY.m&&d>TODAY.d);
+    if(e.length) cells += `<button class="cell has ${isToday?'today':''}" onclick="openDay(${d})" aria-label="${m+1}월 ${d}일 사진 ${e.length}장">${img(e[0].src,'',200)}<span class="d">${d}</span>${e.length>1?`<span class="n">${e.length}</span>`:''}</button>`;
+    else cells += `<div class="cell ${future?'future':''} ${isToday?'today':''}"><span class="d">${d}</span></div>`;
+  }
+  const lastYear = entriesFor(S.pet,TODAY.y-1,TODAY.m,TODAY.d)[0] || entriesFor(S.pet,TODAY.y-1,TODAY.m,TODAY.d-1)[0];
+  const thisMonth = y===TODAY.y && m===TODAY.m;
+  return `
+  <div class="chips">${Object.keys(PETS).map(k=>`<button class="chip ${S.pet===k?'on':''}" onclick="S.pet='${k}';render()">${k==='kongi'?'강아지':'고양이'} ${PETS[k].name}</button>`).join('')}<button class="chip" aria-label="반려동물 추가" onclick="toast('반려동물 추가는 준비 중이에요')">+</button></div>
+  <div class="pethead"><div class="bigav"><div>${img(p.pics[0],p.name,200)}</div></div>
+    <div style="flex:1;min-width:0"><div style="font:700 22px 'Gowun Batang',serif">${p.name} <span style="font:400 12px 'Noto Sans KR',sans-serif;color:#7A6352">${p.kind}</span></div><div class="sub" style="margin:2px 0 8px">${p.together} · ${streak(S.pet)}일 연속 기록 중</div>
+    <div class="stats"><div><b>${total}</b><small>사진</small></div><div><b>${recDays}</b><small>기록한 날</small></div><div><b>${streak(S.pet)}</b><small>연속</small></div></div></div></div>
+  <div class="mhead"><div><h2>${y}년 ${m+1}월</h2><small>사진 ${ms.c}장 · 기록한 날 ${ms.dd}일</small></div>
+    <div style="display:flex;gap:4px"><button class="ic" aria-label="이전 달" onclick="mv(-1)">‹</button><button class="ic" aria-label="다음 달" onclick="mv(1)" ${thisMonth?'disabled style="opacity:.3"':''}>›</button></div></div>
+  <div class="wk"><span style="color:#B4532E">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="grid">${cells}</div>
+  ${lastYear?`<button class="note" style="width:calc(100% - 32px);text-align:left;font:inherit" onclick="toast('1년 전 오늘 모아보기는 준비 중이에요')"><div class="th">${img(lastYear.src,'',160)}</div><div style="flex:1;min-width:0"><div class="pill" style="margin-bottom:4px">1년 전 오늘</div><div style="font:400 14px 'Gowun Batang',serif">${esc(lastYear.memo)}</div></div></button>`:''}
+  <p class="credit">사진이 있는 날짜를 누르면 그날 사진을 모아볼 수 있어요</p>`;
+}
+function mv(k){ const d=new Date(S.y,S.m+k,1); if(d>new Date(TODAY.y,TODAY.m,1)) return; S.y=d.getFullYear(); S.m=d.getMonth(); render(); }
+function openDay(d){
+  const e = entriesFor(S.pet,S.y,S.m,d);
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${S.m+1}월 ${d}일 사진">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${S.m+1}월 ${d}일 · ${e.length}장</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">닫기</button></div>
+    ${e.map(x=>`<div class="dayphoto"><div class="img">${img(x.src,'',800)}</div><div class="cap"><span class="sub">${x.time} 촬영 · 실시간 인증됨${x.mine?' · 내가 방금 올림':''}</span><span class="serif" style="font-size:15px">${esc(x.memo)}</span><span class="pill">#${esc(x.tag)}</span></div></div>`).join('')}
+  </div></div>`);
+}
+
+const STRANGERS = [
+  {src:'mango', name:'망고', who:'치즈냥 · 부산', time:'오늘 오후 2:47', memo:'창가 햇살 독차지 중'},
+  {src:'cheese', name:'치즈', who:'코리안숏헤어 · 대구', time:'오늘 오후 1:05', memo:'우리 집 고양이 루틴: 밥, 낮잠, 낮잠'},
+  {src:'mong', name:'몽이', who:'버니두들 · 성남', time:'오늘 오전 11:20', memo:'처음 맞는 겨울이 신기한 아기'}
+];
+function vSwap(){
+  const posted = !!(entriesFor('kongi',TODAY.y,TODAY.m,TODAY.d).some(e=>e.mine) || entriesFor('nabi',TODAY.y,TODAY.m,TODAY.d).some(e=>e.mine));
+  const s = STRANGERS[S.swapIdx % STRANGERS.length];
+  if(!S.swapOpen){
+    return `<div class="center" style="padding:8px 24px 24px">
+      <h2 class="serif" style="margin:6px 0 6px;font-size:22px">사진 교환</h2>
+      <p class="sub" style="margin:0;line-height:1.6;font-size:13px">오늘 사진을 올리면, 어딘가에 사는 낯선 친구의<br>오늘 사진 한 장이 편지처럼 도착해요</p>
+      <div class="env"><div class="seal">${'<span style="color:#FFFBF5;display:flex">'+PAW+'</span>'}</div></div>
+      <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:4px">${posted?'낯선 친구의 사진이 도착했어요':'편지 한 통이 기다리고 있어요'}</div>
+      <p class="sub" style="margin:0 0 18px">${posted?'어디에서 온 친구일까요?':'오늘 우리 아이 사진을 올리면 열 수 있어요'}</p>
+      ${posted?`<button class="btn pri" style="width:100%" onclick="S.swapOpen=true;render()">편지 열어보기</button>`
+              :`<button class="btn pri" style="width:100%" onclick="openCam()">오늘 사진 먼저 찍기</button><button class="btn sec" style="width:100%;margin-top:8px" onclick="S.swapOpen=true;render()">시안이니까 그냥 열어보기</button>`}
+      <div style="width:100%;margin-top:18px;background:#FFFBF5;border-radius:18px;padding:14px;display:flex;justify-content:space-around">
+        <div><b class="serif" style="font-size:20px">37</b><div class="sub" style="font-size:11px">만난 친구</div></div>
+        <div><b class="serif" style="font-size:20px">12</b><div class="sub" style="font-size:11px">지역</div></div>
+        <div><b class="serif" style="font-size:20px">5</b><div class="sub" style="font-size:11px">이웃이 된 친구</div></div></div>
+      <p class="credit" style="margin-top:8px">모르는 사람과는 정해진 스티커로만 답장해요 · 위치는 시/구 단위까지만</p>
+    </div>`;
+  }
+  const L = ['너무 귀여워요','우리 애랑 닮았어요','햇살 최고','내일도 보고 싶어요'];
+  return `<div style="padding:6px 18px 24px;display:flex;flex-direction:column;gap:12px">
+    <div class="polar"><div class="img">${img(s.src,s.name,800)}${S.swapStamped?`<span style="position:absolute;right:12px;bottom:12px;width:66px;height:66px;border-radius:33px;border:3px solid #B4532E;color:#B4532E;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);background:rgba(255,251,245,.85)">${PAW}</span>`:''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:10px 4px 2px"><span class="serif" style="font-size:18px;font-weight:700">${s.name} <span style="font:400 12px 'Noto Sans KR',sans-serif;color:#7A6352">${s.who}</span></span><span class="sub" style="font-size:11px">${s.time}</span></div>
+      <div class="serif" style="padding:0 4px;font-size:15px">${s.memo}</div></div>
+    <span class="sub" style="font-weight:700">스티커로 답장하기</span>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${L.map((l,i)=>`<button class="stick ${S.sticker===i?'on':''}" onclick="S.sticker=${i};render();toast('${s.name}에게 스티커를 보냈어요')">${l}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px"><button class="btn ${S.swapStamped?'dark':'pri'}" style="flex:1" onclick="S.swapStamped=!S.swapStamped;render()">${S.swapStamped?'꾹 보냈어요':'꾹 보내기'}</button><button class="btn sec" style="flex:1" onclick="toast('이웃 신청을 보냈어요')">이웃 신청</button></div>
+    <button class="btn sec" onclick="S.swapIdx++;S.swapStamped=false;S.sticker=-1;render()">다른 편지 열어보기 (시안용)</button>
+    <button style="border:0;background:none;font-size:12px;color:#7A6352;height:36px" onclick="toast('신고가 접수되었어요')">신고하기</button>
+  </div>`;
+}
+
+function vCard(){
+  const T = [['이번 달 달력','#F3E6D6'],['1년 전 오늘','#F6E3D3'],['올해 결산','#EFDCCB'],['함께한 날','#F4E4CF']];
+  const p = PETS.kongi, t = S.cardT;
+  let body = '';
+  if(t===0){
+    const first=new Date(TODAY.y,TODAY.m,1).getDay(), days=new Date(TODAY.y,TODAY.m+1,0).getDate(); let g='';
+    for(let i=0;i<first;i++) g+='<div></div>';
+    for(let d=1;d<=days;d++){ const e=entriesFor('kongi',TODAY.y,TODAY.m,d); g+= `<div style="aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:${e.length?'#E8D3B8':'rgba(255,255,255,.6)'}">${e.length?img(e[0].src,'',120):''}</div>`; }
+    const ms = monthStats('kongi',TODAY.y,TODAY.m);
+    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">${TODAY.y} · ${String(TODAY.m+1).padStart(2,'0')}</div><div class="serif" style="font-size:22px;font-weight:700">콩이의 ${TODAY.m+1}월</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px">${g}</div><div class="sub" style="font-size:11px">${ms.dd}일 기록 · 사진 ${ms.c}장</div>`;
+  } else if(t===1){
+    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">ONE YEAR AGO</div><div class="serif" style="font-size:22px;font-weight:700">작년 오늘, 그리고 오늘</div><div style="display:flex;flex-direction:column;gap:8px;flex:1"><div style="flex:1;border-radius:12px;overflow:hidden">${img('k4','',500)}</div><div style="flex:1;border-radius:12px;overflow:hidden">${img('k1','',500)}</div></div><div class="serif" style="font-size:13px">일 년 사이 이만큼 컸어요</div>`;
+  } else if(t===2){
+    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">${TODAY.y} RECAP</div><div class="serif" style="font-size:22px;font-weight:700">콩이와 함께한 ${TODAY.y}</div><div style="height:150px;border-radius:12px;overflow:hidden">${img('k3','',500)}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${[['168일','기록한 날'],['286장','올린 사진'],['#산책','최다 태그'],['37마리','교환한 친구']].map(([a,b])=>`<div style="background:#FFFBF5;border-radius:10px;padding:8px"><b class="serif" style="font-size:16px;white-space:nowrap">${a}</b><div class="sub" style="font-size:10px">${b}</div></div>`).join('')}</div>`;
+  } else {
+    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">DAY 100</div><div class="serif" style="font-size:22px;font-weight:700">우리 집에 온 지 100일</div><div style="flex:1;border-radius:14px;overflow:hidden;position:relative">${img('k2','',600)}<span style="position:absolute;right:8px;top:8px;width:62px;height:62px;border-radius:31px;background:#B4532E;color:#FFFBF5;font:700 15px 'Fraunces',serif;display:flex;align-items:center;justify-content:center;transform:rotate(10deg)">D+100</span></div><div class="serif" style="font-size:13px">고마워, 콩이야</div>`;
+  }
+  return `<div class="center" style="padding:6px 16px 20px;gap:14px">
+    <h2 class="serif" style="margin:0;font-size:21px">공유 카드 만들기</h2>
+    <div class="sc" style="background:${T[t][1]}">${body}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:10px;font-weight:700"><span>@kongi_maltipoo</span><span style="font:700 10px 'Fraunces',serif;letter-spacing:.14em">PETOGRAPH</span></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${T.map((x,i)=>`<button class="chip ${t===i?'on':''}" onclick="S.cardT=${i};render()">${x[0]}</button>`).join('')}</div>
+    <button class="btn pri" style="width:100%" onclick="shareLink()">이 시안 링크 공유하기</button>
+    <div style="display:flex;gap:8px;width:100%"><button class="btn sec" style="flex:1" onclick="toast('스토리 이미지 저장은 준비 중이에요')">스토리 이미지 저장</button><button class="btn sec" style="flex:1" onclick="toast('가족 초대 링크는 준비 중이에요')">가족 초대</button></div>
+  </div>`;
+}
+
+/* ---------- 카메라 (갤러리 업로드 없이 촬영만) ---------- */
+let stream = null, shot = null, camPet = 'kongi', camTag = 0;
+const CAM_TAGS = ['행복','졸림','산책','장난','간식','목욕'];
+async function openCam(){
+  shot = null; camPet = S.pet;
+  layer(`<div class="cam" role="dialog" aria-label="촬영">
+    <div class="bar"><button class="ic" aria-label="닫기" onclick="closeCam()" style="background:#2B211B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <div class="live"><i></i>실시간 촬영</div>
+      <div style="display:flex;background:#2B211B;border-radius:20px;padding:3px">${Object.keys(PETS).map(k=>`<button id="cp-${k}" onclick="pickCamPet('${k}')" style="height:36px;padding:0 12px;border-radius:18px;border:0;font-size:13px;font-weight:700;${k===camPet?'background:#FFFBF5;color:#3B2A20':'background:none;color:#FFFBF5'}">${PETS[k].name}</button>`).join('')}</div></div>
+    <div class="vf" id="vf"><div class="msg">카메라를 켜는 중이에요…</div></div>
+    <div class="camfoot"><button class="shutter" id="shutter" aria-label="촬영" onclick="takeShot()" disabled></button><small>갤러리 사진은 올릴 수 없어요 · 지금 찍은 사진만 기록돼요</small></div>
+  </div>`);
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-cam');
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1440}, height:{ideal:1800}}, audio:false});
+    const vf = document.getElementById('vf'); if(!vf){ stopStream(); return; }
+    vf.innerHTML = '<video id="vid" autoplay playsinline muted></video>';
+    const v = document.getElementById('vid'); v.srcObject = stream; await v.play().catch(()=>{});
+    document.getElementById('shutter').disabled = false;
+  }catch(e){
+    const vf = document.getElementById('vf'); if(!vf) return;
+    vf.innerHTML = `<div class="msg"><b style="font-size:16px;color:#FFFBF5">카메라를 쓸 수 없어요</b>휴대폰에서 열고 카메라 권한을 허용하면<br>실제로 찍어서 달력에 올려볼 수 있어요.<button class="btn pri" style="margin-top:6px" onclick="demoShot()">예시 사진으로 체험하기</button></div>`;
+  }
+}
+function pickCamPet(k){ camPet=k; Object.keys(PETS).forEach(p=>{ const b=document.getElementById('cp-'+p); if(b){ b.style.background = p===k?'#FFFBF5':'none'; b.style.color = p===k?'#3B2A20':'#FFFBF5'; } }); }
+function stopStream(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+function closeCam(){ stopStream(); closeLayer(); }
+function takeShot(){
+  const v = document.getElementById('vid'); if(!v || !v.videoWidth) return;
+  const W = 900, ratio = 5/4; // 4:5 세로
+  const vw=v.videoWidth, vh=v.videoHeight; let sw=vw, sh=vw*ratio; if(sh>vh){ sh=vh; sw=vh/ratio; }
+  const c=document.createElement('canvas'); c.width=W; c.height=Math.round(W*ratio);
+  c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height);
+  shot = c.toDataURL('image/jpeg',0.82); stopStream(); review(false);
+}
+function demoShot(){ shot = camPet==='kongi' ? 'k5' : 'n3'; stopStream(); review(true); }
+function review(isDemo){
+  const t = new Date(); const tm = t.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+  layer(`<div class="review" role="dialog" aria-label="사진 확인">
+    <div style="display:flex;align-items:center;justify-content:space-between"><button class="ic" aria-label="다시 찍기" onclick="openCam()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="serif" style="font-size:18px">오늘의 한 장</b><span style="width:44px"></span></div>
+    <div class="polar"><div class="img">${img(shot,'방금 찍은 사진',800)}<span class="stampdate">${dateStamp()}</span></div><div class="serif" style="padding:10px 4px 0;font-size:15px">${PETS[camPet].name} · ${TODAY.m+1}월 ${TODAY.d}일 ${tm}</div></div>
+    <div class="checks" id="checks">${['촬영 후 바로 올리는 사진','촬영 시간 확인','중복 사진 검사','강아지·고양이 인식','부적절한 사진 검사'].map((l,i)=>`<div class="chk"><span class="dot" id="ck${i}">·</span>${l}</div>`).join('')}</div>
+    <span class="sub" style="font-size:11px">시안에서는 검사 과정을 보여주기만 해요. 실제 검사는 서버 연결 후 동작해요.${isDemo?' (예시 사진으로 체험 중)':''}</span>
+    <label for="memo" style="font-size:13px;font-weight:700">한 줄 메모 <span style="font-weight:400;color:#7A6352">(선택)</span></label>
+    <input id="memo" class="inp" maxlength="40" placeholder="오늘 ${PETS[camPet].name}는 어땠나요?">
+    <span style="font-size:13px;font-weight:700">기분 태그</span>
+    <div style="display:flex;flex-wrap:wrap;gap:6px" id="tagbox">${CAM_TAGS.map((x,i)=>`<button class="stick ${i===camTag?'on':''}" onclick="camTag=${i};document.querySelectorAll('#tagbox .stick').forEach((b,j)=>b.classList.toggle('on',j===${i}))">#${x}</button>`).join('')}</div>
+    <button class="btn pri" id="postBtn" style="margin-top:6px" disabled onclick="postShot('${tm}')">달력에 기록하기</button>
+  </div>`);
+  [0,1,2,3,4].forEach(i=>setTimeout(()=>{ const d=document.getElementById('ck'+i); if(d){ d.classList.add('ok'); d.textContent='✓'; } if(i===4){ const b=document.getElementById('postBtn'); if(b) b.disabled=false; } }, 350+i*320));
+}
+function postShot(tm){
+  const memo = (document.getElementById('memo')||{}).value || '';
+  mine.push({pet:camPet, y:TODAY.y, m:TODAY.m, d:TODAY.d, src:shot, memo:memo.trim(), tag:CAM_TAGS[camTag], time:tm, ts:Date.now()});
+  saveMine(); closeLayer(); S.pet=camPet; S.y=TODAY.y; S.m=TODAY.m; go('cal'); toast('오늘 달력에 기록했어요');
+}
+
+/* ---------- 공통 ---------- */
+function layer(html){ document.getElementById('layer').innerHTML = html; }
+function closeLayer(){ layer(''); }
+function go(t){ S.tab=t; if(t!=='swap'){ /* 유지 */ } render(); document.getElementById('view').scrollTop=0; }
+let tt=null; function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('show'),1800); }
+async function shareLink(){
+  const url = location.href.split('#')[0];
+  try{ if(navigator.share){ await navigator.share({title:'PETOGRAPH 시안', text:'반려동물 사진 달력 PETOGRAPH 시안이에요', url}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(url); toast('링크를 복사했어요'); }catch(e){ toast(url); }
+}
+function render(){
+  const V = {feed:vFeed, cal:vCal, swap:vSwap, card:vCard}[S.tab]();
+  document.getElementById('view').innerHTML = V;
+  document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on', b.dataset.t===S.tab));
+}
+render();
+</script>
+</body>
+</html>
