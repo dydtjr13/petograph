@@ -130,8 +130,8 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:13px;z-index:50;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 /* profile */
-.sec{margin:0 16px 14px;background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line)}
-.sec h3{margin:0 0 10px;font:700 17px 'Gowun Batang',serif}
+.box{margin:0 16px 14px;background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line)}
+.box h3{margin:0 0 10px;font:700 17px 'Gowun Batang',serif}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fact{background:var(--paper);border-radius:12px;padding:10px}
 .fact small{display:block;font-size:11px;color:var(--muted)}
@@ -445,9 +445,9 @@ function vMe(){
     <div class="stats"><div><b>${yt.c}</b><small>사진</small></div><div><b>${yt.dd}</b><small>기록한 날</small></div><div><b>${sk}</b><small>연속</small></div></div></div></div>
   ${dd.length?`<div class="dday" style="padding:0 16px 12px">${dd.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
   <div style="display:flex;gap:8px;padding:0 16px 14px"><button class="btn sec" style="flex:1;height:44px" onclick="S.editing=true;render()">정보 수정</button><button class="btn sec" style="flex:1;height:44px" onclick="addPet()">반려동물 추가</button></div>
-  <div class="sec"><h3>${esc(p.name)||'우리 아이'} 정보</h3><div class="facts">${info.map(([a,b])=>`<div class="fact"><small>${a}</small><b>${esc(b)}</b></div>`).join('')}</div></div>
+  <div class="box"><h3>${esc(p.name)||'우리 아이'} 정보</h3><div class="facts">${info.map(([a,b])=>`<div class="fact"><small>${a}</small><b>${esc(b)}</b></div>`).join('')}</div></div>
   ${vShareCard(k)}
-  <div class="sec"><h3>더 보기</h3>
+  <div class="box"><h3>더 보기</h3>
     <button class="btn sec" style="width:100%;margin-bottom:8px" onclick="toast('가족 초대 링크는 준비 중이에요')">가족 초대하기</button>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">PETOGRAPH 로고 시안 보기</a></div>
   <p class="credit">입력한 정보와 찍은 사진은 이 휴대폰 브라우저에만 저장돼요</p>`;
@@ -455,7 +455,7 @@ function vMe(){
 function vEdit(k,p){
   const photos = recentPhotos(k, 8);
   const cntJs = (id,lim)=>`oninput="document.getElementById('${id}').textContent=this.value.length+'/${lim}'"`;
-  return `<div class="sec">
+  return `<div class="box">
     <h3>${S.newPet===k?'새 반려동물 등록':'정보 수정'}</h3>
     <div class="fld"><label for="f-name">이름</label><input id="f-name" class="inp" maxlength="${LIMIT.name}" value="${esc(p.name)}" placeholder="예: 콩이" ${cntJs('c-name',LIMIT.name)}><div class="cnt" id="c-name">${(p.name||'').length}/${LIMIT.name}</div></div>
     <div class="fld"><label>종류</label><div class="seg" id="f-type">${[['dog','강아지'],['cat','고양이']].map(([v,l])=>`<button type="button" data-v="${v}" class="${p.type===v?'on':''}" onclick="segPick('f-type','${v}')">${l}</button>`).join('')}</div></div>
@@ -509,7 +509,7 @@ function vShareCard(k){
     const td=togetherDays(p);
     body=`<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">TOGETHER</div><div class="serif" style="font-size:21px;font-weight:700">${td!=null?`함께한 지 ${td.toLocaleString()}일`:'함께한 날'}</div><div style="flex:1;border-radius:14px;overflow:hidden;position:relative">${img(pick(2),'',600)}${td!=null?`<span style="position:absolute;right:8px;top:8px;min-width:62px;height:62px;padding:0 8px;border-radius:31px;background:#B4532E;color:#FFFBF5;font:700 14px 'Fraunces',serif;display:flex;align-items:center;justify-content:center;transform:rotate(10deg)">D+${td}</span>`:''}</div><div class="serif" style="font-size:13px">고마워, ${nm}야</div>`;
   }
-  return `<div class="sec"><h3>공유 카드 만들기</h3><div class="center" style="gap:12px">
+  return `<div class="box"><h3>공유 카드 만들기</h3><div class="center" style="gap:12px">
     <div class="sc" style="background:${T[t][1]}">${body}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:10px;font-weight:700"><span>${nm}</span><span style="font:700 10px 'Fraunces',serif;letter-spacing:.14em">PETOGRAPH</span></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${T.map((x,i)=>`<button class="chip ${t===i?'on':''}" onclick="S.cardT=${i};render()">${x[0]}</button>`).join('')}</div>
     <button class="btn pri" style="width:100%" onclick="shareLink()">PETOGRAPH 링크 공유하기</button>
