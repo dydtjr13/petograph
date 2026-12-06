@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F1E8">
+<title>PETOGRAPH 반려동물 찾기 시안</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%23B4532E%27/%3E%3Crect x=%276%27 y=%2712%27 width=%2728%27 height=%2721%27 rx=%276%27 fill=%27%23FFFBF5%27/%3E%3Crect x=%2714%27 y=%278%27 width=%2711%27 height=%276%27 rx=%272%27 fill=%27%23FFFBF5%27/%3E%3Ccircle cx=%2720%27 cy=%2722.5%27 r=%277%27 fill=%27%23B4532E%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--urg:#C2410C;--urg-soft:#FBE3D6;--ok:#2F7D4F;--warn:#9A6700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#EFE6D8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header.top{max-width:1240px;margin:0 auto;padding:32px 20px 4px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+header.top h1{margin:0;font:700 28px 'Gowun Batang',serif}
+header.top p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:720px}
+a.back{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+section.concept{max-width:1240px;margin:0 auto;padding:28px 20px 8px}
+.ch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.ch .no{font:900 13px 'Noto Sans KR';color:#fff;background:var(--urg);padding:4px 10px;border-radius:10px}
+.ch h2{margin:0;font:700 22px 'Gowun Batang',serif}
+.cdesc{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6;max-width:820px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 18px;scrollbar-width:thin}
+.ph{flex:none;width:360px;height:760px;border-radius:38px;background:var(--paper);box-shadow:0 14px 40px rgba(59,42,32,.2),0 0 0 8px #2B211B;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.cap{flex:none;width:360px;margin-top:10px;font-size:13px;color:var(--muted);text-align:center}
+.col{display:flex;flex-direction:column;align-items:center}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:18px 14px 8px 18px;flex:none}
+.wm{display:inline-flex;align-items:center;font:900 19px 'Noto Sans KR';letter-spacing:-.04em}
+.ic{width:40px;height:40px;border-radius:20px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.body{flex:1;overflow:hidden;padding:0 16px}
+.img{width:100%;height:100%;object-fit:cover;display:block;background:#E8D3B8}
+.serif{font-family:'Gowun Batang',serif}
+.sub{color:var(--muted);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px;white-space:nowrap}
+.p-urg{background:var(--urg);color:#fff}.p-soft{background:var(--urg-soft);color:#8F2D07}.p-warn{background:#FCEFC7;color:#6B4A00}.p-ok{background:#DDEFE3;color:#1F5C38}.p-sand{background:#EFE6D8;color:var(--ink)}
+.btn{height:50px;border-radius:25px;border:0;font:700 15px 'Noto Sans KR';padding:0 16px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.b-urg{background:var(--urg);color:#fff}.b-sec{background:var(--card);border:1.5px solid #D8CBB8;color:var(--ink)}.b-dark{background:var(--ink);color:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.lbl{font-size:12px;font-weight:700;margin:12px 0 6px;display:block}
+.field{background:#fff;border:1.5px solid #D8CBB8;border-radius:12px;padding:11px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:6px 10px;border-radius:14px;background:#fff;border:1.5px solid #D8CBB8;white-space:nowrap}
+.nav{flex:none;display:flex;justify-content:space-around;align-items:flex-end;background:var(--card);border-top:1px solid var(--line);padding:6px 4px 14px;font-size:10px;color:var(--muted)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav .on{color:var(--ink);font-weight:700}
+.shoot{width:50px;height:50px;border-radius:16px;background:var(--terra);display:flex;align-items:center;justify-content:center}
+.note{font-size:11px;color:var(--muted);line-height:1.5}
+footer{max-width:1240px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>반려동물 찾기 시안 4가지</h1><p>지금 PETOGRAPH 디자인(필름 다이어리 톤)은 그대로 두고, 급한 상황에서 눈에 띄도록 진한 주황색 하나만 더했어요. 모든 이름·장소·숫자는 예시예요.</p></div>
+  <a class="back" href="./">← 앱 시안으로</a>
+</header>
+
+<!-- ========== A ========== -->
+<section class="concept">
+  <div class="ch"><span class="no">A</span><h2>1분 실종 신고 + 자동 전단</h2></div>
+  <p class="cdesc">매일 찍어 둔 사진 덕분에 <b>가장 최근 모습</b>이 이미 있어요. 몇 가지만 고르면 실종 알림이 근처 사용자에게 가고, 전단 이미지가 자동으로 만들어져요. 잃어버린 직후 당황한 보호자가 가장 빨리 움직일 수 있는 방향이에요.</p>
+  <div class="row">
+    <div class="col"><div class="ph">
+      <div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b class="serif" style="font-size:17px">실종 신고</b><span style="width:22px"></span></div>
+      <div class="body">
+        <div style="display:flex;gap:12px;align-items:center" class="card">
+          <div style="width:84px;height:84px;border-radius:14px;overflow:hidden;flex:none"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=300&q=70&auto=format&fit=crop" alt="콩이 최근 사진"></div>
+          <div style="min-width:0"><b class="serif" style="font-size:19px">콩이</b><div class="sub">말티푸 · 3살 · 남아 · 4.2kg</div><span class="pill p-soft" style="margin-top:6px">가장 최근 사진 · 오늘 오전 8:12</span></div>
+        </div>
+        <span class="lbl">특징 (눌러서 고르기)</span>
+        <div class="chips"><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">갈색 곱슬털</span><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">빨간 목줄</span><span class="chip">중성화</span><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">겁이 많아요</span><span class="chip">이름 부르면 와요</span><span class="chip">+ 직접 입력</span></div>
+        <span class="lbl">마지막으로 본 곳 · 시간</span>
+        <div class="field"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="vertical-align:-1px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/></svg> 망원한강공원 2번 출입구 근처</div>
+        <div class="field" style="margin-top:6px">오늘 오후 1:30쯤</div>
+        <span class="lbl">연락 방법</span>
+        <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px"><span>앱 안 메시지로만 받기<br><span class="sub">전화번호는 공개되지 않아요</span></span><span class="pill p-ok">켜짐</span></div>
+        <div class="card" style="padding:10px 12px;margin-top:6px;font-size:12px;color:#6B4A00;background:#FCEFC7;border-color:#F1DB94">사례금을 먼저 요구하는 연락은 사기일 수 있어요. 사례금은 아이를 만난 뒤에 주세요.</div>
+      </div>
+      <div style="padding:12px 16px 18px;flex:none"><button class="btn b-urg" style="width:100%">근처 2,140명에게 실종 알림 보내기</button><div class="sub" style="text-align:center;margin-top:6px">반경 3km · 전단이 자동으로 만들어져요</div></div>
+    </div><div class="cap">① 최근 사진과 정보가 미리 채워진 신고 화면</div></div>
+
+    <div class="col"><div class="ph" style="background:#2B211B">
+      <div class="bar" style="color:#FFFBF5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><b class="serif" style="font-size:17px">전단 미리보기</b><span style="width:22px"></span></div>
+      <div class="body" style="display:flex;justify-content:center">
+        <div style="width:300px;background:#FFFBF5;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)">
+          <div style="background:var(--urg);color:#fff;text-align:center;padding:12px 8px"><div style="font:900 30px 'Noto Sans KR';letter-spacing:-.03em">강아지를 찾습니다</div><div style="font-size:12px;opacity:.9">LOST DOG · 12월 6일 오후 1:30</div></div>
+          <div style="height:220px"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=700&q=70&auto=format&fit=crop" alt=""></div>
+          <div style="padding:12px 14px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><b class="serif" style="font-size:24px">콩이</b><span class="sub">말티푸 · 3살 · 남아</span></div>
+            <div style="font-size:13px;line-height:1.7;margin-top:4px">갈색 곱슬털 · 빨간 목줄 · 겁이 많아요<br><b>망원한강공원 2번 출입구</b> 근처에서 잃어버렸어요</div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #D8CBB8">
+              <svg width="58" height="58" viewBox="0 0 29 29" aria-label="QR 코드 예시" role="img"><rect width="29" height="29" fill="#fff"/><g fill="#3B2A20"><path d="M1 1h7v7H1zM21 1h7v7h-7zM1 21h7v7H1z"/><path d="M3 3h3v3H3zM23 3h3v3h-3zM3 23h3v3H3z" fill="#fff"/><path d="M4 4h1v1H4zM24 4h1v1h-1zM4 24h1v1H4z"/><path d="M10 1h2v2h-2zM13 2h2v3h-2zM10 5h3v2h-3zM16 1h3v2h-3zM15 6h2v3h-2zM10 9h2v2h-2zM13 10h3v2h-3zM18 9h2v3h-2zM21 10h3v2h-3zM25 10h3v2h-3zM1 10h2v3H1zM4 11h3v2H4zM2 15h3v2H2zM7 14h2v3H7zM10 14h3v2h-3zM14 14h2v2h-2zM17 13h2v4h-2zM20 15h3v2h-3zM25 14h3v3h-3zM10 18h2v3h-2zM13 19h3v2h-3zM18 19h2v2h-2zM21 18h3v2h-3zM10 23h3v2h-3zM14 22h2v3h-2zM17 23h4v2h-4zM22 22h2v2h-2zM25 21h3v3h-3zM12 26h3v2h-3zM18 26h2v2h-2zM22 25h3v3h-3z"/></g></svg>
+              <div style="font-size:12px;line-height:1.5">QR을 찍으면 <b>번호 노출 없이</b><br>보호자에게 바로 알릴 수 있어요<div style="display:inline-flex;align-items:center;font:900 12px 'Noto Sans KR';letter-spacing:-.04em;margin-top:4px">PET<svg width="13" height="13" viewBox="0 0 40 40" aria-hidden="true" style="margin:0 1px"><rect x="2" y="8" width="36" height="28" rx="8" fill="#B4532E"/><rect x="12" y="3" width="14" height="8" rx="3" fill="#B4532E"/><circle cx="20" cy="22" r="9" fill="#FFFBF5"/></svg>GRAPH</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:14px 16px 18px;display:flex;gap:8px;flex:none"><button class="btn b-urg" style="flex:1">이미지 저장</button><button class="btn b-sec" style="flex:1">스토리·링크 공유</button></div>
+    </div><div class="cap">② 자동으로 만들어진 전단 · 인쇄·SNS 공유</div></div>
+  </div>
+</section>
+
+<!-- ========== B ========== -->
+<section class="concept">
+  <div class="ch"><span class="no">B</span><h2>동네 지도 + 실시간 목격 제보</h2></div>
+  <p class="cdesc">실종 위치와 목격 제보가 지도에 시간순으로 찍혀 <b>아이가 어느 쪽으로 움직이는지</b> 보여요. 목격 제보도 PETOGRAPH 카메라로 지금 찍은 사진만 받아서, 오래된 사진이나 장난 제보를 줄여요.</p>
+  <div class="row">
+    <div class="col"><div class="ph">
+      <div style="position:absolute;inset:0;bottom:300px">
+        <svg width="360" height="460" viewBox="0 0 360 460" aria-label="동네 지도 예시" role="img" style="display:block">
+          <rect width="360" height="460" fill="#EDE4D3"/>
+          <path d="M-10 330 C80 300 160 360 250 320 S360 300 380 290 L380 380 L-10 420Z" fill="#CFE0E3"/>
+          <rect x="30" y="250" width="140" height="70" rx="14" fill="#DCE8CF"/>
+          <g stroke="#FFFBF5" stroke-width="10" fill="none" stroke-linecap="round"><path d="M0 120 H360"/><path d="M0 210 C120 200 240 230 360 205"/><path d="M90 0 V300"/><path d="M230 0 C220 120 250 200 240 300"/></g>
+          <g stroke="#FFFBF5" stroke-width="5" fill="none"><path d="M0 60 H360"/><path d="M160 0 V260"/><path d="M300 0 V280"/><path d="M20 170 H220"/></g>
+          <text x="60" y="290" font-size="11" fill="#5E7A4A" font-family="Noto Sans KR">망원한강공원</text>
+          <text x="250" y="110" font-size="11" fill="#7A6352" font-family="Noto Sans KR">망원시장</text>
+          <circle cx="120" cy="262" r="92" fill="rgba(194,65,12,.08)" stroke="#C2410C" stroke-dasharray="5 6"/>
+          <path d="M120 262 L170 200 L230 160 L262 112" fill="none" stroke="#C2410C" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+          <g><circle cx="120" cy="262" r="24" fill="#C2410C"/><clipPath id="cp1"><circle cx="120" cy="262" r="20"/></clipPath><image href="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=120&q=60&auto=format&fit=crop" x="100" y="242" width="40" height="40" clip-path="url(#cp1)" preserveAspectRatio="xMidYMid slice"/></g>
+          <g font-family="Noto Sans KR" font-size="11" font-weight="700" fill="#fff"><circle cx="170" cy="200" r="11" fill="#9A6700"/><text x="166" y="204">1</text><circle cx="230" cy="160" r="11" fill="#9A6700"/><text x="226" y="164">2</text><circle cx="262" cy="112" r="13" fill="#9A6700" stroke="#fff" stroke-width="3"/><text x="258" y="116">3</text></g>
+        </svg>
+      </div>
+      <div class="bar" style="position:relative;z-index:2"><span class="pill p-urg" style="font-size:12px;padding:6px 10px">실종 3시간째 · 콩이</span><span class="pill p-sand" style="font-size:12px;padding:6px 10px;background:#FFFBF5">제보 3건</span></div>
+      <div style="position:absolute;left:0;right:0;bottom:0;height:320px;background:var(--paper);border-radius:24px 24px 0 0;box-shadow:0 -6px 20px rgba(59,42,32,.12);padding:12px 16px 16px;display:flex;flex-direction:column">
+        <div style="width:40px;height:4px;border-radius:2px;background:#D8CBB8;margin:0 auto 10px"></div>
+        <b class="serif" style="font-size:17px">목격 제보 타임라인</b>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          <div style="display:flex;gap:10px;align-items:center"><span class="pill p-warn">3</span><div style="width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none"><img class="img" src="https://images.unsplash.com/photo-1562176546-95420556c872?w=120&q=60&auto=format&fit=crop" alt=""></div><div style="min-width:0;flex:1"><b style="font-size:13px">망원시장 북쪽 입구</b><div class="sub">오후 4:12 · 사진 있음 · 닮음 높음</div></div></div>
+          <div style="display:flex;gap:10px;align-items:center"><span class="pill p-warn">2</span><div style="width:44px;height:44px;border-radius:10px;background:#E8DCCB;flex:none;display:flex;align-items:center;justify-content:center" class="sub">글</div><div style="min-width:0;flex:1"><b style="font-size:13px">희우정로 편의점 앞</b><div class="sub">오후 3:05 · "갈색 강아지 뛰어감"</div></div></div>
+          <div style="display:flex;gap:10px;align-items:center"><span class="pill p-warn">1</span><div style="width:44px;height:44px;border-radius:10px;background:#E8DCCB;flex:none;display:flex;align-items:center;justify-content:center" class="sub">글</div><div style="min-width:0;flex:1"><b style="font-size:13px">공원 자전거 대여소</b><div class="sub">오후 2:20 · 빨간 목줄 봤어요</div></div></div>
+        </div>
+        <div style="margin-top:auto;display:flex;gap:8px"><button class="btn b-urg" style="flex:1">나도 봤어요</button><button class="btn b-sec" style="flex:1">찾았어요</button></div>
+      </div>
+    </div><div class="cap">① 실종 위치 → 목격 순서가 지도에 이어져요</div></div>
+
+    <div class="col"><div class="ph" style="background:#15100D;color:#FFFBF5">
+      <div class="bar" style="color:#FFFBF5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><b style="font-size:15px">목격 제보하기</b><span class="pill" style="background:#2B211B;color:#FFFBF5">LIVE</span></div>
+      <div style="margin:4px 12px 0;height:430px;border-radius:22px;overflow:hidden;position:relative">
+        <img class="img" src="https://images.unsplash.com/photo-1562176546-95420556c872?w=800&q=70&auto=format&fit=crop" alt="">
+        <div style="position:absolute;left:12px;right:12px;top:12px;background:rgba(21,16,13,.75);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center">
+          <div style="width:40px;height:40px;border-radius:20px;overflow:hidden;flex:none;border:2px solid var(--urg)"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=120&q=60&auto=format&fit=crop" alt=""></div>
+          <div style="font-size:12px;line-height:1.4"><b>근처 실종: 콩이</b><br><span style="color:#E8DCCB">이 아이와 닮았는지 사진으로 비교해 드려요</span></div>
+        </div>
+        <span class="pill" style="position:absolute;left:12px;bottom:12px;background:rgba(21,16,13,.75);color:#FFFBF5"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="vertical-align:-1px"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/></svg> 망원동 · 정확한 위치는 보호자에게만</span>
+      </div>
+      <div style="padding:16px 18px;display:flex;flex-direction:column;gap:10px;flex:1">
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip" style="background:#2B211B;color:#FFFBF5;border-color:#4A3A30">지금 여기 있어요</span><span class="chip" style="background:#2B211B;color:#FFFBF5;border-color:#4A3A30">지나갔어요</span><span class="chip" style="background:#FFFBF5;color:#3B2A20">데리고 있어요</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto"><span style="font-size:12px;color:#BDAE9C">갤러리 사진은 제보할 수 없어요</span><span style="width:70px;height:70px;border-radius:35px;border:4px solid #FFFBF5;background:var(--urg);display:block"></span></div>
+      </div>
+    </div><div class="cap">② 지금 찍은 사진만 받는 목격 제보 카메라</div></div>
+  </div>
+</section>
+
+<!-- ========== C ========== -->
+<section class="concept">
+  <div class="ch"><span class="no">C</span><h2>'찾아요' 게시판 + 닮은 아이 찾기</h2></div>
+  <p class="cdesc">교환 탭 옆에 '찾아요'를 두고 실종·목격·보호 중 글을 한곳에 모아요. 사진으로 <b>닮은 아이</b>를 찾아 주고, 나중에 보호소 공고와 연결하면 길을 잃은 아이가 이미 보호소에 있는 경우도 찾을 수 있어요.</p>
+  <div class="row">
+    <div class="col"><div class="ph">
+      <div class="bar"><span class="wm">PET<svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true" style="margin:0 1px"><rect x="2" y="8" width="36" height="28" rx="8" fill="#B4532E"/><rect x="12" y="3" width="14" height="8" rx="3" fill="#B4532E"/><circle cx="20" cy="22" r="9" fill="#FFFBF5"/></svg>GRAPH</span><span class="sub">마포구</span></div>
+      <div style="margin:0 16px 10px;background:var(--urg);color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px"><div style="width:36px;height:36px;border-radius:18px;overflow:hidden;flex:none;border:2px solid #fff"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=100&q=60&auto=format&fit=crop" alt=""></div><span style="flex:1;line-height:1.4"><b>1.2km 근처에서 콩이를 찾고 있어요</b><br>오후 1:30 · 망원한강공원</span>›</div>
+      <div style="display:flex;gap:6px;padding:0 16px 10px"><span class="chip">사진 교환</span><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">찾아요</span></div>
+      <div style="display:flex;gap:6px;padding:0 16px 10px"><span class="pill p-urg">실종 4</span><span class="pill p-warn">목격 7</span><span class="pill p-ok">보호 중 2</span></div>
+      <div class="body" style="display:flex;flex-direction:column;gap:8px">
+        <div class="card" style="display:flex;gap:10px;padding:10px"><div style="width:74px;height:74px;border-radius:12px;overflow:hidden;flex:none"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=200&q=60&auto=format&fit=crop" alt=""></div><div style="min-width:0;flex:1"><span class="pill p-urg">실종</span><div style="font-weight:700;font-size:14px;margin-top:4px">콩이 · 말티푸 · 남아</div><div class="sub">망원동 · 3시간 전 · 공유 128</div></div></div>
+        <div class="card" style="display:flex;gap:10px;padding:10px"><div style="width:74px;height:74px;border-radius:12px;overflow:hidden;flex:none"><img class="img" src="https://images.unsplash.com/photo-1534262822984-60dc28435e56?w=200&q=60&auto=format&fit=crop" alt=""></div><div style="min-width:0;flex:1"><span class="pill p-ok">보호 중</span><div style="font-weight:700;font-size:14px;margin-top:4px">치즈냥 · 이름 모름</div><div class="sub">합정동 · 우리 집에서 데리고 있어요</div></div></div>
+        <div class="card" style="display:flex;gap:10px;padding:10px"><div style="width:74px;height:74px;border-radius:12px;overflow:hidden;flex:none"><img class="img" src="https://images.unsplash.com/photo-1735956841141-476e898e8a14?w=200&q=60&auto=format&fit=crop" alt=""></div><div style="min-width:0;flex:1"><span class="pill p-warn">목격</span><div style="font-weight:700;font-size:14px;margin-top:4px">검은·흰 소형견</div><div class="sub">성산동 · 40분 전 · 목줄 없음</div></div></div>
+      </div>
+      <div class="nav"><span>홈</span><span>달력</span><span class="shoot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg></span><span class="on">이웃</span><span>프로필</span></div>
+    </div><div class="cap">① 홈 상단 알림 + 이웃 탭 안의 '찾아요'</div></div>
+
+    <div class="col"><div class="ph">
+      <div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b class="serif" style="font-size:17px">닮은 아이 찾기</b><span style="width:22px"></span></div>
+      <div class="body">
+        <div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=200&q=60&auto=format&fit=crop" alt=""></div><div><b>콩이의 최근 사진 30장</b>으로<br><span class="sub">털색·얼굴·체형이 닮은 아이를 찾았어요</span></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px"><b class="serif" style="font-size:16px">닮은 아이 3마리</b><span class="sub">제보 + 보호소 공고</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <div class="card" style="padding:8px"><div style="height:120px;border-radius:10px;overflow:hidden"><img class="img" src="https://images.unsplash.com/photo-1562176546-95420556c872?w=300&q=60&auto=format&fit=crop" alt=""></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="pill p-urg">매우 닮음</span><span class="sub">목격</span></div><div class="sub" style="margin-top:4px">망원시장 · 오후 4:12</div></div>
+          <div class="card" style="padding:8px"><div style="height:120px;border-radius:10px;overflow:hidden"><img class="img" src="https://images.unsplash.com/photo-1576457664307-dcb8e6216616?w=300&q=60&auto=format&fit=crop" alt=""></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="pill p-soft">닮음</span><span class="sub">보호소</span></div><div class="sub" style="margin-top:4px">마포구 보호소 · 오늘 입소</div></div>
+          <div class="card" style="padding:8px"><div style="height:120px;border-radius:10px;overflow:hidden"><img class="img" src="https://images.unsplash.com/photo-1577175825592-199971058239?w=300&q=60&auto=format&fit=crop" alt=""></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="pill p-sand">조금 닮음</span><span class="sub">보호 중</span></div><div class="sub" style="margin-top:4px">서교동 · 개인 보호</div></div>
+          <div class="card" style="padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;background:#EFE6D8"><b style="font-size:13px">새 제보가 오면<br>바로 알려 드려요</b><span class="pill p-ok">알림 켜짐</span></div>
+        </div>
+        <p class="note" style="margin-top:12px">닮음 정도는 사진 분석으로 고른 참고용이에요. 보호소 공고 연결은 공공 유기동물 정보와 연동이 필요해요.</p>
+      </div>
+      <div style="padding:10px 16px 18px;flex:none"><button class="btn b-urg" style="width:100%">'매우 닮음' 제보자에게 연락하기</button></div>
+    </div><div class="cap">② 내 사진 기록으로 닮은 아이 찾기</div></div>
+  </div>
+</section>
+
+<!-- ========== D ========== -->
+<section class="concept">
+  <div class="ch"><span class="no">D</span><h2>미아 방지 QR 인식표</h2></div>
+  <p class="cdesc">잃어버리기 <b>전에</b> 대비하는 방향이에요. 목걸이에 다는 PETOGRAPH QR 인식표를 만들어 두면, 아이를 발견한 사람이 앱 없이 QR만 찍어도 보호자에게 번호 노출 없이 바로 알릴 수 있어요. 인식표 판매로 수익도 낼 수 있어요.</p>
+  <div class="row">
+    <div class="col"><div class="ph">
+      <div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b class="serif" style="font-size:17px">안심 인식표</b><span style="width:22px"></span></div>
+      <div class="body">
+        <div style="display:flex;justify-content:center;padding:10px 0 16px">
+          <div style="width:200px;height:200px;border-radius:100px;background:linear-gradient(#FFFBF5,#FFFBF5) padding-box;border:10px solid var(--terra);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 24px rgba(59,42,32,.2);position:relative">
+            <span style="position:absolute;top:-22px;width:30px;height:30px;border-radius:15px;border:6px solid #BDAE9C;background:none"></span>
+            <svg width="86" height="86" viewBox="0 0 29 29" aria-label="QR 코드 예시" role="img"><rect width="29" height="29" fill="#fff"/><g fill="#3B2A20"><path d="M1 1h7v7H1zM21 1h7v7h-7zM1 21h7v7H1z"/><path d="M3 3h3v3H3zM23 3h3v3h-3zM3 23h3v3H3z" fill="#fff"/><path d="M4 4h1v1H4zM24 4h1v1h-1zM4 24h1v1H4z"/><path d="M10 1h2v2h-2zM13 2h2v3h-2zM10 5h3v2h-3zM16 1h3v2h-3zM15 6h2v3h-2zM10 9h2v2h-2zM13 10h3v2h-3zM18 9h2v3h-2zM21 10h3v2h-3zM25 10h3v2h-3zM1 10h2v3H1zM4 11h3v2H4zM2 15h3v2H2zM7 14h2v3H7zM10 14h3v2h-3zM14 14h2v2h-2zM17 13h2v4h-2zM20 15h3v2h-3zM25 14h3v3h-3zM10 18h2v3h-2zM13 19h3v2h-3zM18 19h2v2h-2zM21 18h3v2h-3zM10 23h3v2h-3zM14 22h2v3h-2zM17 23h4v2h-4zM22 22h2v2h-2zM25 21h3v3h-3zM12 26h3v2h-3zM18 26h2v2h-2zM22 25h3v3h-3z"/></g></svg>
+            <b class="serif" style="font-size:18px">콩이</b><span style="font-size:10px;color:var(--muted)">찍으면 보호자에게 연락돼요</span>
+          </div>
+        </div>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span><b style="font-size:14px">잃어버림 모드</b><br><span class="sub">켜면 QR 페이지가 '찾고 있어요'로 바뀌어요</span></span><span style="width:50px;height:30px;border-radius:15px;background:#D8CBB8;position:relative;flex:none"><span style="position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#fff"></span></span></div>
+        <span class="lbl">발견한 사람에게 보여줄 정보</span>
+        <div class="chips"><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">이름·사진</span><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">겁이 많아요</span><span class="chip" style="background:var(--ink);color:#fff;border-color:var(--ink)">닭고기 알레르기</span><span class="chip">동물등록번호</span></div>
+        <p class="note" style="margin-top:12px">전화번호·주소는 보여주지 않아요. 발견한 사람의 연락은 앱 안 메시지로 전달돼요.</p>
+      </div>
+      <div style="padding:10px 16px 18px;display:flex;gap:8px;flex:none"><button class="btn b-dark" style="flex:1">인식표 주문하기</button><button class="btn b-sec" style="flex:1">QR 이미지 저장</button></div>
+    </div><div class="cap">① 내 아이 인식표 만들기 · 잃어버림 모드</div></div>
+
+    <div class="col"><div class="ph" style="background:#fff">
+      <div style="background:var(--urg);color:#fff;padding:20px 18px 14px;flex:none"><div style="font-size:12px;opacity:.9">petograph · QR로 열린 페이지 (앱 없이 보여요)</div><div style="font:900 24px 'Noto Sans KR';margin-top:4px;letter-spacing:-.03em">이 아이는 콩이예요</div><div style="font-size:13px;opacity:.95">보호자가 지금 찾고 있어요</div></div>
+      <div style="height:250px;flex:none"><img class="img" src="https://images.unsplash.com/photo-1736102764192-14a41c66301d?w=800&q=70&auto=format&fit=crop" alt=""></div>
+      <div class="body" style="padding-top:14px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill p-soft">말티푸 · 3살 · 남아</span><span class="pill p-warn">겁이 많아요, 천천히 다가가 주세요</span><span class="pill p-sand">닭고기 알레르기</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+          <button class="btn b-urg" style="width:100%">보호자에게 '찾았어요' 알리기</button>
+          <button class="btn b-sec" style="width:100%">지금 위치 보내기</button>
+        </div>
+        <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center"><span style="width:10px;height:10px;border-radius:5px;background:var(--ok);flex:none"></span><span style="font-size:13px">보호자가 <b>1분 전</b>에 확인했어요 · 답장을 기다리는 중</span></div>
+        <p class="note" style="margin-top:10px">연락처는 공개되지 않아요. 이 페이지에서 보낸 내용만 보호자에게 전달돼요.</p>
+      </div>
+    </div><div class="cap">② 발견한 사람이 QR을 찍으면 보이는 화면</div></div>
+  </div>
+</section>
+
+<footer>
+  <b>추천 조합</b> · A(실종 신고·전단)를 기본으로 하고, B의 목격 제보 카메라를 붙이는 것을 가장 먼저 추천해요. C의 닮은 아이 찾기는 사진 분석 기능이 필요해서 그다음, D의 QR 인식표는 실종 전부터 쓰는 기능이라 따로 내놓아도 좋아요.<br>
+  시안용 사진: Unsplash 무료 라이선스 · 지도는 실제 지도가 아닌 그림이에요.
+</footer>
+</body>
+</html>

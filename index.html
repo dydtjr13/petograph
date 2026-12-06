@@ -170,6 +170,20 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .otile{aspect-ratio:1/1;border-radius:10px;overflow:hidden;position:relative;background:#E8D3B8}
 .otag{position:absolute;left:6px;top:6px;font-size:10px;font-weight:700;background:var(--terra);color:#fff;padding:2px 7px;border-radius:8px}
 .olock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#FFFBF5;background:rgba(59,42,32,.25)}
+/* zoom viewer */
+.zin{cursor:zoom-in}
+.zv{position:absolute;inset:0;background:#0E0B09;z-index:60;touch-action:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.zv img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
+.zclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,251,245,.15);color:#FFFBF5;font-size:18px}
+.zbar{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,251,245,.12);padding:4px;border-radius:24px}
+.zbar button{min-width:44px;height:40px;border-radius:20px;border:0;background:none;color:#FFFBF5;font-size:16px;font-weight:700}
+.zhint{position:absolute;top:calc(24px + env(safe-area-inset-top));left:16px;right:70px;margin:0;color:rgba(255,251,245,.7);font-size:12px}
+/* breed autocomplete */
+.bsug{display:none;position:absolute;left:0;right:0;top:52px;background:#fff;border:1.5px solid #D8CBB8;border-radius:14px;box-shadow:0 8px 20px rgba(59,42,32,.15);z-index:10;max-height:260px;overflow-y:auto}
+.bsug button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:14px}
+.bsug button:last-child{border-bottom:0}
+.bsug b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsug small{flex:none;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -240,10 +254,10 @@ const D = {
   fType:'종류', fBreed:'품종', fSex:'성별', fAge:'나이', fBirth:'생일', fAdopt:'가족이 된 날', fName:'이름', fBio:'한 줄 소개', fAvatar:'대표 사진',
   dog:'강아지', cat:'고양이', sexes:['남아','여아','모름'], years:n=>`${n}살`, months:n=>`${n}개월`,
   toN:(n,d)=>`${n.toLocaleString()}일까지 D-${d}`, bdayToday:'오늘 생일!', bdayIn:d=>`생일 D-${d}`, adoptToday:'오늘 가족이 된 날!', adoptIn:d=>`가족이 된 날 D-${d}`,
-  newPet:'새 반려동물 등록', phName:'예: 콩이', phBreed:'예: 말티푸, 코리안숏헤어', phBio:'예: 산책을 제일 좋아해요', pickAvatar:'대표 사진으로 고르기',
+  newPet:'새 반려동물 등록', phName:'예: 콩이', phBreed:'예: 말티푸 · 초성 검색도 돼요 (ㅁㅌㅍ)', phBio:'예: 산책을 제일 좋아해요', pickAvatar:'대표 사진으로 고르기',
   avatarNote:'대표 사진도 PETOGRAPH로 찍은 사진 중에서만 고를 수 있어요', shootFirst:' · 먼저 사진을 찍어 주세요',
   cancel:'취소', save:'저장하기', del:'이 반려동물 삭제', needName:'이름을 입력해 주세요', saved:'저장했어요', deleted:'삭제했어요', needOne:'반려동물은 한 마리 이상 있어야 해요',
-  more:'더 보기', invite:'가족 초대하기', inviteSoon:'가족 초대 링크는 준비 중이에요', logos:'PETOGRAPH 로고 시안 보기', localNote:'입력한 정보와 찍은 사진은 이 휴대폰 브라우저에만 저장돼요',
+  more:'더 보기', invite:'가족 초대하기', inviteSoon:'가족 초대 링크는 준비 중이에요', logos:'PETOGRAPH 로고 시안 보기', finder:'반려동물 찾기 시안 보기', localNote:'입력한 정보와 찍은 사진은 이 휴대폰 브라우저에만 저장돼요',
   language:'언어', cardTitle:'공유 카드 만들기', cardT:['이번 달 달력','1년 전 오늘','올해 결산','함께한 날'], cardMonth:(n,m)=>`${n}의 ${m+1}월`, cardMonthStat:(d,c)=>`${d}일 기록 · 사진 ${c}장`,
   cardAgo:'작년 오늘, 그리고 오늘', cardGrew:'일 년 사이 이만큼 컸어요', cardYear:(n,y)=>`${n}와 함께한 ${y}`, cardStats:['기록한 날','올린 사진','연속 기록','교환한 친구'],
   unitDay:n=>`${n}일`, unitPhoto:n=>`${n}장`, unitFriend:n=>`${n}마리`, cardTogether:'함께한 날', cardThanks:n=>`고마워, ${n}야`,
@@ -279,10 +293,10 @@ const D = {
   fType:'Type', fBreed:'Breed', fSex:'Sex', fAge:'Age', fBirth:'Birthday', fAdopt:'Gotcha day', fName:'Name', fBio:'One-line intro', fAvatar:'Profile photo',
   dog:'Dog', cat:'Cat', sexes:['Boy','Girl','Unknown'], years:n=>`${n} yr${n>1?'s':''}`, months:n=>`${n} mo`,
   toN:(n,d)=>`${d} days to day ${n.toLocaleString()}`, bdayToday:'Birthday today!', bdayIn:d=>`Birthday in ${d} days`, adoptToday:'Gotcha day today!', adoptIn:d=>`Gotcha day in ${d} days`,
-  newPet:'Add a new pet', phName:'e.g. Kongi', phBreed:'e.g. Maltipoo, Tabby', phBio:'e.g. Walks are my favorite', pickAvatar:'Use as profile photo',
+  newPet:'Add a new pet', phName:'e.g. Kongi', phBreed:'Start typing, e.g. Maltipoo', phBio:'e.g. Walks are my favorite', pickAvatar:'Use as profile photo',
   avatarNote:'Profile photos can only be chosen from photos taken in PETOGRAPH', shootFirst:' · Take a photo first',
   cancel:'Cancel', save:'Save', del:'Delete this pet', needName:'Please enter a name', saved:'Saved', deleted:'Deleted', needOne:'You need at least one pet',
-  more:'More', invite:'Invite family', inviteSoon:'Family invites are coming soon', logos:'See PETOGRAPH logo options', localNote:'Your info and photos are saved only in this phone’s browser',
+  more:'More', invite:'Invite family', inviteSoon:'Family invites are coming soon', logos:'See PETOGRAPH logo options', finder:'Lost pet finder concepts (Korean)', localNote:'Your info and photos are saved only in this phone’s browser',
   language:'Language', cardTitle:'Make a share card', cardT:['This month','1 year ago','Year recap','Days together'], cardMonth:(n,m)=>`${n}'s ${MONTH_EN[m]}`, cardMonthStat:(d,c)=>`${d} days · ${c} photos`,
   cardAgo:'A year ago, and today', cardGrew:'Look how much you’ve grown', cardYear:(n,y)=>`${y} with ${n}`, cardStats:['Days logged','Photos','Streak','Swap friends'],
   unitDay:n=>`${n} days`, unitPhoto:n=>`${n} photos`, unitFriend:n=>`${n} pets`, cardTogether:'Days together', cardThanks:n=>`Thank you, ${n}`,
@@ -449,7 +463,7 @@ function vFeed(){
     const openP = p.own ? `S.pet=${jsArg(p.pet)};go('me')` : `openOther(${jsArg(p.key)})`;
     return `<article class="post">
       <div class="phead"><button class="av" style="border:0;padding:0" onclick="${openP}" aria-label="${esc(p.name)}">${img(p.src,p.name,100)}</button><button class="pmeta" style="border:0;background:none;padding:0;text-align:left" onclick="${openP}"><b>${esc(p.name)}</b><small>${esc(p.who)} · ${esc(p.ago)}</small></button><span class="badge">${t('dayN',p.days)}</span></div>
-      <div class="pimg">${img(p.src,p.name,800)}<span class="stampdate">${dateStamp()}</span></div>
+      <div class="pimg zin" onclick="zoom(${jsArg(p.src)})">${img(p.src,p.name,800)}<span class="stampdate">${dateStamp()}</span></div>
       <div class="acts"><button class="kkuk ${on?'on':''}" onclick="S.kkuk[${jsArg(p.key)}]=!S.kkuk[${jsArg(p.key)}];render()" aria-pressed="${on}">${on?PAW:PAW_O} ${t('kkuk')} ${p.k+(on?1:0)}</button>
         <button class="ic" aria-label="${t('comment')}" onclick="openComments(${jsArg(p.key)},${jsArg(p.name)})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
         <button class="ic" aria-label="${t('share')}" onclick="shareLink()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
@@ -463,7 +477,7 @@ function vFeed(){
 function openOther(id){
   const o = OTHERS[id]; if(!o) return;
   const nm = tr(o.name), req = !!S.req[id], sent = !!S.sent[id];
-  const tiles = [`<div class="otile">${img(o.photo,nm,300)}<span class="otag">${t('today')}</span></div>`]
+  const tiles = [`<div class="otile zin" onclick="zoom(${jsArg(o.photo)})">${img(o.photo,nm,300)}<span class="otag">${t('today')}</span></div>`]
     .concat([0,1,2,3,4].map(()=>`<div class="otile lock">${img(o.photo,'',120,'style="filter:blur(10px) saturate(.6);transform:scale(1.25)"')}<span class="olock">${LOCK(20)}</span></div>`)).join('');
   layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${esc(nm)}" style="padding-top:12px">
     <div style="width:40px;height:4px;border-radius:2px;background:#D8CBB8;margin:0 auto 12px"></div>
@@ -546,7 +560,7 @@ function openDay(d){
   const e = entriesFor(S.pet,S.y,S.m,d);
   layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('dayTitle',S.m,d,e.length)}">
     <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('dayTitle',S.m,d,e.length)}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
-    ${e.map(x=>`<div class="dayphoto"><div class="img">${img(x.src,'',800)}</div><div class="cap"><span class="sub">${t('shotAt',x.time)}${x.mine?t('byMe'):''}</span>${x.memo?`<span class="serif" style="font-size:15px">${esc(x.memo)}</span>`:''}<span style="display:flex;gap:4px;flex-wrap:wrap">${(x.tags||[]).map(g=>`<span class="pill">#${esc(g)}</span>`).join('')}</span></div></div>`).join('')}
+    ${e.map(x=>`<div class="dayphoto"><div class="img zin" onclick="zoom(${jsArg(x.src)})">${img(x.src,'',800)}</div><div class="cap"><span class="sub">${t('shotAt',x.time)}${x.mine?t('byMe'):''}</span>${x.memo?`<span class="serif" style="font-size:15px">${esc(x.memo)}</span>`:''}<span style="display:flex;gap:4px;flex-wrap:wrap">${(x.tags||[]).map(g=>`<span class="pill">#${esc(g)}</span>`).join('')}</span></div></div>`).join('')}
   </div></div>`);
 }
 
@@ -571,7 +585,7 @@ function vSwap(){
     </div>`;
   }
   return `<div style="padding:6px 18px 24px;display:flex;flex-direction:column;gap:12px">
-    <div class="polar"><div class="img">${img(s.photo,nm,800)}${S.swapStamped?`<span style="position:absolute;right:12px;bottom:12px;width:66px;height:66px;border-radius:33px;border:3px solid #B4532E;color:#B4532E;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);background:rgba(255,251,245,.85)">${PAW}</span>`:''}</div>
+    <div class="polar"><div class="img zin" onclick="zoom(${jsArg(s.photo)})">${img(s.photo,nm,800)}${S.swapStamped?`<span style="position:absolute;right:12px;bottom:12px;width:66px;height:66px;border-radius:33px;border:3px solid #B4532E;color:#B4532E;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);background:rgba(255,251,245,.85)">${PAW}</span>`:''}</div>
       <button onclick="openOther(${jsArg(id)})" style="width:100%;border:0;background:none;display:flex;justify-content:space-between;align-items:baseline;padding:10px 4px 2px;text-align:left;gap:8px"><span class="serif" style="font-size:18px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nm)} <span style="font:400 12px 'Noto Sans KR',sans-serif;color:#7A6352">${esc(tr(s.breed))} · ${esc(tr(s.region))}</span></span><span class="sub" style="font-size:16px">›</span></button>
       <div class="serif" style="padding:0 4px;font-size:15px">${esc(tr(s.cap))}</div></div>
     <span class="sub" style="font-weight:700">${t('stickerReply')}</span>
@@ -607,6 +621,7 @@ function vMe(){
   <div class="box"><h3>${t('more')}</h3>
     <div class="fld"><label>${LANG==='ko'?'언어 · Language':'Language · 언어'}</label><div class="seg">${[['ko','한국어'],['en','English']].map(([v,l])=>`<button type="button" class="${LANG===v?'on':''}" onclick="setLang('${v}')">${l}</button>`).join('')}</div></div>
     <button class="btn sec" style="width:100%;margin-bottom:8px" onclick="toast(${jsArg(t('inviteSoon'))})">${t('invite')}</button>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="finder.html">${t('finder')}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">${t('logos')}</a></div>
   <p class="credit">${t('localNote')}</p>`;
 }
@@ -618,8 +633,8 @@ function vEdit(k,p){
   return `<div class="box">
     <h3>${S.newPet===k?t('newPet'):t('editInfo')}</h3>
     <div class="fld"><label for="f-name">${t('fName')}</label><input id="f-name" class="inp" maxlength="${LIM('name')}" value="${esc(nm)}" placeholder="${esc(t('phName'))}" ${cntJs('c-name',LIM('name'))}><div class="cnt" id="c-name">${nm.length}/${LIM('name')}</div></div>
-    <div class="fld"><label>${t('fType')}</label><div class="seg" id="f-type">${[['dog',t('dog')],['cat',t('cat')]].map(([v,l])=>`<button type="button" data-v="${v}" class="${p.type===v?'on':''}" onclick="segPick('f-type','${v}')">${l}</button>`).join('')}</div></div>
-    <div class="fld"><label for="f-breed">${t('fBreed')}</label><input id="f-breed" class="inp" maxlength="${LIM('breed')}" value="${esc(br)}" placeholder="${esc(t('phBreed'))}" ${cntJs('c-breed',LIM('breed'))}><div class="cnt" id="c-breed">${br.length}/${LIM('breed')}</div></div>
+    <div class="fld"><label>${t('fType')}</label><div class="seg" id="f-type">${[['dog',t('dog')],['cat',t('cat')]].map(([v,l])=>`<button type="button" data-v="${v}" class="${p.type===v?'on':''}" onclick="segPick('f-type','${v}');breedInput(document.getElementById('f-breed'))">${l}</button>`).join('')}</div></div>
+    <div class="fld"><label for="f-breed">${t('fBreed')}</label><div style="position:relative"><input id="f-breed" class="inp" autocomplete="off" maxlength="${LIM('breed')}" value="${esc(br)}" placeholder="${esc(t('phBreed'))}" oninput="document.getElementById('c-breed').textContent=this.value.length+'/${LIM('breed')}';breedInput(this)" onfocus="breedInput(this)" onblur="hideBreeds()"><div id="bsug" class="bsug" role="listbox"></div></div><div class="cnt" id="c-breed">${br.length}/${LIM('breed')}</div></div>
     <div class="fld"><label>${t('fSex')}</label><div class="seg" id="f-sex">${t('sexes').map((l,i)=>`<button type="button" data-v="${i}" class="${p.sex===i?'on':''}" onclick="segPick('f-sex','${i}')">${l}</button>`).join('')}</div></div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
       <div class="fld"><label for="f-birth">${t('fBirth')}</label><input id="f-birth" type="date" class="inp" value="${esc(p.birth)}" max="${today}"></div>
@@ -734,7 +749,7 @@ function review(isDemo){
   const tm = new Date().toLocaleTimeString(LANG==='ko'?'ko-KR':'en-US',{hour:'numeric',minute:'2-digit'}); const nm = esc(pName(PETS[camPet]));
   layer(`<div class="review" role="dialog" aria-label="${t('oneShot')}">
     <div style="display:flex;align-items:center;justify-content:space-between"><button class="ic" aria-label="${t('retake')}" onclick="openCam()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="serif" style="font-size:18px">${t('oneShot')}</b><span style="width:44px"></span></div>
-    <div class="polar"><div class="img">${img(shot,'',800)}<span class="stampdate">${dateStamp()}</span></div><div class="serif" style="padding:10px 4px 0;font-size:15px">${nm} · ${t('md',TODAY.m,TODAY.d)} ${tm}</div></div>
+    <div class="polar"><div class="img zin" onclick="zoom(shot)">${img(shot,'',800)}<span class="stampdate">${dateStamp()}</span></div><div class="serif" style="padding:10px 4px 0;font-size:15px">${nm} · ${t('md',TODAY.m,TODAY.d)} ${tm}</div></div>
     <div class="checks">${t('checks').map((l,i)=>`<div class="chk"><span class="dot" id="ck${i}">·</span>${l}</div>`).join('')}</div>
     <span class="sub" style="font-size:11px">${t('checkNote')}${isDemo?t('demoNote'):''}</span>
     <label for="memo" style="font-size:13px;font-weight:700">${t('memo')} <span style="font-weight:400;color:#7A6352">${t('optional',LIM('memo'))}</span></label>
@@ -765,7 +780,84 @@ async function shareLink(){
   try{ if(navigator.share){ await navigator.share({title:t('shareTitle'), text:t('shareText'), url}); return; } }catch(e){ return; }
   try{ await navigator.clipboard.writeText(url); toast(t('copied')); }catch(e){ toast(url); }
 }
-function setLang(l){ LANG=l; try{ localStorage.setItem('petograph_lang', l); }catch(e){} try{ const u=new URL(location.href); if(u.searchParams.has('lang')){ u.searchParams.delete('lang'); history.replaceState(null,'',u); } }catch(e){} applyStatic(); render(); }
+function setLang(l){ LANG=l; try{ localStorage.setItem('petograph_lang', l); }catch(e){} try{ const u=new URL(location.href); if(u.searchParams.has('lang')){ u.searchParams.delete('lang'); history.replaceState(null,'',u); } }catch(e){} 
+/* =========================================================
+   품종 목록 (한국어 · English) — 자동완성용
+   ========================================================= */
+const DOG_BREEDS = `말티즈|Maltese;푸들|Poodle;토이 푸들|Toy Poodle;미니어처 푸들|Miniature Poodle;스탠다드 푸들|Standard Poodle;포메라니안|Pomeranian;치와와|Chihuahua;시츄|Shih Tzu;비숑 프리제|Bichon Frise;요크셔 테리어|Yorkshire Terrier;닥스훈트|Dachshund;미니어처 닥스훈트|Miniature Dachshund;웰시 코기|Pembroke Welsh Corgi;카디건 웰시 코기|Cardigan Welsh Corgi;진돗개|Jindo;풍산개|Pungsan;삽살개|Sapsali;동경이|Donggyeongi;제주개|Jeju Dog;시바견|Shiba Inu;아키타|Akita;아메리칸 아키타|American Akita;기슈견|Kishu Ken;홋카이도견|Hokkaido;카이견|Kai Ken;시코쿠견|Shikoku;재패니즈 스피츠|Japanese Spitz;재패니즈 친|Japanese Chin;도사견|Tosa;골든 리트리버|Golden Retriever;래브라도 리트리버|Labrador Retriever;플랫코티드 리트리버|Flat-Coated Retriever;체서피크 베이 리트리버|Chesapeake Bay Retriever;컬리코티드 리트리버|Curly-Coated Retriever;노바스코샤 덕 톨링 리트리버|Nova Scotia Duck Tolling Retriever;프렌치 불도그|French Bulldog;잉글리시 불도그|English Bulldog;아메리칸 불도그|American Bulldog;퍼그|Pug;비글|Beagle;보더 콜리|Border Collie;러프 콜리|Rough Collie;스무스 콜리|Smooth Collie;비어디드 콜리|Bearded Collie;셰틀랜드 쉽독|Shetland Sheepdog;올드 잉글리시 쉽독|Old English Sheepdog;오스트레일리안 셰퍼드|Australian Shepherd;미니어처 아메리칸 셰퍼드|Miniature American Shepherd;오스트레일리안 캐틀 독|Australian Cattle Dog;오스트레일리안 켈피|Australian Kelpie;저먼 셰퍼드|German Shepherd;벨지안 말리노이즈|Belgian Malinois;벨지안 셰퍼드|Belgian Shepherd;더치 셰퍼드|Dutch Shepherd;화이트 스위스 셰퍼드|White Swiss Shepherd;브리아드|Briard;풀리|Puli;코몬도르|Komondor;쿠바츠|Kuvasz;무디|Mudi;사모예드|Samoyed;시베리안 허스키|Siberian Husky;알래스칸 말라뮤트|Alaskan Malamute;알래스칸 클리 카이|Alaskan Klee Kai;아메리칸 에스키모 독|American Eskimo Dog;저먼 스피츠|German Spitz;키스혼드|Keeshond;핀란드 스피츠|Finnish Spitz;노르웨이 엘크하운드|Norwegian Elkhound;스키퍼키|Schipperke;도베르만|Dobermann;로트와일러|Rottweiler;복서|Boxer;그레이트 데인|Great Dane;버니즈 마운틴 독|Bernese Mountain Dog;그레이터 스위스 마운틴 독|Greater Swiss Mountain Dog;세인트 버나드|Saint Bernard;뉴펀들랜드|Newfoundland;그레이트 피레니즈|Great Pyrenees;레온베르거|Leonberger;호바와트|Hovawart;마스티프|Mastiff;불마스티프|Bullmastiff;나폴리탄 마스티프|Neapolitan Mastiff;티베탄 마스티프|Tibetan Mastiff;케인 코르소|Cane Corso;도그 드 보르도|Dogue de Bordeaux;도고 아르헨티노|Dogo Argentino;아나톨리안 셰퍼드|Anatolian Shepherd;캉갈|Kangal;미니어처 슈나우저|Miniature Schnauzer;스탠다드 슈나우저|Standard Schnauzer;자이언트 슈나우저|Giant Schnauzer;미니어처 핀셔|Miniature Pinscher;저먼 핀셔|German Pinscher;아펜핀셔|Affenpinscher;브뤼셀 그리펀|Brussels Griffon;잭 러셀 테리어|Jack Russell Terrier;파슨 러셀 테리어|Parson Russell Terrier;웨스트 하이랜드 화이트 테리어|West Highland White Terrier;스코티시 테리어|Scottish Terrier;케언 테리어|Cairn Terrier;에어데일 테리어|Airedale Terrier;와이어 폭스 테리어|Wire Fox Terrier;스무스 폭스 테리어|Smooth Fox Terrier;토이 폭스 테리어|Toy Fox Terrier;베들링턴 테리어|Bedlington Terrier;보더 테리어|Border Terrier;노퍽 테리어|Norfolk Terrier;노리치 테리어|Norwich Terrier;실키 테리어|Silky Terrier;오스트레일리안 테리어|Australian Terrier;맨체스터 테리어|Manchester Terrier;래트 테리어|Rat Terrier;웰시 테리어|Welsh Terrier;레이크랜드 테리어|Lakeland Terrier;아이리시 테리어|Irish Terrier;소프트 코티드 휘튼 테리어|Soft Coated Wheaten Terrier;케리 블루 테리어|Kerry Blue Terrier;댄디 딘몬트 테리어|Dandie Dinmont Terrier;실리햄 테리어|Sealyham Terrier;스카이 테리어|Skye Terrier;불 테리어|Bull Terrier;미니어처 불 테리어|Miniature Bull Terrier;스태퍼드셔 불 테리어|Staffordshire Bull Terrier;아메리칸 스태퍼드셔 테리어|American Staffordshire Terrier;아메리칸 핏불 테리어|American Pit Bull Terrier;아메리칸 불리|American Bully;보스턴 테리어|Boston Terrier;티베탄 테리어|Tibetan Terrier;티베탄 스패니얼|Tibetan Spaniel;라사 압소|Lhasa Apso;페키니즈|Pekingese;파피용|Papillon;팔렌|Phalène;캐벌리어 킹 찰스 스패니얼|Cavalier King Charles Spaniel;킹 찰스 스패니얼|King Charles Spaniel;아메리칸 코커 스패니얼|American Cocker Spaniel;잉글리시 코커 스패니얼|English Cocker Spaniel;잉글리시 스프링어 스패니얼|English Springer Spaniel;웰시 스프링어 스패니얼|Welsh Springer Spaniel;브리타니|Brittany;클럼버 스패니얼|Clumber Spaniel;필드 스패니얼|Field Spaniel;서식스 스패니얼|Sussex Spaniel;보이킨 스패니얼|Boykin Spaniel;아이리시 워터 스패니얼|Irish Water Spaniel;포르투갈 워터 독|Portuguese Water Dog;스패니시 워터 독|Spanish Water Dog;라고토 로마뇰로|Lagotto Romagnolo;볼로네즈|Bolognese;코통 드 튤레아|Coton de Tuléar;하바니즈|Havanese;로첸|Löwchen;차이니즈 크레스티드|Chinese Crested;숄로이츠퀸틀리|Xoloitzcuintli;페루비안 헤어리스 독|Peruvian Hairless Dog;아메리칸 헤어리스 테리어|American Hairless Terrier;이탈리안 그레이하운드|Italian Greyhound;그레이하운드|Greyhound;휘핏|Whippet;살루키|Saluki;아프간 하운드|Afghan Hound;보르조이|Borzoi;아이리시 울프하운드|Irish Wolfhound;스코티시 디어하운드|Scottish Deerhound;슬루기|Sloughi;아자와크|Azawakh;바센지|Basenji;파라오 하운드|Pharaoh Hound;이비전 하운드|Ibizan Hound;로디지안 리지백|Rhodesian Ridgeback;바셋 하운드|Basset Hound;블러드하운드|Bloodhound;비글 해리어|Beagle-Harrier;해리어|Harrier;잉글리시 폭스하운드|English Foxhound;아메리칸 폭스하운드|American Foxhound;블랙 앤 탄 쿤하운드|Black and Tan Coonhound;플롯 하운드|Plott Hound;프티 바세 그리퐁 방댕|Petit Basset Griffon Vendéen;달마시안|Dalmatian;차우차우|Chow Chow;샤페이|Shar Pei;포인터|Pointer;저먼 쇼트헤어드 포인터|German Shorthaired Pointer;저먼 와이어헤어드 포인터|German Wirehaired Pointer;바이마라너|Weimaraner;비즐라|Vizsla;아이리시 세터|Irish Setter;잉글리시 세터|English Setter;고든 세터|Gordon Setter;스피노네 이탈리아노|Spinone Italiano;뮌스터랜더|Münsterländer;말티푸|Maltipoo;푸숑|Poochon;코카푸|Cockapoo;골든두들|Goldendoodle;래브라두들|Labradoodle;버니두들|Bernedoodle;시츄푸|Shih-poo;요키푸|Yorkipoo;폼피츠|Pom-Spitz mix;폼스키|Pomsky;치와푸|Chipoo;캐버푸|Cavapoo;슈나우푸|Schnoodle;믹스견|Mixed breed dog;기타|Other`;
+const CAT_BREEDS = `코리안숏헤어|Korean Shorthair;코리안숏헤어 치즈태비|Korean Shorthair (orange tabby);코리안숏헤어 고등어태비|Korean Shorthair (mackerel tabby);코리안숏헤어 삼색이|Korean Shorthair (calico);코리안숏헤어 턱시도|Korean Shorthair (tuxedo);코리안숏헤어 젖소|Korean Shorthair (black and white);코리안숏헤어 올블랙|Korean Shorthair (black);코리안숏헤어 올화이트|Korean Shorthair (white);코리안숏헤어 카오스|Korean Shorthair (tortoiseshell);페르시안|Persian;친칠라 페르시안|Chinchilla Persian;히말라얀|Himalayan;엑조틱 숏헤어|Exotic Shorthair;러시안 블루|Russian Blue;브리티시 숏헤어|British Shorthair;브리티시 롱헤어|British Longhair;스코티시 폴드|Scottish Fold;스코티시 스트레이트|Scottish Straight;하이랜드 폴드|Highland Fold;먼치킨|Munchkin;먼치킨 롱헤어|Munchkin Longhair;랙돌|Ragdoll;라가머핀|Ragamuffin;메인쿤|Maine Coon;노르웨이숲|Norwegian Forest Cat;시베리안|Siberian;네바 마스커레이드|Neva Masquerade;샴|Siamese;발리니즈|Balinese;오리엔탈 숏헤어|Oriental Shorthair;오리엔탈 롱헤어|Oriental Longhair;아비시니안|Abyssinian;소말리|Somali;벵갈|Bengal;사바나|Savannah;토이거|Toyger;이집션 마우|Egyptian Mau;오시캣|Ocicat;세렝게티|Serengeti;스핑크스|Sphynx;돈스코이|Donskoy;피터볼드|Peterbald;밤비노|Bambino;데본 렉스|Devon Rex;코니시 렉스|Cornish Rex;셀커크 렉스|Selkirk Rex;라펌|LaPerm;저먼 렉스|German Rex;아메리칸 숏헤어|American Shorthair;아메리칸 와이어헤어|American Wirehair;아메리칸 컬|American Curl;아메리칸 밥테일|American Bobtail;재패니즈 밥테일|Japanese Bobtail;쿠릴리안 밥테일|Kurilian Bobtail;픽시밥|Pixie-bob;맹크스|Manx;킴릭|Cymric;버만|Birman;버미즈|Burmese;버밀라|Burmilla;봄베이|Bombay;통키니즈|Tonkinese;싱가퓨라|Singapura;코랏|Korat;샤르트뢰|Chartreux;네벨룽|Nebelung;하바나 브라운|Havana Brown;터키시 앙고라|Turkish Angora;터키시 반|Turkish Van;아라비안 마우|Arabian Mau;소코케|Sokoke;스노우슈|Snowshoe;유러피안 숏헤어|European Shorthair;미뉴엣|Minuet;라이코이|Lykoi;셀커크|Selkirk;믹스묘|Mixed breed cat;기타|Other`;
+const BREEDS = { dog: DOG_BREEDS.split(';').map(x=>x.split('|')), cat: CAT_BREEDS.split(';').map(x=>x.split('|')) };
+
+/* 초성 검색: "ㅁㅌㅍ" → 말티푸 */
+const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function chosung(s){ return [...s].map(c=>{ const k=c.charCodeAt(0)-0xAC00; return (k>=0&&k<11172) ? CHO[Math.floor(k/588)] : c; }).join(''); }
+const norm = s => String(s||'').toLowerCase().replace(/[\s\-·()']/g,'');
+function breedMatches(type, q){
+  const list = BREEDS[type==='cat'?'cat':'dog']; const nq = norm(q); if(!nq) return [];
+  const isCho = /^[ㄱ-ㅎ]+$/.test(nq);
+  const scored = [];
+  list.forEach(([ko,en])=>{
+    const a=norm(ko), b=norm(en), c=chosung(a);
+    let s = -1;
+    if(isCho){ if(c.startsWith(nq)) s=3; else if(c.includes(nq)) s=1; }
+    else if(a.startsWith(nq)||b.startsWith(nq)) s=3; else if(a.includes(nq)||b.includes(nq)) s=2;
+    if(s>=0) scored.push([s,ko,en]);
+  });
+  return scored.sort((x,y)=>y[0]-x[0]).slice(0,8);
+}
+function breedInput(el){
+  const box = document.getElementById('bsug'); if(!box) return;
+  const type = segVal('f-type') || 'dog';
+  const m = breedMatches(type, el.value);
+  if(!m.length){ box.innerHTML=''; box.style.display='none'; return; }
+  box.innerHTML = m.map(([,ko,en])=>{ const main = LANG==='ko'?ko:en, sub = LANG==='ko'?en:ko;
+    return `<button type="button" onmousedown="event.preventDefault()" onclick="pickBreed(${jsArg(main)})"><b>${esc(main)}</b><small>${esc(sub)}</small></button>`; }).join('');
+  box.style.display='block';
+}
+function pickBreed(v){ const el=document.getElementById('f-breed'); el.value=v.slice(0,LIM('breed')); document.getElementById('c-breed').textContent=el.value.length+'/'+LIM('breed'); const box=document.getElementById('bsug'); box.innerHTML=''; box.style.display='none'; }
+function hideBreeds(){ setTimeout(()=>{ const box=document.getElementById('bsug'); if(box){ box.style.display='none'; } },150); }
+
+/* =========================================================
+   사진 확대 보기 — 두 손가락 확대, 두 번 탭, 드래그, 휠
+   ========================================================= */
+let ZV = null;
+function zoom(src){
+  const url = src.startsWith('data:') ? src : PH(IMG[src]||src, 1600);
+  const el = document.createElement('div'); el.className='zv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label', LANG==='ko'?'사진 크게 보기':'Photo viewer');
+  el.innerHTML = `<img src="${url}" alt="" draggable="false"><div class="zbar"><button type="button" aria-label="${LANG==='ko'?'축소':'Zoom out'}" data-z="-1">−</button><button type="button" aria-label="${LANG==='ko'?'원래 크기':'Reset'}" data-z="0">1:1</button><button type="button" aria-label="${LANG==='ko'?'확대':'Zoom in'}" data-z="1">+</button></div><button type="button" class="zclose" aria-label="${t('close')}">✕</button><p class="zhint">${LANG==='ko'?'두 손가락으로 벌리거나 두 번 탭해서 확대':'Pinch or double-tap to zoom'}</p>`;
+  document.getElementById('phone').appendChild(el);
+  const im = el.querySelector('img');
+  ZV = {el, im, s:1, x:0, y:0, pts:new Map(), start:null, lastTap:0};
+  const apply = ()=>{ const z=ZV; const r=el.getBoundingClientRect(); const maxX=(z.s-1)*r.width/2, maxY=(z.s-1)*r.height/2; z.x=Math.max(-maxX,Math.min(maxX,z.x)); z.y=Math.max(-maxY,Math.min(maxY,z.y)); im.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`; };
+  const setS = (s)=>{ ZV.s=Math.max(1,Math.min(5,s)); if(ZV.s===1){ZV.x=0;ZV.y=0;} apply(); };
+  ZV.apply=apply; ZV.setS=setS;
+  el.querySelector('.zclose').onclick = closeZoom;
+  el.querySelectorAll('[data-z]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const d=+b.dataset.z; im.style.transition='transform .2s'; setS(d===0?1:ZV.s*(d>0?1.6:1/1.6)); setTimeout(()=>im.style.transition='',220); });
+  el.addEventListener('pointerdown', e=>{
+    if(e.target.closest('button')) return;
+    el.setPointerCapture(e.pointerId); ZV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ZV.pts.size===2){ const [a,b]=[...ZV.pts.values()]; ZV.start={d:Math.hypot(a.x-b.x,a.y-b.y), s:ZV.s}; }
+    else if(ZV.pts.size===1){
+      const now=Date.now();
+      if(now-ZV.lastTap<300){ im.style.transition='transform .2s'; setS(ZV.s>1?1:2.5); setTimeout(()=>im.style.transition='',220); ZV.lastTap=0; }
+      else ZV.lastTap=now;
+      ZV.pan={x:e.clientX,y:e.clientY,ox:ZV.x,oy:ZV.y};
+    }
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!ZV.pts.has(e.pointerId)) return; ZV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ZV.pts.size===2 && ZV.start){ const [a,b]=[...ZV.pts.values()]; setS(ZV.start.s*Math.hypot(a.x-b.x,a.y-b.y)/ZV.start.d); }
+    else if(ZV.pts.size===1 && ZV.pan && ZV.s>1){ ZV.x=ZV.pan.ox+(e.clientX-ZV.pan.x); ZV.y=ZV.pan.oy+(e.clientY-ZV.pan.y); apply(); }
+  });
+  const up = e=>{ ZV.pts.delete(e.pointerId); if(ZV.pts.size<2) ZV.start=null; if(ZV.pts.size===1){ const p=[...ZV.pts.values()][0]; ZV.pan={x:p.x,y:p.y,ox:ZV.x,oy:ZV.y}; } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e=>{ e.preventDefault(); setS(ZV.s*(e.deltaY<0?1.12:1/1.12)); }, {passive:false});
+  document.addEventListener('keydown', zoomKey);
+}
+function zoomKey(e){ if(e.key==='Escape') closeZoom(); }
+function closeZoom(){ if(ZV){ ZV.el.remove(); ZV=null; } document.removeEventListener('keydown', zoomKey); }
+
+applyStatic(); render(); }
 function applyStatic(){
   document.documentElement.lang = LANG; document.title = t('pageTitle');
   const cap=document.getElementById('cap'); if(cap) cap.innerHTML = t('cap');
@@ -779,6 +871,83 @@ function render(){
   document.getElementById('view').innerHTML = V;
   document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on', b.dataset.t===S.tab));
 }
+
+/* =========================================================
+   품종 목록 (한국어 · English) — 자동완성용
+   ========================================================= */
+const DOG_BREEDS = `말티즈|Maltese;푸들|Poodle;토이 푸들|Toy Poodle;미니어처 푸들|Miniature Poodle;스탠다드 푸들|Standard Poodle;포메라니안|Pomeranian;치와와|Chihuahua;시츄|Shih Tzu;비숑 프리제|Bichon Frise;요크셔 테리어|Yorkshire Terrier;닥스훈트|Dachshund;미니어처 닥스훈트|Miniature Dachshund;웰시 코기|Pembroke Welsh Corgi;카디건 웰시 코기|Cardigan Welsh Corgi;진돗개|Jindo;풍산개|Pungsan;삽살개|Sapsali;동경이|Donggyeongi;제주개|Jeju Dog;시바견|Shiba Inu;아키타|Akita;아메리칸 아키타|American Akita;기슈견|Kishu Ken;홋카이도견|Hokkaido;카이견|Kai Ken;시코쿠견|Shikoku;재패니즈 스피츠|Japanese Spitz;재패니즈 친|Japanese Chin;도사견|Tosa;골든 리트리버|Golden Retriever;래브라도 리트리버|Labrador Retriever;플랫코티드 리트리버|Flat-Coated Retriever;체서피크 베이 리트리버|Chesapeake Bay Retriever;컬리코티드 리트리버|Curly-Coated Retriever;노바스코샤 덕 톨링 리트리버|Nova Scotia Duck Tolling Retriever;프렌치 불도그|French Bulldog;잉글리시 불도그|English Bulldog;아메리칸 불도그|American Bulldog;퍼그|Pug;비글|Beagle;보더 콜리|Border Collie;러프 콜리|Rough Collie;스무스 콜리|Smooth Collie;비어디드 콜리|Bearded Collie;셰틀랜드 쉽독|Shetland Sheepdog;올드 잉글리시 쉽독|Old English Sheepdog;오스트레일리안 셰퍼드|Australian Shepherd;미니어처 아메리칸 셰퍼드|Miniature American Shepherd;오스트레일리안 캐틀 독|Australian Cattle Dog;오스트레일리안 켈피|Australian Kelpie;저먼 셰퍼드|German Shepherd;벨지안 말리노이즈|Belgian Malinois;벨지안 셰퍼드|Belgian Shepherd;더치 셰퍼드|Dutch Shepherd;화이트 스위스 셰퍼드|White Swiss Shepherd;브리아드|Briard;풀리|Puli;코몬도르|Komondor;쿠바츠|Kuvasz;무디|Mudi;사모예드|Samoyed;시베리안 허스키|Siberian Husky;알래스칸 말라뮤트|Alaskan Malamute;알래스칸 클리 카이|Alaskan Klee Kai;아메리칸 에스키모 독|American Eskimo Dog;저먼 스피츠|German Spitz;키스혼드|Keeshond;핀란드 스피츠|Finnish Spitz;노르웨이 엘크하운드|Norwegian Elkhound;스키퍼키|Schipperke;도베르만|Dobermann;로트와일러|Rottweiler;복서|Boxer;그레이트 데인|Great Dane;버니즈 마운틴 독|Bernese Mountain Dog;그레이터 스위스 마운틴 독|Greater Swiss Mountain Dog;세인트 버나드|Saint Bernard;뉴펀들랜드|Newfoundland;그레이트 피레니즈|Great Pyrenees;레온베르거|Leonberger;호바와트|Hovawart;마스티프|Mastiff;불마스티프|Bullmastiff;나폴리탄 마스티프|Neapolitan Mastiff;티베탄 마스티프|Tibetan Mastiff;케인 코르소|Cane Corso;도그 드 보르도|Dogue de Bordeaux;도고 아르헨티노|Dogo Argentino;아나톨리안 셰퍼드|Anatolian Shepherd;캉갈|Kangal;미니어처 슈나우저|Miniature Schnauzer;스탠다드 슈나우저|Standard Schnauzer;자이언트 슈나우저|Giant Schnauzer;미니어처 핀셔|Miniature Pinscher;저먼 핀셔|German Pinscher;아펜핀셔|Affenpinscher;브뤼셀 그리펀|Brussels Griffon;잭 러셀 테리어|Jack Russell Terrier;파슨 러셀 테리어|Parson Russell Terrier;웨스트 하이랜드 화이트 테리어|West Highland White Terrier;스코티시 테리어|Scottish Terrier;케언 테리어|Cairn Terrier;에어데일 테리어|Airedale Terrier;와이어 폭스 테리어|Wire Fox Terrier;스무스 폭스 테리어|Smooth Fox Terrier;토이 폭스 테리어|Toy Fox Terrier;베들링턴 테리어|Bedlington Terrier;보더 테리어|Border Terrier;노퍽 테리어|Norfolk Terrier;노리치 테리어|Norwich Terrier;실키 테리어|Silky Terrier;오스트레일리안 테리어|Australian Terrier;맨체스터 테리어|Manchester Terrier;래트 테리어|Rat Terrier;웰시 테리어|Welsh Terrier;레이크랜드 테리어|Lakeland Terrier;아이리시 테리어|Irish Terrier;소프트 코티드 휘튼 테리어|Soft Coated Wheaten Terrier;케리 블루 테리어|Kerry Blue Terrier;댄디 딘몬트 테리어|Dandie Dinmont Terrier;실리햄 테리어|Sealyham Terrier;스카이 테리어|Skye Terrier;불 테리어|Bull Terrier;미니어처 불 테리어|Miniature Bull Terrier;스태퍼드셔 불 테리어|Staffordshire Bull Terrier;아메리칸 스태퍼드셔 테리어|American Staffordshire Terrier;아메리칸 핏불 테리어|American Pit Bull Terrier;아메리칸 불리|American Bully;보스턴 테리어|Boston Terrier;티베탄 테리어|Tibetan Terrier;티베탄 스패니얼|Tibetan Spaniel;라사 압소|Lhasa Apso;페키니즈|Pekingese;파피용|Papillon;팔렌|Phalène;캐벌리어 킹 찰스 스패니얼|Cavalier King Charles Spaniel;킹 찰스 스패니얼|King Charles Spaniel;아메리칸 코커 스패니얼|American Cocker Spaniel;잉글리시 코커 스패니얼|English Cocker Spaniel;잉글리시 스프링어 스패니얼|English Springer Spaniel;웰시 스프링어 스패니얼|Welsh Springer Spaniel;브리타니|Brittany;클럼버 스패니얼|Clumber Spaniel;필드 스패니얼|Field Spaniel;서식스 스패니얼|Sussex Spaniel;보이킨 스패니얼|Boykin Spaniel;아이리시 워터 스패니얼|Irish Water Spaniel;포르투갈 워터 독|Portuguese Water Dog;스패니시 워터 독|Spanish Water Dog;라고토 로마뇰로|Lagotto Romagnolo;볼로네즈|Bolognese;코통 드 튤레아|Coton de Tuléar;하바니즈|Havanese;로첸|Löwchen;차이니즈 크레스티드|Chinese Crested;숄로이츠퀸틀리|Xoloitzcuintli;페루비안 헤어리스 독|Peruvian Hairless Dog;아메리칸 헤어리스 테리어|American Hairless Terrier;이탈리안 그레이하운드|Italian Greyhound;그레이하운드|Greyhound;휘핏|Whippet;살루키|Saluki;아프간 하운드|Afghan Hound;보르조이|Borzoi;아이리시 울프하운드|Irish Wolfhound;스코티시 디어하운드|Scottish Deerhound;슬루기|Sloughi;아자와크|Azawakh;바센지|Basenji;파라오 하운드|Pharaoh Hound;이비전 하운드|Ibizan Hound;로디지안 리지백|Rhodesian Ridgeback;바셋 하운드|Basset Hound;블러드하운드|Bloodhound;비글 해리어|Beagle-Harrier;해리어|Harrier;잉글리시 폭스하운드|English Foxhound;아메리칸 폭스하운드|American Foxhound;블랙 앤 탄 쿤하운드|Black and Tan Coonhound;플롯 하운드|Plott Hound;프티 바세 그리퐁 방댕|Petit Basset Griffon Vendéen;달마시안|Dalmatian;차우차우|Chow Chow;샤페이|Shar Pei;포인터|Pointer;저먼 쇼트헤어드 포인터|German Shorthaired Pointer;저먼 와이어헤어드 포인터|German Wirehaired Pointer;바이마라너|Weimaraner;비즐라|Vizsla;아이리시 세터|Irish Setter;잉글리시 세터|English Setter;고든 세터|Gordon Setter;스피노네 이탈리아노|Spinone Italiano;뮌스터랜더|Münsterländer;말티푸|Maltipoo;푸숑|Poochon;코카푸|Cockapoo;골든두들|Goldendoodle;래브라두들|Labradoodle;버니두들|Bernedoodle;시츄푸|Shih-poo;요키푸|Yorkipoo;폼피츠|Pom-Spitz mix;폼스키|Pomsky;치와푸|Chipoo;캐버푸|Cavapoo;슈나우푸|Schnoodle;믹스견|Mixed breed dog;기타|Other`;
+const CAT_BREEDS = `코리안숏헤어|Korean Shorthair;코리안숏헤어 치즈태비|Korean Shorthair (orange tabby);코리안숏헤어 고등어태비|Korean Shorthair (mackerel tabby);코리안숏헤어 삼색이|Korean Shorthair (calico);코리안숏헤어 턱시도|Korean Shorthair (tuxedo);코리안숏헤어 젖소|Korean Shorthair (black and white);코리안숏헤어 올블랙|Korean Shorthair (black);코리안숏헤어 올화이트|Korean Shorthair (white);코리안숏헤어 카오스|Korean Shorthair (tortoiseshell);페르시안|Persian;친칠라 페르시안|Chinchilla Persian;히말라얀|Himalayan;엑조틱 숏헤어|Exotic Shorthair;러시안 블루|Russian Blue;브리티시 숏헤어|British Shorthair;브리티시 롱헤어|British Longhair;스코티시 폴드|Scottish Fold;스코티시 스트레이트|Scottish Straight;하이랜드 폴드|Highland Fold;먼치킨|Munchkin;먼치킨 롱헤어|Munchkin Longhair;랙돌|Ragdoll;라가머핀|Ragamuffin;메인쿤|Maine Coon;노르웨이숲|Norwegian Forest Cat;시베리안|Siberian;네바 마스커레이드|Neva Masquerade;샴|Siamese;발리니즈|Balinese;오리엔탈 숏헤어|Oriental Shorthair;오리엔탈 롱헤어|Oriental Longhair;아비시니안|Abyssinian;소말리|Somali;벵갈|Bengal;사바나|Savannah;토이거|Toyger;이집션 마우|Egyptian Mau;오시캣|Ocicat;세렝게티|Serengeti;스핑크스|Sphynx;돈스코이|Donskoy;피터볼드|Peterbald;밤비노|Bambino;데본 렉스|Devon Rex;코니시 렉스|Cornish Rex;셀커크 렉스|Selkirk Rex;라펌|LaPerm;저먼 렉스|German Rex;아메리칸 숏헤어|American Shorthair;아메리칸 와이어헤어|American Wirehair;아메리칸 컬|American Curl;아메리칸 밥테일|American Bobtail;재패니즈 밥테일|Japanese Bobtail;쿠릴리안 밥테일|Kurilian Bobtail;픽시밥|Pixie-bob;맹크스|Manx;킴릭|Cymric;버만|Birman;버미즈|Burmese;버밀라|Burmilla;봄베이|Bombay;통키니즈|Tonkinese;싱가퓨라|Singapura;코랏|Korat;샤르트뢰|Chartreux;네벨룽|Nebelung;하바나 브라운|Havana Brown;터키시 앙고라|Turkish Angora;터키시 반|Turkish Van;아라비안 마우|Arabian Mau;소코케|Sokoke;스노우슈|Snowshoe;유러피안 숏헤어|European Shorthair;미뉴엣|Minuet;라이코이|Lykoi;셀커크|Selkirk;믹스묘|Mixed breed cat;기타|Other`;
+const BREEDS = { dog: DOG_BREEDS.split(';').map(x=>x.split('|')), cat: CAT_BREEDS.split(';').map(x=>x.split('|')) };
+
+/* 초성 검색: "ㅁㅌㅍ" → 말티푸 */
+const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function chosung(s){ return [...s].map(c=>{ const k=c.charCodeAt(0)-0xAC00; return (k>=0&&k<11172) ? CHO[Math.floor(k/588)] : c; }).join(''); }
+const norm = s => String(s||'').toLowerCase().replace(/[\s\-·()']/g,'');
+function breedMatches(type, q){
+  const list = BREEDS[type==='cat'?'cat':'dog']; const nq = norm(q); if(!nq) return [];
+  const isCho = /^[ㄱ-ㅎ]+$/.test(nq);
+  const scored = [];
+  list.forEach(([ko,en])=>{
+    const a=norm(ko), b=norm(en), c=chosung(a);
+    let s = -1;
+    if(isCho){ if(c.startsWith(nq)) s=3; else if(c.includes(nq)) s=1; }
+    else if(a.startsWith(nq)||b.startsWith(nq)) s=3; else if(a.includes(nq)||b.includes(nq)) s=2;
+    if(s>=0) scored.push([s,ko,en]);
+  });
+  return scored.sort((x,y)=>y[0]-x[0]).slice(0,8);
+}
+function breedInput(el){
+  const box = document.getElementById('bsug'); if(!box) return;
+  const type = segVal('f-type') || 'dog';
+  const m = breedMatches(type, el.value);
+  if(!m.length){ box.innerHTML=''; box.style.display='none'; return; }
+  box.innerHTML = m.map(([,ko,en])=>{ const main = LANG==='ko'?ko:en, sub = LANG==='ko'?en:ko;
+    return `<button type="button" onmousedown="event.preventDefault()" onclick="pickBreed(${jsArg(main)})"><b>${esc(main)}</b><small>${esc(sub)}</small></button>`; }).join('');
+  box.style.display='block';
+}
+function pickBreed(v){ const el=document.getElementById('f-breed'); el.value=v.slice(0,LIM('breed')); document.getElementById('c-breed').textContent=el.value.length+'/'+LIM('breed'); const box=document.getElementById('bsug'); box.innerHTML=''; box.style.display='none'; }
+function hideBreeds(){ setTimeout(()=>{ const box=document.getElementById('bsug'); if(box){ box.style.display='none'; } },150); }
+
+/* =========================================================
+   사진 확대 보기 — 두 손가락 확대, 두 번 탭, 드래그, 휠
+   ========================================================= */
+let ZV = null;
+function zoom(src){
+  const url = src.startsWith('data:') ? src : PH(IMG[src]||src, 1600);
+  const el = document.createElement('div'); el.className='zv'; el.setAttribute('role','dialog'); el.setAttribute('aria-label', LANG==='ko'?'사진 크게 보기':'Photo viewer');
+  el.innerHTML = `<img src="${url}" alt="" draggable="false"><div class="zbar"><button type="button" aria-label="${LANG==='ko'?'축소':'Zoom out'}" data-z="-1">−</button><button type="button" aria-label="${LANG==='ko'?'원래 크기':'Reset'}" data-z="0">1:1</button><button type="button" aria-label="${LANG==='ko'?'확대':'Zoom in'}" data-z="1">+</button></div><button type="button" class="zclose" aria-label="${t('close')}">✕</button><p class="zhint">${LANG==='ko'?'두 손가락으로 벌리거나 두 번 탭해서 확대':'Pinch or double-tap to zoom'}</p>`;
+  document.getElementById('phone').appendChild(el);
+  const im = el.querySelector('img');
+  ZV = {el, im, s:1, x:0, y:0, pts:new Map(), start:null, lastTap:0};
+  const apply = ()=>{ const z=ZV; const r=el.getBoundingClientRect(); const maxX=(z.s-1)*r.width/2, maxY=(z.s-1)*r.height/2; z.x=Math.max(-maxX,Math.min(maxX,z.x)); z.y=Math.max(-maxY,Math.min(maxY,z.y)); im.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`; };
+  const setS = (s)=>{ ZV.s=Math.max(1,Math.min(5,s)); if(ZV.s===1){ZV.x=0;ZV.y=0;} apply(); };
+  ZV.apply=apply; ZV.setS=setS;
+  el.querySelector('.zclose').onclick = closeZoom;
+  el.querySelectorAll('[data-z]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const d=+b.dataset.z; im.style.transition='transform .2s'; setS(d===0?1:ZV.s*(d>0?1.6:1/1.6)); setTimeout(()=>im.style.transition='',220); });
+  el.addEventListener('pointerdown', e=>{
+    if(e.target.closest('button')) return;
+    el.setPointerCapture(e.pointerId); ZV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ZV.pts.size===2){ const [a,b]=[...ZV.pts.values()]; ZV.start={d:Math.hypot(a.x-b.x,a.y-b.y), s:ZV.s}; }
+    else if(ZV.pts.size===1){
+      const now=Date.now();
+      if(now-ZV.lastTap<300){ im.style.transition='transform .2s'; setS(ZV.s>1?1:2.5); setTimeout(()=>im.style.transition='',220); ZV.lastTap=0; }
+      else ZV.lastTap=now;
+      ZV.pan={x:e.clientX,y:e.clientY,ox:ZV.x,oy:ZV.y};
+    }
+  });
+  el.addEventListener('pointermove', e=>{
+    if(!ZV.pts.has(e.pointerId)) return; ZV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ZV.pts.size===2 && ZV.start){ const [a,b]=[...ZV.pts.values()]; setS(ZV.start.s*Math.hypot(a.x-b.x,a.y-b.y)/ZV.start.d); }
+    else if(ZV.pts.size===1 && ZV.pan && ZV.s>1){ ZV.x=ZV.pan.ox+(e.clientX-ZV.pan.x); ZV.y=ZV.pan.oy+(e.clientY-ZV.pan.y); apply(); }
+  });
+  const up = e=>{ ZV.pts.delete(e.pointerId); if(ZV.pts.size<2) ZV.start=null; if(ZV.pts.size===1){ const p=[...ZV.pts.values()][0]; ZV.pan={x:p.x,y:p.y,ox:ZV.x,oy:ZV.y}; } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e=>{ e.preventDefault(); setS(ZV.s*(e.deltaY<0?1.12:1/1.12)); }, {passive:false});
+  document.addEventListener('keydown', zoomKey);
+}
+function zoomKey(e){ if(e.key==='Escape') closeZoom(); }
+function closeZoom(){ if(ZV){ ZV.el.remove(); ZV=null; } document.removeEventListener('keydown', zoomKey); }
+
 applyStatic(); render();
 </script>
 </body>
