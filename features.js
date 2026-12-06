@@ -1,0 +1,606 @@
+/* =========================================================
+   PETOGRAPH 추가 기능
+   - 오늘의 사진 미션 / 가족 공유 / 공유 카드 이미지 저장
+   - 이번 달 베스트 · 월간 리포트
+   - 반려동물 찾기 (실종 신고 + 전단 + 목격 제보 카메라) / 안심 인식표(준비)
+   - 사진 자동 검사 (브라우저 AI) + 관리자 승인 대기
+   - 로그인(준비) / 연·월·일 선택
+   ========================================================= */
+
+Object.assign(D.ko, {
+  pendingShort:'검토 중', pending:'관리자 확인 중', byWho:n=>`${n}가 올림`, missionDone:'미션 참여',
+  todayMission:'오늘의 사진 미션', bonusMission:'보너스 미션', missionAll:'미션 모아보기', missionShoot:'이 미션으로 찍기', missionDoneToday:'오늘 미션 완료!', missionCount:n=>`지금까지 ${n}개 미션 참여`,
+  missionsTitle:'사진 미션', missionsDesc:'매일 바뀌는 미션으로 우리 아이의 새로운 모습을 기록해요', missionJoin:'오늘의 미션으로 참여하기',
+  report:'이번 달 리포트', missions:'미션', reportTitle:(n,m)=>`${n}의 ${m+1}월 리포트`, best:'이번 달 베스트', bestChange:'베스트 바꾸기', bestPick:'베스트 사진 고르기',
+  rDays:'기록한 날', rPhotos:'올린 사진', rStreak:'최장 연속', rMission:'미션 참여', rTag:'가장 많이 쓴 태그', rTime:'주로 찍은 시간', times:['아침','오후','저녁','밤'],
+  vsLast:(d)=> d>0?`지난달보다 ${d}일 더 기록했어요`: d<0?`지난달보다 ${-d}일 적게 기록했어요`:'지난달과 같은 날수만큼 기록했어요', rSave:'리포트 카드 저장', noPhotosMonth:'이번 달에는 아직 사진이 없어요',
+  family:'가족 공유', familyDesc:'가족이 찍은 사진도 같은 달력에 모여요', roles:{owner:'관리자',edit:'함께 기록',view:'보기만'}, invitePending:'초대 수락 대기', inviteMake:'초대 링크 보내기', inviteNote:'초대 링크는 24시간 동안 쓸 수 있어요 · 시안에서는 링크만 만들어져요',
+  showWho:'누가 올렸는지 사진에 표시', removeMember:'내보내기', removed:'가족에서 내보냈어요', inviteSent:'초대 링크를 만들었어요', inviteText:n=>`${n}의 PETOGRAPH 가족이 되어 주세요`, inviteOpened:'가족 초대 링크로 들어왔어요 (시안에서는 미리보기만 돼요)',
+  account:'계정', guest:'지금은 둘러보기 모드예요', guestDesc:'로그인하면 사진과 기록이 서버에 안전하게 저장되고, 다른 기기와 가족에게도 보여요', login:'로그인 · 회원가입',
+  loginTitle:'PETOGRAPH 시작하기', loginWith:n=>`${n}로 계속하기`, email:'이메일', loginSoon:'서버를 연결하면 로그인할 수 있어요', loginTerms:'계속하면 이용약관과 개인정보 처리방침에 동의하게 돼요',
+  lostBtn:'우리 아이를 잃어버렸어요', lostTitle:'실종 신고', lostRecent:t=>t?`가장 최근 사진 · 오늘 ${t}`:'가장 최근 사진', lostFeat:'특징 (눌러서 고르기)', lostFeats:['갈색 털','흰 털','검은 털','목줄 있음','옷 입음','중성화','겁이 많아요','사람을 좋아해요','이름 부르면 와요','마이크로칩 있음'],
+  lostPlace:'마지막으로 본 곳', lostPlacePh:'예: 망원한강공원 2번 출입구 근처', lostWhen:'마지막으로 본 시간', lostWhens:['방금','30분 전','1시간 전','3시간 전','오늘 오전','어제'],
+  lostContact:'앱 안 메시지로만 받기', lostContactDesc:'전화번호는 공개되지 않아요', lostScam:'사례금을 먼저 요구하는 연락은 사기일 수 있어요. 사례금은 아이를 만난 뒤에 주세요.',
+  lostSend:n=>`근처 ${n.toLocaleString()}명에게 실종 알림 보내기`, lostSendSub:'반경 3km · 전단이 자동으로 만들어져요', lostNeedPlace:'마지막으로 본 곳을 적어 주세요', lostSent:'실종 알림을 보냈어요',
+  poster:'전단 미리보기', posterHead:type=>type==='cat'?'고양이를 찾습니다':'강아지를 찾습니다', posterSub:type=>type==='cat'?'LOST CAT':'LOST DOG', posterLost:p=>`${p} 근처에서 잃어버렸어요`, posterFoot:'PETOGRAPH 앱 \'찾아요\'에서 제보해 주세요 · 연락처 공개 없이 전달돼요',
+  saveImg:'이미지 저장', shareImg:'이미지 공유', imgReady:'이미지가 만들어졌어요', longPress:'휴대폰에서는 이미지를 길게 눌러 저장할 수도 있어요', imgFail:'이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요',
+  lostBanner:(n,t)=>`${n}를 찾고 있어요 · ${t}`, lostNear:(n,km)=>`근처 ${km}km에서 ${n}를 찾고 있어요`, lostSince:m=>m<60?`${m}분째`:`${Math.floor(m/60)}시간째`,
+  lostDetail:'찾고 있어요', sightings:'목격 제보', noSightings:'아직 제보가 없어요. 알림을 받은 이웃들이 제보하면 여기에 모여요', iSaw:'나도 봤어요', found:'찾았어요', foundMsg:'다행이에요! 실종 알림을 내렸어요', posterAgain:'전단 다시 보기', exampleTag:'예시',
+  sightTitle:'목격 제보', sightHint:n=>`근처 실종: ${n} · 이 아이와 닮았는지 확인해요`, sightNoGallery:'갤러리 사진은 제보할 수 없어요', sightKinds:['지금 여기 있어요','지나갔어요','데리고 있어요'],
+  sightPlace:'본 곳 (동네까지만 보여요)', sightPlacePh:'예: 망원시장 북쪽 입구', sightNote:'한 줄 설명 (선택)', sightSend:'제보 보내기', sightSent:'제보를 보냈어요. 보호자에게 바로 전달돼요', sightPhoto:'사진 있음',
+  tag:'안심 인식표', tagSoon:'출시 준비 중', tagDesc:'목걸이에 다는 QR 인식표예요. 발견한 사람이 앱 없이 QR만 찍어도 번호 노출 없이 보호자에게 알릴 수 있어요.', tagNotify:'출시 알림 받기', tagNotified:'출시되면 알려 드릴게요', tagLostMode:'잃어버림 모드', tagLostModeDesc:'켜면 QR 페이지가 \'찾고 있어요\'로 바뀌어요', tagShow:'발견한 사람에게 보여줄 정보', tagExample:'QR은 예시예요',
+  ckTitle:'사진 자동 검사', ckTime:'촬영 후 5분 안에 올리기', ckPet:'강아지·고양이 인식', ckSafe:'부적절한 사진 검사', ckDup:'중복 사진 검사', ckServer:'서버 최종 확인 (서버 연결 후)',
+  ckLoading:'AI 검사를 준비하는 중… (처음 한 번은 조금 걸려요)', ckRunning:'검사 중…', left:(m,s)=>`${m}분 ${String(s).padStart(2,'0')}초 남음`, expired:'5분이 지나서 다시 찍어야 해요',
+  vPass:'통과! 바로 달력에 올라가요', vReview:'관리자가 확인한 뒤 올라가요', vBlock:'이 사진은 올릴 수 없어요', vAiFail:'AI 검사를 불러오지 못해서 관리자가 확인할게요',
+  rsNoPet:'강아지나 고양이가 잘 보이지 않아요', rsMaybePet:'반려동물인지 확실하지 않아요', rsNsfw:'부적절한 사진으로 보여요', rsNsfwMaybe:'부적절한 사진일 수 있어요', rsDup:'이전에 올린 사진과 거의 같아요', rsTime:'촬영한 지 5분이 지났어요',
+  askReview:'반려동물이 맞아요, 확인 요청하기', retakeBtn:'다시 찍기', recordPending:'확인 요청을 보냈어요. 확인되면 달력에 보여요', adminLink:'관리자 화면 보기 (시안)',
+  dateY:'년', dateM:'월', dateD:'일', datePh:'선택'
+});
+Object.assign(D.en, {
+  pendingShort:'In review', pending:'Waiting for admin review', byWho:n=>`Posted by ${n}`, missionDone:'Mission',
+  todayMission:"Today's photo mission", bonusMission:'Bonus mission', missionAll:'All missions', missionShoot:'Shoot this mission', missionDoneToday:'Mission done today!', missionCount:n=>`${n} missions completed so far`,
+  missionsTitle:'Photo missions', missionsDesc:'Daily missions help you capture new sides of your pet', missionJoin:"Join today's mission",
+  report:'Monthly report', missions:'Missions', reportTitle:(n,m)=>`${n}'s ${MONTH_EN[m]} report`, best:'Best of the month', bestChange:'Change best', bestPick:'Pick the best photo',
+  rDays:'Days logged', rPhotos:'Photos', rStreak:'Longest streak', rMission:'Missions', rTag:'Top tag', rTime:'Usual time', times:['Morning','Afternoon','Evening','Night'],
+  vsLast:d=> d>0?`${d} more days than last month`: d<0?`${-d} fewer days than last month`:'Same number of days as last month', rSave:'Save report card', noPhotosMonth:'No photos this month yet',
+  family:'Family sharing', familyDesc:'Photos from your family gather in the same calendar', roles:{owner:'Admin',edit:'Can post',view:'View only'}, invitePending:'Invite pending', inviteMake:'Send invite link', inviteNote:'Invite links work for 24 hours · In this prototype only the link is created',
+  showWho:'Show who posted each photo', removeMember:'Remove', removed:'Removed from family', inviteSent:'Invite link created', inviteText:n=>`Join ${n}'s family on PETOGRAPH`, inviteOpened:'Opened from a family invite link (preview only in this prototype)',
+  account:'Account', guest:"You're browsing as a guest", guestDesc:'Sign in to keep your photos safe on the server and share them with family and other devices', login:'Sign in · Sign up',
+  loginTitle:'Get started with PETOGRAPH', loginWith:n=>`Continue with ${n}`, email:'Email', loginSoon:'Sign-in will work once the server is connected', loginTerms:'By continuing you agree to the Terms and Privacy Policy',
+  lostBtn:'My pet is lost', lostTitle:'Report lost pet', lostRecent:t=>t?`Most recent photo · today ${t}`:'Most recent photo', lostFeat:'Features (tap to select)', lostFeats:['Brown fur','White fur','Black fur','Wearing a collar','Wearing clothes','Neutered','Very shy','Friendly with people','Comes when called','Microchipped'],
+  lostPlace:'Last seen at', lostPlacePh:'e.g. near Gate 2 of the riverside park', lostWhen:'Last seen', lostWhens:['Just now','30 min ago','1 hour ago','3 hours ago','This morning','Yesterday'],
+  lostContact:'Messages in the app only', lostContactDesc:'Your phone number stays private', lostScam:'Anyone asking for a reward up front may be a scammer. Only give a reward after you are reunited.',
+  lostSend:n=>`Alert ${n.toLocaleString()} people nearby`, lostSendSub:'3 km radius · A poster is created automatically', lostNeedPlace:'Please enter where you last saw them', lostSent:'Lost pet alert sent',
+  poster:'Poster preview', posterHead:type=>type==='cat'?'LOST CAT':'LOST DOG', posterSub:()=>'PLEASE HELP US FIND', posterLost:p=>`Last seen near ${p}`, posterFoot:"Report sightings in the PETOGRAPH app · Contact details stay private",
+  saveImg:'Save image', shareImg:'Share image', imgReady:'Image ready', longPress:'On a phone you can also press and hold the image to save it', imgFail:"Couldn't create the image. Please try again",
+  lostBanner:(n,t)=>`Looking for ${n} · ${t}`, lostNear:(n,km)=>`${n} is missing ${km} km away`, lostSince:m=>m<60?`${m} min`:`${Math.floor(m/60)} hr`,
+  lostDetail:'Missing', sightings:'Sightings', noSightings:'No sightings yet. Reports from neighbors will appear here', iSaw:'I saw them', found:'Found!', foundMsg:'So glad! The alert has been closed', posterAgain:'View poster', exampleTag:'Example',
+  sightTitle:'Report a sighting', sightHint:n=>`Missing nearby: ${n} · Compare with your photo`, sightNoGallery:'Gallery photos cannot be reported', sightKinds:["They're here now",'Passed by','I have them'],
+  sightPlace:'Where (neighborhood only)', sightPlacePh:'e.g. north entrance of the market', sightNote:'Short note (optional)', sightSend:'Send report', sightSent:'Report sent to the owner', sightPhoto:'With photo',
+  tag:'Safety ID tag', tagSoon:'Coming soon', tagDesc:'A QR tag for the collar. Anyone who finds your pet can scan it without the app and notify you without seeing your number.', tagNotify:'Notify me at launch', tagNotified:"We'll let you know when it launches", tagLostMode:'Lost mode', tagLostModeDesc:"Turns the QR page into a 'we're searching' page", tagShow:'Info shown to finders', tagExample:'Sample QR',
+  ckTitle:'Automatic photo check', ckTime:'Post within 5 min of capture', ckPet:'Dog/cat detection', ckSafe:'Inappropriate content check', ckDup:'Duplicate photo check', ckServer:'Final server check (after server setup)',
+  ckLoading:'Preparing the AI check… (first time takes a moment)', ckRunning:'Checking…', left:(m,s)=>`${m}:${String(s).padStart(2,'0')} left`, expired:'More than 5 minutes passed. Please retake',
+  vPass:'Passed! Added to your calendar right away', vReview:'An admin will review it before it appears', vBlock:"This photo can't be posted", vAiFail:"The AI check couldn't load, so an admin will review it",
+  rsNoPet:"We can't clearly see a dog or cat", rsMaybePet:"We're not sure this is a pet", rsNsfw:'This looks inappropriate', rsNsfwMaybe:'This may be inappropriate', rsDup:'Almost the same as a photo you already posted', rsTime:'More than 5 minutes since capture',
+  askReview:"It's my pet, request a review", retakeBtn:'Retake', recordPending:'Review requested. It will appear once approved', adminLink:'Open admin screen (prototype)',
+  dateY:'', dateM:'', dateD:'', datePh:'Select'
+});
+
+/* ---------- 저장 도우미 ---------- */
+function lsGet(k, d){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+/* =========================================================
+   연 · 월 · 일 선택
+   ========================================================= */
+function dateSel(id, val){
+  const d = parseD(val); const y0 = TODAY.y;
+  const yo = ['<option value="">'+t('datePh')+'</option>'].concat(Array.from({length:31},(_,i)=>y0-i).map(y=>`<option value="${y}" ${d&&d.getFullYear()===y?'selected':''}>${y}${t('dateY')}</option>`)).join('');
+  const mo = ['<option value="">'+t('datePh')+'</option>'].concat(Array.from({length:12},(_,i)=>`<option value="${i+1}" ${d&&d.getMonth()===i?'selected':''}>${LANG==='ko'?(i+1)+t('dateM'):MON_EN[i]}</option>`)).join('');
+  const dd = ['<option value="">'+t('datePh')+'</option>'].concat(Array.from({length:31},(_,i)=>`<option value="${i+1}" ${d&&d.getDate()===i+1?'selected':''}>${i+1}${t('dateD')}</option>`)).join('');
+  const order = LANG==='ko' ? ['y','m','d'] : ['m','d','y'];
+  const parts = {y:`<select class="inp dsel" id="${id}-y" aria-label="year" style="flex:1.3">${yo}</select>`, m:`<select class="inp dsel" id="${id}-m" aria-label="month" style="flex:1">${mo}</select>`, d:`<select class="inp dsel" id="${id}-d" aria-label="day" style="flex:1">${dd}</select>`};
+  return `<div style="display:flex;gap:4px">${order.map(k=>parts[k]).join('')}</div>`;
+}
+function getDateSel(id){
+  const g=k=>(document.getElementById(id+'-'+k)||{}).value||''; const y=+g('y'), m=+g('m'); let d=+g('d');
+  if(!y||!m||!d) return ''; const last=new Date(y,m,0).getDate(); if(d>last) d=last;
+  const dt=new Date(y,m-1,d); if(dt>T0) return `${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`;
+  return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+/* =========================================================
+   오늘의 사진 미션
+   ========================================================= */
+const MISSION_CATS = { face:{ko:'얼굴',en:'Face'}, body:{ko:'몸',en:'Body'}, daily:{ko:'일상',en:'Daily life'}, play:{ko:'놀이',en:'Play'}, out:{ko:'외출',en:'Outdoors'}, together:{ko:'함께',en:'Together'}, art:{ko:'연출',en:'Creative'}, special:{ko:'특별한 날',en:'Special'} };
+const MISSIONS = `face|expr|오늘의 표정|Today's face;face|idphoto|정면 증명사진|Straight-on ID photo;face|profile|옆모습 실루엣|Side profile;face|nose|촉촉한 코 클로즈업|Wet nose close-up;face|eyes|눈동자 클로즈업|Eye close-up;face|tongue|메롱 순간|Tongue out;face|yawn|하품하는 순간|Mid-yawn;face|smile|웃는 얼굴|Smiling face;face|tilt|갸우뚱|Head tilt;face|wink|한쪽 눈 감기|One eye closed;body|paw|귀여운 발바닥|Cute paw pads;body|tail|꼬리 한 컷|Tail shot;body|back|뒷모습|From behind;body|belly|배 보이고 발라당|Belly up;body|ears|귀 클로즈업|Ear close-up;body|whiskers|수염 클로즈업|Whisker close-up;body|butt|동글동글 엉덩이|Round little bottom;body|stretch|기지개 켜기|Big stretch;daily|nap|낮잠 자는 모습|Nap time;daily|eat|밥 먹는 순간|Mealtime;daily|drink|물 마시는 모습|Drinking water;daily|window|창밖 구경|Watching the window;daily|spot|가장 좋아하는 자리|Favorite spot;daily|bed|침대 차지|Stealing the bed;daily|wait|집사 기다리는 모습|Waiting for you;daily|door|현관 마중|Welcome at the door;daily|groom|그루밍 중|Grooming;daily|box|박스 안에 쏙|Inside a box;daily|blanket|이불 속|Under the blanket;play|toy|가장 좋아하는 장난감|Favorite toy;play|holdtoy|장난감 물고 있기|Toy in mouth;play|jump|점프!|Jump!;play|zoomies|우다다 순간|Zoomies;play|hide|숨바꼭질|Hide and seek;play|ball|공 쫓기|Chasing a ball;play|tug|터그놀이|Tug of war;play|hunt|사냥 놀이|Hunting play;play|trick|개인기 보여주기|Show off a trick;out|walk|산책하는 모습|On a walk;out|sniff|산책 중 냄새 맡기|Sniffing on a walk;out|sky|하늘과 함께|With the sky;out|flower|꽃이랑 한 컷|With flowers;out|leaves|낙엽이나 눈 위에서|On leaves or snow;out|drive|드라이브|Car ride;out|cafe|펫카페 나들이|Pet café trip;out|grass|잔디밭 위에서|On the grass;together|hand|집사 손 위에 발|Paw on your hand;together|family|가족과 함께|With the family;together|friend|친구와 함께|With a friend;together|shoes|내 신발 옆에서|Next to my shoes;together|lap|무릎 위에서|On my lap;together|shake|손! 악수|Shake hands;together|selfie|함께 셀카|Selfie together;art|outfit|옷이나 모자 입은 모습|Wearing an outfit;art|above|위에서 내려다본 한 컷|Shot from above;art|eyelevel|눈높이에 맞춰 찍기|At eye level;art|mono|흑백 감성|Black and white mood;art|shadow|그림자와 함께|With a shadow;art|sunlight|햇살이 비치는 순간|In the sunlight;art|red|빨간 물건과 함께|With something red;art|frame|문틈이나 창틀 프레임|Framed by a door or window;special|cake|생일 케이크|Birthday cake;special|first|처음 해본 것|A first time;special|mess|오늘의 사고 현장|Today's little mess;special|sorry|반성하는 표정|Guilty face;special|sameposeas|1년 전과 같은 자세|Same pose as a year ago;special|holiday|명절·기념일 한 컷|Holiday shot`
+  .split(';').map(x=>{ const [cat,id,ko,en]=x.split('|'); return {cat,id,name:{ko,en}}; });
+const MISSION_BY_ID = Object.fromEntries(MISSIONS.map(m=>[m.id,m]));
+const WEEKDAY_MAIN = ['spot','expr','paw','nap','toy','walk','family']; // 일~토
+function missionFor(date){
+  const main = MISSION_BY_ID[WEEKDAY_MAIN[date.getDay()]];
+  const pool = MISSIONS.filter(m=>!WEEKDAY_MAIN.includes(m.id));
+  const n = Math.floor(date.getTime()/86400000);
+  return { main, bonus: pool[(n*7+3)%pool.length] };
+}
+function missionName(id){ const m=MISSION_BY_ID[id]; return m?tr(m.name):''; }
+function myMissionIds(){ return new Set(mine.filter(e=>e.mission && e.status!=='rejected').map(e=>e.mission)); }
+function missionDoneToday(){ const mt=missionFor(T0); return mine.some(e=>e.y===TODAY.y&&e.m===TODAY.m&&e.d===TODAY.d&&(e.mission===mt.main.id||e.mission===mt.bonus.id)); }
+
+function missionCard(){
+  const mt = missionFor(T0), done = missionDoneToday();
+  return `<div class="mcard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="pill" style="background:#3B2A20;color:#FFFBF5">${t('todayMission')}</span>${done?`<span class="pill" style="background:#DDEFE3;color:#1F5C38">✓ ${t('missionDoneToday')}</span>`:''}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="flex:1;min-width:0"><div class="serif" style="font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tr(mt.main.name))}</div>
+        <div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t('bonusMission')} · ${esc(tr(mt.bonus.name))}</div></div>
+      <button class="btn pri" style="height:42px;flex:none;padding:0 14px" onclick="S.camMission=${jsArg(mt.main.id)};openCam()">${t('missionShoot')}</button>
+    </div>
+    <button style="border:0;background:none;padding:6px 0 0;font-size:12px;color:#7A6352;text-decoration:underline" onclick="openMissions()">${t('missionAll')} (${MISSIONS.length})</button>
+  </div>`;
+}
+function openMissions(){
+  const doneSet = myMissionIds(), mt = missionFor(T0);
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('missionsTitle')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('missionsTitle')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <p class="sub" style="margin:6px 0 4px">${t('missionsDesc')}</p><p class="sub" style="margin:0 0 10px;font-weight:700">${t('missionCount',doneSet.size)}</p>
+    ${Object.keys(MISSION_CATS).map(c=>`<h4 style="margin:14px 0 6px;font-size:13px">${tr(MISSION_CATS[c])}</h4><div class="tagwrap">${MISSIONS.filter(m=>m.cat===c).map(m=>{
+      const today = m.id===mt.main.id||m.id===mt.bonus.id, dn = doneSet.has(m.id);
+      return `<button class="tg ${today?'on':''}" style="${dn&&!today?'background:#DDEFE3;border-color:#BFDCC9;color:#1F5C38':''}" onclick="S.camMission=${jsArg(m.id)};closeLayer();openCam()">${dn?'✓ ':''}${esc(tr(m.name))}</button>`; }).join('')}</div>`).join('')}
+  </div></div>`);
+}
+
+/* =========================================================
+   가족 공유
+   ========================================================= */
+let FAMILY = lsGet('petograph_family', [
+  {id:'me', name:{ko:'나',en:'Me'}, role:'owner'},
+  {id:'mom', name:{ko:'엄마',en:'Mom'}, role:'edit'},
+  {id:'sis', name:{ko:'동생',en:'Sister'}, role:'view', pending:true}
+]);
+let SHOW_WHO = lsGet('petograph_showwho', true);
+function saveFamily(){ lsSet('petograph_family', FAMILY); }
+function familyBy(petKey, d){ if(!SHOW_WHO || petKey!=='kongi' || d%3!==0) return null; const m=FAMILY.find(x=>x.id==='mom' && !x.pending); return m?tr(m.name):null; }
+function openFamily(){
+  const R = t('roles');
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('family')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('family')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <p class="sub" style="margin:6px 0 12px">${t('familyDesc')}</p>
+    ${FAMILY.map((f,i)=>`<div class="fam">
+      <div class="famav">${esc(tr(f.name)).slice(0,1)}</div>
+      <div style="flex:1;min-width:0"><b style="font-size:15px">${esc(tr(f.name))}</b>${f.pending?` <span class="pill" style="background:#FCEFC7;color:#6B4A00">${t('invitePending')}</span>`:''}
+        <div class="seg" style="margin-top:6px">${['owner','edit','view'].map(r=>`<button type="button" style="height:34px;font-size:12px" class="${f.role===r?'on':''}" ${f.id==='me'?'disabled':''} onclick="FAMILY[${i}].role='${r}';saveFamily();openFamily()">${R[r]}</button>`).join('')}</div></div>
+      ${f.id!=='me'?`<button class="ic" aria-label="${t('removeMember')}" onclick="FAMILY.splice(${i},1);saveFamily();openFamily();toast(${jsArg(t('removed'))})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A6352" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}
+    </div>`).join('')}
+    <label class="fam" style="cursor:pointer;justify-content:space-between"><span style="font-size:14px">${t('showWho')}</span><input type="checkbox" ${SHOW_WHO?'checked':''} onchange="SHOW_WHO=this.checked;lsSet('petograph_showwho',SHOW_WHO);render()" style="width:22px;height:22px;accent-color:#B4532E"></label>
+    <button class="btn pri" style="width:100%;margin-top:12px" onclick="inviteFamily()">${t('inviteMake')}</button>
+    <p class="sub" style="font-size:11px;margin:8px 0 0;text-align:center">${t('inviteNote')}</p>
+  </div></div>`);
+}
+async function inviteFamily(){
+  const code = Math.random().toString(36).slice(2,8).toUpperCase();
+  const url = location.origin + location.pathname + '?family=' + code;
+  const nm = pName(PETS[S.pet]);
+  try{ if(navigator.share){ await navigator.share({title:'PETOGRAPH', text:t('inviteText',nm), url}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(url); toast(t('copied')); }catch(e){ toast(url); }
+}
+
+/* =========================================================
+   계정 (로그인 준비)
+   ========================================================= */
+function accountCard(){
+  return `<button class="acct" onclick="openLogin()"><div style="flex:1;min-width:0;text-align:left"><b style="font-size:14px">${t('guest')}</b><div class="sub" style="font-size:11.5px;line-height:1.45;margin-top:2px">${t('guestDesc')}</div></div><span class="pill" style="background:#3B2A20;color:#FFFBF5;flex:none">${t('login')}</span></button>`;
+}
+function openLogin(){
+  const P = [['kakao','카카오','Kakao','#FEE500','#191919'],['naver','네이버','Naver','#03C75A','#fff'],['apple','Apple','Apple','#000','#fff'],['google','Google','Google','#fff','#3B2A20']];
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('loginTitle')}">
+    <div style="display:flex;justify-content:flex-end"><button class="ic" aria-label="${t('close')}" onclick="closeLayer()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="center" style="gap:6px;margin-bottom:18px">${WORDMARK(30)}<h3 style="margin-top:8px">${t('loginTitle')}</h3><p class="sub" style="margin:0;text-align:center">${t('guestDesc')}</p></div>
+    ${P.map(([id,ko,en,bg,fg])=>`<button class="btn" style="width:100%;margin-bottom:8px;background:${bg};color:${fg};${id==='google'?'border:1.5px solid #D8CBB8':''}" onclick="toast(${jsArg(t('loginSoon'))})">${t('loginWith', LANG==='ko'?ko:en)}</button>`).join('')}
+    <button class="btn sec" style="width:100%" onclick="toast(${jsArg(t('loginSoon'))})">${t('loginWith', t('email'))}</button>
+    <p class="sub" style="font-size:11px;text-align:center;margin:12px 0 0">${t('loginTerms')}</p>
+  </div></div>`);
+}
+
+/* =========================================================
+   이미지 만들기 (공유 카드 · 리포트 · 실종 전단)
+   ========================================================= */
+function loadImg(src){
+  return new Promise(res=>{ if(!src){ res(null); return; } const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>res(im); im.onerror=()=>res(null);
+    im.src = src.startsWith('data:') ? src : PH(IMG[src]||src, 1000); });
+}
+function cover(ctx, im, x, y, w, h, r){
+  ctx.save(); if(r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.clip(); }
+  if(im){ const s=Math.max(w/im.width, h/im.height); const iw=im.width*s, ih=im.height*s; ctx.drawImage(im, x+(w-iw)/2, y+(h-ih)/2, iw, ih); }
+  else { ctx.fillStyle='#E8D3B8'; ctx.fillRect(x,y,w,h); }
+  ctx.restore();
+}
+function wrapText(ctx, text, x, y, maxW, lh, maxLines){
+  const words = String(text).split(LANG==='ko'?'':' '); let line='', n=0; const sep = LANG==='ko'?'':' ';
+  for(let i=0;i<words.length;i++){ const test=line?line+sep+words[i]:words[i];
+    if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line,x,y); y+=lh; n++; line=words[i]; if(maxLines && n>=maxLines-1){ line = words.slice(i).join(sep); while(ctx.measureText(line+'…').width>maxW && line.length) line=line.slice(0,-1); ctx.fillText(line+(i<words.length-1?'…':''),x,y); return y+lh; } }
+    else line=test; }
+  ctx.fillText(line,x,y); return y+lh;
+}
+function drawWordmark(ctx, x, y, size, color){
+  ctx.save(); ctx.font=`900 ${size}px 'Noto Sans KR', sans-serif`; ctx.fillStyle=color||'#3B2A20'; ctx.textBaseline='alphabetic';
+  const w1=ctx.measureText('PET').width, w2=ctx.measureText('GRAPH').width, cw=size*1.05, gap=size*0.06;
+  const total=w1+cw+w2+gap*2; let cx=x-total;
+  ctx.fillText('PET', cx, y); cx+=w1+gap;
+  const top=y-size*0.82; ctx.fillStyle='#B4532E';
+  ctx.beginPath(); ctx.roundRect(cx, top+cw*0.2, cw, cw*0.7, cw*0.2); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(cx+cw*0.3, top+cw*0.08, cw*0.35, cw*0.2, cw*0.08); ctx.fill();
+  ctx.fillStyle='#FFFBF5'; ctx.beginPath(); ctx.arc(cx+cw/2, top+cw*0.55, cw*0.22, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle=color||'#3B2A20'; ctx.fillText('GRAPH', cx+cw+gap, y); ctx.restore();
+}
+async function fontsReady(){ try{ await Promise.all([document.fonts.load("700 60px 'Gowun Batang'"), document.fonts.load("900 40px 'Noto Sans KR'"), document.fonts.load("500 30px 'Noto Sans KR'")]); }catch(e){} }
+
+async function buildCardCanvas(k, kind){
+  await fontsReady();
+  const p = PETS[k], nm = pName(p)||t('ourPet'); const W=1080, H=1920;
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const BG = {0:'#F3E6D6',1:'#F6E3D3',2:'#EFDCCB',3:'#F4E4CF',report:'#F3E6D6'};
+  x.fillStyle=BG[kind]||'#F3E6D6'; x.fillRect(0,0,W,H);
+  const P=90; let y=150;
+  const kick=(s)=>{ x.fillStyle='#8F3F22'; x.font="700 34px 'Noto Sans KR', sans-serif"; x.fillText(s,P,y); y+=110; };
+  const title=(s)=>{ x.fillStyle='#3B2A20'; x.font="700 84px 'Gowun Batang', serif"; y=wrapText(x,s,P,y,W-P*2,100,2)+20; };
+  const ph = recentPhotos(k, 6);
+  if(kind===0){
+    kick(`${TODAY.y} · ${String(TODAY.m+1).padStart(2,'0')}`); title(t('cardMonth',nm,TODAY.m));
+    const first=new Date(TODAY.y,TODAY.m,1).getDay(), days=new Date(TODAY.y,TODAY.m+1,0).getDate(); const g=12, cs=(W-P*2-g*6)/7;
+    const cells=[]; for(let d=1;d<=days;d++){ const e=entriesFor(k,TODAY.y,TODAY.m,d); cells.push(e[0]?e[0].src:null); }
+    const imgs = await Promise.all(cells.map(s=>s?loadImg(s):null));
+    for(let d=1; d<=days; d++){ const i=first+d-1, cx=P+(i%7)*(cs+g), cy=y+Math.floor(i/7)*(cs+g);
+      if(cells[d-1]) cover(x, imgs[d-1], cx, cy, cs, cs, 16); else { x.fillStyle='rgba(255,255,255,.6)'; x.beginPath(); x.roundRect(cx,cy,cs,cs,16); x.fill(); }
+      x.fillStyle = cells[d-1]?'#fff':'#7A6352'; x.font="700 26px 'Noto Sans KR'"; x.fillText(String(d), cx+12, cy+36); }
+    y += Math.ceil((first+days)/7)*(cs+g)+40; const ms=monthStats(k,TODAY.y,TODAY.m);
+    x.fillStyle='#7A6352'; x.font="500 40px 'Noto Sans KR'"; x.fillText(t('cardMonthStat',ms.dd,ms.c), P, y);
+  } else if(kind===1){
+    kick('ONE YEAR AGO'); title(t('cardAgo'));
+    const [a,b]=await Promise.all([loadImg(ph[3%Math.max(ph.length,1)]), loadImg(ph[0])]); const h=(H-y-330)/2;
+    cover(x,a,P,y,W-P*2,h,28); cover(x,b,P,y+h+30,W-P*2,h,28); y+=h*2+100;
+    x.fillStyle='#3B2A20'; x.font="400 48px 'Gowun Batang'"; x.fillText(t('cardGrew'), P, y);
+  } else if(kind===2){
+    kick(`${TODAY.y} RECAP`); title(t('cardYear',nm,TODAY.y));
+    cover(x, await loadImg(ph[1%Math.max(ph.length,1)]), P, y, W-P*2, 760, 28); y+=800;
+    const yt=yearTotals(k), L=t('cardStats'); const vals=[t('unitDay',yt.dd),t('unitPhoto',yt.c),t('unitDay',streak(k)),t('unitFriend',37)];
+    const bw=(W-P*2-30)/2; vals.forEach((v,i)=>{ const bx=P+(i%2)*(bw+30), by=y+Math.floor(i/2)*230; x.fillStyle='#FFFBF5'; x.beginPath(); x.roundRect(bx,by,bw,200,24); x.fill();
+      x.fillStyle='#3B2A20'; x.font="700 64px 'Gowun Batang'"; x.fillText(v,bx+36,by+100); x.fillStyle='#7A6352'; x.font="500 32px 'Noto Sans KR'"; x.fillText(L[i],bx+36,by+160); });
+  } else if(kind===3){
+    const td=togetherDays(p); kick('TOGETHER'); title(td!=null?t('together',td):t('cardTogether'));
+    cover(x, await loadImg(ph[2%Math.max(ph.length,1)]), P, y, W-P*2, H-y-330, 32);
+    if(td!=null){ x.save(); x.translate(W-P-120, y+120); x.rotate(0.17); x.fillStyle='#B4532E'; x.beginPath(); x.arc(0,0,120,0,Math.PI*2); x.fill(); x.fillStyle='#FFFBF5'; x.font="900 54px 'Noto Sans KR'"; x.textAlign='center'; x.fillText('D+'+td,0,18); x.restore(); }
+    x.fillStyle='#3B2A20'; x.font="400 48px 'Gowun Batang'"; x.fillText(t('cardThanks',nm), P, H-250);
+  } else if(kind==='report'){
+    const r = reportData(k, S.y, S.m); kick(`${S.y} · ${String(S.m+1).padStart(2,'0')} REPORT`); title(t('reportTitle',nm,S.m));
+    cover(x, await loadImg(r.best), P, y, W-P*2, 820, 28);
+    x.fillStyle='#B4532E'; x.beginPath(); x.roundRect(P+30,y+30,330,70,35); x.fill(); x.fillStyle='#fff'; x.font="700 34px 'Noto Sans KR'"; x.fillText(t('best'),P+60,y+78); y+=870;
+    const items=[[t('rDays'),`${r.days}/${r.total}`],[t('rPhotos'),String(r.photos)],[t('rStreak'),t('unitDay',r.longest)],[t('rMission'),String(r.missions)],[t('rTag'),r.topTag?'#'+r.topTag:'-'],[t('rTime'),r.topTime]];
+    const bw=(W-P*2-30)/2; items.forEach(([l,v],i)=>{ const bx=P+(i%2)*(bw+30), by=y+Math.floor(i/2)*190; x.fillStyle='#FFFBF5'; x.beginPath(); x.roundRect(bx,by,bw,165,22); x.fill();
+      x.fillStyle='#7A6352'; x.font="500 30px 'Noto Sans KR'"; x.fillText(l,bx+30,by+52); x.fillStyle='#3B2A20'; x.font="700 56px 'Gowun Batang'"; x.fillText(v,bx+30,by+126); });
+  }
+  x.fillStyle='#3B2A20'; x.font="700 36px 'Noto Sans KR'"; x.fillText(nm, P, H-100);
+  drawWordmark(x, W-P, H-98, 46);
+  return c;
+}
+async function buildPosterCanvas(L){
+  await fontsReady();
+  const p = PETS[L.pet]; const W=1080, H=1500; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#FFFBF5'; x.fillRect(0,0,W,H);
+  x.fillStyle='#C2410C'; x.fillRect(0,0,W,250); x.fillStyle='#fff'; x.textAlign='center';
+  x.font="900 100px 'Noto Sans KR'"; x.fillText(t('posterHead',p.type), W/2, 135);
+  x.font="500 36px 'Noto Sans KR'"; x.fillText(`${t('posterSub',p.type)} · ${fmtDate(L.date)}`, W/2, 205); x.textAlign='left';
+  cover(x, await loadImg(avatarOf(L.pet) || L.photo), 0, 250, W, 700, 0);
+  let y=1060; x.fillStyle='#3B2A20'; x.font="700 88px 'Gowun Batang'"; x.fillText(pName(p), 70, y);
+  x.font="500 38px 'Noto Sans KR'"; x.fillStyle='#7A6352'; x.textAlign='right'; x.fillText(kindText(p), W-70, y); x.textAlign='left';
+  y+=70; x.fillStyle='#3B2A20'; x.font="500 40px 'Noto Sans KR'"; y=wrapText(x, (L.feats||[]).join(' · ')||'-', 70, y, W-140, 54, 2);
+  x.font="700 44px 'Noto Sans KR'"; y=wrapText(x, t('posterLost', L.place)+` · ${L.when}`, 70, y+10, W-140, 58, 2);
+  x.fillStyle='#E8DCCB'; x.fillRect(70, H-170, W-140, 3);
+  x.fillStyle='#7A6352'; x.font="500 30px 'Noto Sans KR'"; wrapText(x, t('posterFoot'), 70, H-110, W-420, 40, 2);
+  drawWordmark(x, W-70, H-80, 44);
+  return c;
+}
+async function showImage(canvas, name){
+  const url = canvas.toDataURL('image/png');
+  let blob=null; try{ blob = await new Promise(r=>canvas.toBlob(r,'image/png')); }catch(e){}
+  const file = blob ? new File([blob], name, {type:'image/png'}) : null;
+  const canShare = !!(file && navigator.canShare && navigator.canShare({files:[file]}));
+  window.__lastImg = {file, url, name};
+  layer(`<div class="dim" style="z-index:40" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('imgReady')}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>${t('imgReady')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <img src="${url}" alt="" style="width:100%;border-radius:14px;box-shadow:0 6px 18px rgba(59,42,32,.15);display:block">
+    <div style="display:flex;gap:8px;margin-top:12px">${canShare?`<button class="btn pri" style="flex:1" onclick="shareLastImg()">${t('shareImg')}</button>`:''}<a class="btn ${canShare?'sec':'pri'}" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;${canShare?'color:#3B2A20':''}" href="${url}" download="${name}">${t('saveImg')}</a></div>
+    <p class="sub" style="font-size:11px;text-align:center;margin:8px 0 0">${t('longPress')}</p>
+  </div></div>`);
+}
+async function shareLastImg(){ const L=window.__lastImg; if(!L||!L.file) return; try{ await navigator.share({files:[L.file], title:'PETOGRAPH'}); }catch(e){} }
+async function saveCard(k, kind){
+  toast(LANG==='ko'?'이미지를 만드는 중…':'Creating image…');
+  try{ const c = await buildCardCanvas(k, kind==null?S.cardT:kind); await showImage(c, `petograph-${kind==null?S.cardT:kind}.png`); }
+  catch(e){ toast(t('imgFail')); }
+}
+
+/* =========================================================
+   이번 달 베스트 · 월간 리포트
+   ========================================================= */
+let BEST = lsGet('petograph_best', {});
+function reportData(k, y, m){
+  const days = new Date(y,m+1,0).getDate(); const lastDay = (y===TODAY.y&&m===TODAY.m)?TODAY.d:days;
+  let dd=0, photos=0, run=0, longest=0, missions=0; const tagC={}, timeC=[0,0,0,0]; const all=[];
+  for(let d=1; d<=days; d++){ const e=entriesFor(k,y,m,d);
+    if(e.length){ dd++; run++; longest=Math.max(longest,run); } else if(d<=lastDay) run=0;
+    e.forEach(x=>{ photos++; all.push(x); (x.tags||[]).forEach(g=>tagC[g]=(tagC[g]||0)+1); if(x.mission) missions++;
+      const mn = x.min!=null ? x.min : 720; timeC[mn<11*60?0:mn<17*60?1:mn<21*60?2:3]++; }); }
+  const topTag = Object.keys(tagC).sort((a,b)=>tagC[b]-tagC[a])[0]||'';
+  const topTime = photos ? t('times')[timeC.indexOf(Math.max(...timeC))] : '-';
+  const pm = new Date(y,m-1,1); const prev = monthStats(k,pm.getFullYear(),pm.getMonth());
+  const key=`${k}-${y}-${m}`; const srcs=[...new Set(all.map(x=>x.src))];
+  const best = (BEST[key] && srcs.includes(BEST[key])) ? BEST[key] : (srcs[Math.floor(seed(petSeed(k)+y+m)*srcs.length)] || null);
+  return {days:dd, total:lastDay, photos, longest, missions, topTag, topTime, diff:dd-prev.dd, best, srcs, key};
+}
+function monthBar(){
+  return `<div style="display:flex;gap:8px;padding:0 12px 10px 18px"><button class="chip" onclick="openReport()">${t('report')}</button><button class="chip" onclick="openMissions()">${t('missions')}</button></div>`;
+}
+function openReport(pick){
+  const k=S.pet, r=reportData(k,S.y,S.m), nm=pName(PETS[k]);
+  const stat=(l,v)=>`<div class="fact"><small>${l}</small><b>${esc(v)}</b></div>`;
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('report')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(t('reportTitle',nm,S.m))}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    ${r.photos?`
+    <div class="polar" style="margin-top:14px;transform:rotate(-1deg)"><div class="img zin" onclick="zoom(${jsArg(r.best)})">${img(r.best,'',800)}<span class="pill" style="position:absolute;left:10px;top:10px;background:#B4532E;color:#fff">${t('best')}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px 0"><span class="serif" style="font-size:15px">${esc(nm)} · ${t('month',S.y,S.m)}</span><button class="chip" style="height:34px" onclick="openReport(true)">${t('bestChange')}</button></div></div>
+    ${pick?`<p class="sub" style="font-weight:700;margin:12px 0 6px">${t('bestPick')}</p><div class="picks">${r.srcs.slice(0,16).map(src=>`<button type="button" class="${src===r.best?'on':''}" onclick="BEST[${jsArg(r.key)}]=${jsArg(src)};lsSet('petograph_best',BEST);openReport()">${img(src,'',160)}</button>`).join('')}</div>`:''}
+    <div class="facts" style="margin-top:14px">${stat(t('rDays'),`${r.days} / ${r.total}`)}${stat(t('rPhotos'),t('unitPhoto',r.photos))}${stat(t('rStreak'),t('unitDay',r.longest))}${stat(t('rMission'),String(r.missions))}${stat(t('rTag'),r.topTag?'#'+r.topTag:'-')}${stat(t('rTime'),r.topTime)}</div>
+    <p class="pill" style="background:#F1D9CC;color:#8F3F22;margin:12px 0 0;white-space:normal">${t('vsLast',r.diff)}</p>
+    <button class="btn pri" style="width:100%;margin-top:14px" onclick="saveCard(${jsArg(k)},'report')">${t('rSave')}</button>`
+    :`<p class="sub" style="margin:20px 0">${t('noPhotosMonth')}</p>`}
+  </div></div>`);
+}
+
+/* =========================================================
+   반려동물 찾기 — 실종 신고(A) + 목격 제보 카메라(B)
+   ========================================================= */
+let LOST = lsGet('petograph_lost', null);
+function saveLost(){ lsSet('petograph_lost', LOST); }
+const EX_LOST = { id:'ex', name:{ko:'호두',en:'Hodu'}, type:'dog', breed:{ko:'코카푸',en:'Cockapoo'}, photo:'k4', km:1.2, mins:95,
+  place:{ko:'성산동 성미산 입구',en:'Seongmisan entrance, Seongsan-dong'}, feats:{ko:['갈색 털','옷 입음','겁이 많아요'],en:['Brown fur','Wearing clothes','Very shy']},
+  sightings:[{kind:1, place:{ko:'성산초등학교 앞',en:'In front of Seongsan Elementary'}, note:{ko:'갈색 강아지가 혼자 걸어감',en:'A brown dog walking alone'}, mins:40, photo:'k2'},{kind:1, place:{ko:'성미산 둘레길',en:'Seongmisan trail'}, note:{ko:'빨간 옷 입은 강아지',en:'Dog in a red outfit'}, mins:70}] };
+let EX_SIGHT = lsGet('petograph_exsight', []);
+function minsSince(ts){ return Math.max(1, Math.round((Date.now()-ts)/60000)); }
+function homeTop(){
+  let h='';
+  if(LOST && PETS[LOST.pet]){ const p=PETS[LOST.pet];
+    h += `<button class="lostbar" onclick="openLostDetail('mine')"><div class="lav">${img(avatarOf(LOST.pet),'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b>${esc(t('lostBanner',pName(p),t('lostSince',minsSince(LOST.since))))}</b><br><span style="opacity:.9;font-size:12px">${esc(LOST.place)}</span></span><span style="font-size:18px">›</span></button>`; }
+  h += `<button class="lostbar soft" onclick="openLostDetail('ex')"><div class="lav">${img(EX_LOST.photo,'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b>${esc(t('lostNear',tr(EX_LOST.name),EX_LOST.km))}</b> <span class="pill" style="background:#fff;color:#8F2D07;padding:2px 6px">${t('exampleTag')}</span><br><span style="font-size:12px">${esc(tr(EX_LOST.place))} · ${t('lostSince',EX_LOST.mins)}</span></span><span style="font-size:18px">›</span></button>`;
+  return h + missionCard();
+}
+let LF = null;
+function openLostForm(k){
+  const p=PETS[k]; LF = LF && LF.pet===k ? LF : {pet:k, feats:[], when:0, place:''};
+  const latest = entriesFor(k,TODAY.y,TODAY.m,TODAY.d)[0] || null;
+  const latestTime = latest ? latest.time : '';
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('lostTitle')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('lostTitle')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <div class="box" style="margin:12px 0 0;display:flex;gap:12px;align-items:center;padding:12px"><div style="width:76px;height:76px;border-radius:14px;overflow:hidden;flex:none">${img(avatarOf(k),'',200)}</div>
+      <div style="min-width:0"><b class="serif" style="font-size:19px">${esc(pName(p))}</b><div class="sub">${esc(kindText(p))}</div><span class="pill" style="background:#FBE3D6;color:#8F2D07;margin-top:6px">${esc(t('lostRecent',latestTime))}</span></div></div>
+    <div class="fld" style="margin-top:12px"><label>${t('lostFeat')}</label><div class="tagwrap" id="lf-feats">${t('lostFeats').map((f,i)=>`<button type="button" class="tg ${LF.feats.includes(f)?'on':''}" onclick="lfToggle(${i})">${esc(f)}</button>`).join('')}</div></div>
+    <div class="fld"><label for="lf-place">${t('lostPlace')}</label><input id="lf-place" class="inp" maxlength="40" value="${esc(LF.place)}" placeholder="${esc(t('lostPlacePh'))}" oninput="LF.place=this.value"></div>
+    <div class="fld"><label>${t('lostWhen')}</label><div class="tagwrap">${t('lostWhens').map((w,i)=>`<button type="button" class="tg ${LF.when===i?'on':''}" onclick="LF.when=${i};openLostForm(${jsArg(k)})">${w}</button>`).join('')}</div></div>
+    <div class="fact" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><b style="font-size:13px">${t('lostContact')}</b><small>${t('lostContactDesc')}</small></span><span class="pill" style="background:#DDEFE3;color:#1F5C38">ON</span></div>
+    <div class="fact" style="background:#FCEFC7;color:#6B4A00;font-size:12px;line-height:1.5">${t('lostScam')}</div>
+    <button class="btn" style="width:100%;margin-top:14px;background:#C2410C;color:#fff" onclick="submitLost()">${t('lostSend',2140)}</button>
+    <p class="sub" style="text-align:center;font-size:11px;margin:6px 0 0">${t('lostSendSub')}</p>
+  </div></div>`);
+}
+function lfToggle(i){ const f=t('lostFeats')[i]; const j=LF.feats.indexOf(f); if(j>=0) LF.feats.splice(j,1); else LF.feats.push(f); document.querySelectorAll('#lf-feats .tg').forEach((b,n)=>b.classList.toggle('on', LF.feats.includes(t('lostFeats')[n]))); }
+async function submitLost(){
+  const place=(document.getElementById('lf-place')||{}).value||''; if(!place.trim()){ toast(t('lostNeedPlace')); return; }
+  LOST = {pet:LF.pet, feats:LF.feats.slice(), place:place.trim(), when:t('lostWhens')[LF.when], since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`, sightings:[]};
+  saveLost(); LF=null; S.tab='feed'; render(); toast(t('lostSent'));
+  try{ const c=await buildPosterCanvas(LOST); await showImage(c,'petograph-lost.png'); }catch(e){ toast(t('imgFail')); }
+}
+async function showPoster(){ try{ const c=await buildPosterCanvas(LOST); await showImage(c,'petograph-lost.png'); }catch(e){ toast(t('imgFail')); } }
+function openLostDetail(which){
+  const ex = which==='ex';
+  const name = ex ? tr(EX_LOST.name) : pName(PETS[LOST.pet]);
+  const photo = ex ? EX_LOST.photo : avatarOf(LOST.pet);
+  const place = ex ? tr(EX_LOST.place) : LOST.place;
+  const feats = ex ? tr(EX_LOST.feats) : LOST.feats;
+  const mins = ex ? EX_LOST.mins : minsSince(LOST.since);
+  const sights = ex ? EX_SIGHT.concat(EX_LOST.sightings.map(s=>({kind:s.kind, place:tr(s.place), note:tr(s.note), mins:s.mins, photo:s.photo}))) : LOST.sightings;
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('lostDetail')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="pill" style="background:#C2410C;color:#fff;font-size:12px;padding:6px 10px">${t('lostDetail')} · ${t('lostSince',mins)}${ex?' · '+t('exampleTag'):''}</span><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px"><div class="zin" style="width:96px;height:96px;border-radius:16px;overflow:hidden;flex:none" onclick="zoom(${jsArg(photo)})">${img(photo,'',300)}</div>
+      <div style="min-width:0"><b class="serif" style="font-size:22px">${esc(name)}</b><div class="sub">${esc(place)}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${(feats||[]).map(f=>`<span class="pill" style="background:#FBE3D6;color:#8F2D07">${esc(f)}</span>`).join('')}</div></div></div>
+    <h4 style="margin:16px 0 8px;font-size:15px" class="serif">${t('sightings')} (${sights.length})</h4>
+    ${sights.length?sights.map((s,i)=>`<div class="sight"><span class="pill" style="background:#9A6700;color:#fff">${sights.length-i}</span>${s.photo?`<div class="zin" style="width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none" onclick="zoom(${jsArg(s.photo)})">${img(s.photo,'',120)}</div>`:''}<div style="min-width:0;flex:1"><b style="font-size:13px">${esc(s.place)}</b><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t('lostSince',s.mins||minsSince(s.ts))} · ${esc(t('sightKinds')[s.kind]||'')}${s.note?' · '+esc(s.note):''}</div></div></div>`).join(''):`<p class="sub">${t('noSightings')}</p>`}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1;background:#C2410C;color:#fff" onclick="openCam('sight',${jsArg(which)})">${t('iSaw')}</button>
+      ${ex?'':`<button class="btn sec" style="flex:1" onclick="LOST=null;saveLost();closeLayer();render();toast(${jsArg(t('foundMsg'))})">${t('found')}</button>`}</div>
+    ${ex?'':`<button class="btn sec" style="width:100%;margin-top:8px" onclick="showPoster()">${t('posterAgain')}</button>`}
+  </div></div>`);
+}
+
+/* ---------- 안심 인식표 (출시 준비) ---------- */
+function openTag(k){
+  const p=PETS[k];
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('tag')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('tag')} <span class="pill" style="background:#FCEFC7;color:#6B4A00;vertical-align:middle">${t('tagSoon')}</span></h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <div class="center" style="padding:24px 0 14px"><div class="qrtag"><span class="ring"></span>
+      <svg width="78" height="78" viewBox="0 0 29 29" role="img" aria-label="${t('tagExample')}"><rect width="29" height="29" fill="#fff"/><g fill="#3B2A20"><path d="M1 1h7v7H1zM21 1h7v7h-7zM1 21h7v7H1z"/><path d="M3 3h3v3H3zM23 3h3v3h-3zM3 23h3v3H3z" fill="#fff"/><path d="M4 4h1v1H4zM24 4h1v1h-1zM4 24h1v1H4zM10 1h2v2h-2zM13 2h2v3h-2zM10 5h3v2h-3zM16 1h3v2h-3zM15 6h2v3h-2zM10 9h2v2h-2zM13 10h3v2h-3zM18 9h2v3h-2zM21 10h3v2h-3zM25 10h3v2h-3zM1 10h2v3H1zM4 11h3v2H4zM2 15h3v2H2zM7 14h2v3H7zM10 14h3v2h-3zM14 14h2v2h-2zM17 13h2v4h-2zM20 15h3v2h-3zM25 14h3v3h-3zM10 18h2v3h-2zM13 19h3v2h-3zM18 19h2v2h-2zM21 18h3v2h-3zM10 23h3v2h-3zM14 22h2v3h-2zM17 23h4v2h-4zM22 22h2v2h-2zM25 21h3v3h-3zM12 26h3v2h-3zM18 26h2v2h-2zM22 25h3v3h-3z"/></g></svg>
+      <b class="serif" style="font-size:17px">${esc(pName(p))}</b><span style="font-size:9px;color:#7A6352">${t('tagExample')}</span></div></div>
+    <p class="sub" style="line-height:1.6;margin:0 0 12px">${t('tagDesc')}</p>
+    <div class="fact" style="display:flex;justify-content:space-between;align-items:center"><span><b style="font-size:13px">${t('tagLostMode')}</b><small>${t('tagLostModeDesc')}</small></span><span class="pill" style="background:#EFE6D8;color:#7A6352">OFF</span></div>
+    <button class="btn dark" style="width:100%;margin-top:14px" onclick="lsSet('petograph_tagnotify',true);toast(${jsArg(t('tagNotified'))})">${t('tagNotify')}</button>
+  </div></div>`);
+}
+
+/* ---------- 프로필 추가 영역 ---------- */
+function meExtras(k){
+  return `<div class="box"><h3>${t('family')}</h3>
+    <div style="display:flex;align-items:center;gap:8px">${FAMILY.map(f=>`<div class="famav" title="${esc(tr(f.name))}" style="${f.pending?'opacity:.45':''}">${esc(tr(f.name)).slice(0,1)}</div>`).join('')}<span class="sub" style="flex:1;margin-left:4px">${t('familyDesc')}</span></div>
+    <button class="btn sec" style="width:100%;margin-top:12px;height:44px" onclick="openFamily()">${t('family')}</button></div>
+  <div class="box" style="border-color:#F2C6AE"><h3 style="color:#8F2D07">${t('lostDetail')}</h3>
+    <button class="btn" style="width:100%;background:#C2410C;color:#fff;margin-bottom:8px" onclick="${LOST&&LOST.pet===k?`openLostDetail('mine')`:`openLostForm(${jsArg(k)})`}">${LOST&&LOST.pet===k?esc(t('lostBanner',pName(PETS[k]),t('lostSince',minsSince(LOST.since)))):t('lostBtn')}</button>
+    <button class="btn sec" style="width:100%;height:44px" onclick="openTag(${jsArg(k)})">${t('tag')} · ${t('tagSoon')}</button></div>`;
+}
+
+/* ---------- 기록 배지 ---------- */
+function entryBadges(x){
+  let h=''; if(x.status==='pending') h+=`<span class="pill" style="background:#FCEFC7;color:#6B4A00">${t('pending')}</span>`;
+  if(x.mission) h+=`<span class="pill" style="background:#3B2A20;color:#FFFBF5">${t('missionDone')} · ${esc(missionName(x.mission))}</span>`;
+  if(x.by) h+=`<span class="pill" style="background:#EFE6D8;color:#3B2A20">${esc(t('byWho',x.by))}</span>`;
+  return h;
+}
+
+/* =========================================================
+   사진 자동 검사 — 브라우저 AI
+   ========================================================= */
+const AI = {state:'idle', coco:null, nsfw:null, p:null};
+function loadScript(u){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=u; s.async=true; s.onload=res; s.onerror=()=>rej(new Error(u)); document.head.appendChild(s); }); }
+function loadAI(){
+  if(AI.p) return AI.p;
+  AI.state='loading';
+  const NS='https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/dist/';
+  AI.p = (async()=>{
+    await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+    await Promise.all([loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js'), loadScript(NS+'browser/nsfwjs.min.js')]);
+    await loadScript(NS+'models/mobilenet_v2/group1-shard1of1.min.js'); await loadScript(NS+'models/mobilenet_v2/model.min.js');
+    const [coco, nsfw] = await Promise.all([cocoSsd.load({base:'lite_mobilenet_v2'}), nsfwjs.load('MobileNetV2')]);
+    AI.coco=coco; AI.nsfw=nsfw; AI.state='ready';
+  })().catch(e=>{ AI.state='error'; AI.p=null; throw e; });
+  return AI.p;
+}
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]); }
+async function imgEl(src){ const im=new Image(); im.crossOrigin='anonymous'; im.src = src.startsWith('data:')?src:PH(IMG[src]||src,640); await im.decode(); return im; }
+function dHash(im){ const c=document.createElement('canvas'); c.width=9; c.height=8; const x=c.getContext('2d'); x.drawImage(im,0,0,9,8); const d=x.getImageData(0,0,9,8).data; let bits='';
+  for(let r=0;r<8;r++) for(let col=0;col<8;col++){ const i=(r*9+col)*4, j=(r*9+col+1)*4; const a=d[i]*.3+d[i+1]*.59+d[i+2]*.11, b=d[j]*.3+d[j+1]*.59+d[j+2]*.11; bits+= a>b?'1':'0'; } return bits; }
+function hamming(a,b){ let n=0; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) n++; return n; }
+let HASHES = lsGet('petograph_hashes', []);
+
+/* ---------- 카메라 (일반 / 목격 제보) ---------- */
+window.openCam = function(mode, lostId){
+  shot = null; camPet = PETS[S.pet] ? S.pet : Object.keys(PETS)[0]; camTags = [];
+  S.camMode = mode==='sight' ? 'sight' : 'post'; S.sightFor = lostId || null;
+  if(S.camMode==='post' && !S.camMission) S.camMission = null;
+  const sight = S.camMode==='sight';
+  const target = sight ? (lostId==='ex' ? {n:tr(EX_LOST.name), ph:EX_LOST.photo} : {n:pName(PETS[LOST.pet]), ph:avatarOf(LOST.pet)}) : null;
+  loadAI().catch(()=>{});
+  layer(`<div class="cam" role="dialog" aria-label="${sight?t('sightTitle'):t('shoot')}">
+    <div class="bar"><button class="ic" aria-label="${t('close')}" onclick="S.camMission=null;closeCam()" style="background:#2B211B;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      ${sight?`<b style="font-size:15px">${t('sightTitle')}</b>`:`<div style="display:flex;background:#2B211B;border-radius:20px;padding:3px;max-width:240px;overflow-x:auto;scrollbar-width:none">${Object.keys(PETS).map(k=>`<button id="cp-${k}" onclick="pickCamPet(${jsArg(k)})" style="flex:none;height:36px;padding:0 12px;border-radius:18px;border:0;font-size:13px;font-weight:700;white-space:nowrap;${k===camPet?'background:#FFFBF5;color:#3B2A20':'background:none;color:#FFFBF5'}">${esc(pName(PETS[k]))}</button>`).join('')}</div>`}
+      <div class="live" style="flex:none;${sight?'background:#C2410C':''}"><i></i>${t('camLive')}</div></div>
+    <div class="vf" id="vf"><div class="msg">${t('camStarting')}</div></div>
+    ${sight?`<div class="sightcard"><div style="width:40px;height:40px;border-radius:20px;overflow:hidden;flex:none;border:2px solid #C2410C">${img(target.ph,'',100)}</div><span>${esc(t('sightHint',target.n))}</span></div>`:
+      (S.camMission?`<div class="sightcard" style="background:rgba(59,42,32,.9)"><span class="pill" style="background:#B4532E;color:#fff">${t('todayMission')}</span><span>${esc(missionName(S.camMission))}</span></div>`:'')}
+    <div class="camfoot"><button class="shutter" id="shutter" style="${sight?'background:#C2410C':''}" aria-label="${t('capture')}" onclick="takeShot()" disabled></button><small>${sight?t('sightNoGallery'):t('camNoGallery')}</small></div>
+  </div>`);
+  startStream();
+};
+window.takeShot = function(){
+  const v = document.getElementById('vid'); if(!v || !v.videoWidth) return;
+  const W = 900, ratio = 5/4, vw=v.videoWidth, vh=v.videoHeight; let sw=vw, sh=vw*ratio; if(sh>vh){ sh=vh; sw=vh/ratio; }
+  const c=document.createElement('canvas'); c.width=W; c.height=Math.round(W*ratio);
+  c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height);
+  shot = c.toDataURL('image/jpeg',0.82); S.shotAt = Date.now(); stopStream(); S.camMode==='sight' ? sightReview(false) : review(false);
+};
+window.demoShot = function(){
+  const p=PETS[camPet]; shot = S.camMode==='sight' ? 'k2' : ((p.pics&&p.pics.length) ? p.pics[p.pics.length-1] : (p.type==='cat'?'n3':'k5'));
+  S.shotAt = Date.now(); stopStream(); S.camMode==='sight' ? sightReview(true) : review(true);
+};
+
+/* ---------- 검사 화면 ---------- */
+let CK = null, ckTimer = null;
+function ckRow(id, label){ return `<div class="chk"><span class="dot" id="ck-${id}">·</span><span style="flex:1">${label}</span><span class="sub" id="ckd-${id}" style="font-size:11px;text-align:right"></span></div>`; }
+function setCk(id, state, detail){ const d=document.getElementById('ck-'+id); if(!d) return; d.className='dot '+(state==='ok'?'ok':state==='warn'?'warn':state==='fail'?'fail':state==='run'?'run':''); d.textContent= state==='ok'?'✓':state==='warn'?'!':state==='fail'?'✕':state==='run'?'…':'·'; const e=document.getElementById('ckd-'+id); if(e && detail!=null) e.textContent=detail; }
+function startTimer(){
+  clearInterval(ckTimer);
+  ckTimer = setInterval(()=>{ const el=document.getElementById('ckd-time'); if(!el){ clearInterval(ckTimer); return; }
+    const left = Math.max(0, 300 - Math.floor((Date.now()-S.shotAt)/1000));
+    el.textContent = t('left', Math.floor(left/60), left%60);
+    if(left<=0){ clearInterval(ckTimer); setCk('time','fail'); if(CK){ CK.time=false; verdict(); } } }, 1000);
+}
+async function runChecks(src){
+  CK = {time:true, pet:null, safe:null, dup:null, ai:true, reasons:[], level:'run', hash:null, scores:{}};
+  setCk('time','ok'); startTimer(); setCk('server','', LANG==='ko'?'준비 중':'pending');
+  ['pet','safe','dup'].forEach(id=>setCk(id,'run'));
+  let im; try{ im = await imgEl(src); }catch(e){ im=null; }
+  if(!im){ CK.dup=true; setCk('dup','warn','—'); }
+  if(im){ try{ CK.hash = dHash(im); const near = HASHES.find(h=>hamming(h,CK.hash)<=6); CK.dup = !near; setCk('dup', near?'fail':'ok'); }catch(e){ CK.dup=true; setCk('dup','ok'); } }
+  const note=document.getElementById('ck-note'); if(note && AI.state!=='ready') note.textContent=t('ckLoading');
+  try{
+    await withTimeout(loadAI(), 60000); if(note) note.textContent='';
+    if(!im) throw new Error('img');
+    const det = await AI.coco.detect(im, 10, 0.15);
+    const pet = det.filter(d=>d.class==='dog'||d.class==='cat').reduce((m,d)=>Math.max(m,d.score),0);
+    CK.scores.pet = pet; CK.pet = pet>=0.5 ? 'ok' : pet>=0.2 ? 'warn' : 'fail';
+    setCk('pet', CK.pet, (pet*100).toFixed(0)+'%');
+    const cls = await AI.nsfw.classify(im); const P = n=>(cls.find(c=>c.className===n)||{}).probability||0;
+    const bad = Math.max(P('Porn')+P('Hentai'), P('Sexy'));
+    CK.scores.nsfw = bad; CK.safe = bad>=0.85 ? 'fail' : bad>=0.6 ? 'warn' : 'ok';
+    setCk('safe', CK.safe, (bad*100).toFixed(0)+'%');
+  }catch(e){ CK.ai=false; setCk('pet','warn','—'); setCk('safe','warn','—'); if(note) note.textContent=''; }
+  verdict();
+}
+function verdict(){
+  if(!CK) return; const R=[]; let level='pass';
+  if(!CK.time){ level='block'; R.push(t('rsTime')); }
+  if(CK.dup===false){ level='block'; R.push(t('rsDup')); }
+  if(CK.safe==='fail'){ level='block'; R.push(t('rsNsfw')); }
+  if(level!=='block'){
+    if(CK.pet==='fail'){ level='nopet'; R.push(t('rsNoPet')); }
+    else { if(CK.pet==='warn'){ level='review'; R.push(t('rsMaybePet')); } if(CK.safe==='warn'){ level='review'; R.push(t('rsNsfwMaybe')); } if(!CK.ai){ level='review'; R.push(t('vAiFail')); } }
+  }
+  CK.level=level; CK.reasons=R;
+  const box=document.getElementById('verdict'), btn=document.getElementById('postBtn'), alt=document.getElementById('altBtn');
+  if(!box) return;
+  const sty = {pass:'background:#DDEFE3;color:#1F5C38', review:'background:#FCEFC7;color:#6B4A00', block:'background:#FBE3D6;color:#8F2D07', nopet:'background:#FBE3D6;color:#8F2D07'}[level];
+  const head = {pass:t('vPass'), review:t('vReview'), block:t('vBlock'), nopet:t('vBlock')}[level];
+  box.style.cssText = 'border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5;'+sty; box.innerHTML = `<b>${head}</b>${R.length?'<br>'+R.map(esc).join('<br>'):''}`;
+  if(btn){ btn.disabled = level==='block' || level==='nopet'; }
+  if(alt){ alt.style.display = level==='nopet' ? 'flex' : 'none'; }
+}
+window.review = function(isDemo){
+  const tm = new Date(S.shotAt||Date.now()).toLocaleTimeString(LANG==='ko'?'ko-KR':'en-US',{hour:'numeric',minute:'2-digit'}); const nm = esc(pName(PETS[camPet]));
+  const mt = missionFor(T0); const mission = S.camMission || null;
+  layer(`<div class="review" role="dialog" aria-label="${t('oneShot')}">
+    <div style="display:flex;align-items:center;justify-content:space-between"><button class="ic" aria-label="${t('retake')}" onclick="openCam()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="serif" style="font-size:18px">${t('oneShot')}</b><span style="width:44px"></span></div>
+    <div class="polar"><div class="img zin" onclick="zoom(shot)">${img(shot,'',800)}<span class="stampdate">${dateStamp()}</span></div><div class="serif" style="padding:10px 4px 0;font-size:15px">${nm} · ${t('md',TODAY.m,TODAY.d)} ${tm}</div></div>
+    <b style="font-size:13px">${t('ckTitle')}</b>
+    <div class="checks">${ckRow('time',t('ckTime'))}${ckRow('pet',t('ckPet'))}${ckRow('safe',t('ckSafe'))}${ckRow('dup',t('ckDup'))}${ckRow('server',t('ckServer'))}</div>
+    <span class="sub" id="ck-note" style="font-size:11px">${isDemo?t('demoNote').trim():''}</span>
+    <div id="verdict" style="border-radius:14px;padding:10px 12px;font-size:13px;background:#EFE6D8">${t('ckRunning')}</div>
+    <label class="fact" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="mjoin" ${mission?'checked':''} style="width:22px;height:22px;accent-color:#B4532E;flex:none"><span style="min-width:0"><b style="font-size:13px">${t('missionJoin')}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(missionName(mission||mt.main.id))}</small></span></label>
+    <label for="memo" style="font-size:13px;font-weight:700">${t('memo')} <span style="font-weight:400;color:#7A6352">${t('optional',LIM('memo'))}</span></label>
+    <input id="memo" class="inp" maxlength="${LIM('memo')}" placeholder="${esc(t('memoPh',pName(PETS[camPet])))}" oninput="document.getElementById('mCnt').textContent=this.value.length+'/${LIM('memo')}'">
+    <div class="cnt" id="mCnt">0/${LIM('memo')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:700">${t('tagsLabel')} <span style="font-weight:400;color:#7A6352">${t('tagsHint',LIM('tag'))}</span></span><span class="cnt" id="tagCnt">0/3</span></div>
+    <div id="tagbox" class="tagwrap"></div>
+    <div style="display:flex;gap:8px"><div style="flex:1;position:relative"><span style="position:absolute;left:14px;top:13px;color:#7A6352;font-size:15px">#</span><input id="tagIn" class="inp" style="padding-left:28px" maxlength="${LIM('tag')}" placeholder="${esc(t('tagPh'))}" oninput="this.value=cleanTag(this.value);document.getElementById('tagInCnt').textContent=this.value.length+'/${LIM('tag')}'" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag()}"></div><button class="btn sec" style="height:48px;flex:none" onclick="addCustomTag()">${t('tagAdd')}</button></div>
+    <div class="cnt" id="tagInCnt">0/${LIM('tag')}</div>
+    <div style="position:sticky;bottom:0;display:flex;flex-direction:column;gap:6px;background:#F7F1E8;padding-top:6px;box-shadow:0 -10px 14px #F7F1E8">
+      <button class="btn sec" id="altBtn" style="display:none;align-items:center;justify-content:center" onclick="postShot(${jsArg(tm)}, true)">${t('askReview')}</button>
+      <button class="btn pri" id="postBtn" disabled onclick="postShot(${jsArg(tm)})">${t('record')}</button>
+    </div>
+  </div>`);
+  drawTags(); runChecks(shot);
+};
+window.postShot = function(tm, forceReview){
+  if(!CK || CK.level==='run') return;
+  if(!forceReview && (CK.level==='block'||CK.level==='nopet')) return;
+  const memo = ((document.getElementById('memo')||{}).value || '').trim().slice(0,LIM('memo'));
+  const joined = (document.getElementById('mjoin')||{}).checked;
+  const status = (forceReview || CK.level==='review') ? 'pending' : 'ok';
+  const now = new Date(S.shotAt||Date.now());
+  mine.push({pet:camPet, y:TODAY.y, m:TODAY.m, d:TODAY.d, src:shot, memo, tags:camTags.slice(), time:tm, min:now.getHours()*60+now.getMinutes(), ts:Date.now(),
+    status, mission: joined ? (S.camMission || missionFor(T0).main.id) : null, check:{level:forceReview?'nopet':CK.level, reasons:CK.reasons, scores:CK.scores}});
+  if(CK.hash){ HASHES.push(CK.hash); HASHES=HASHES.slice(-60); lsSet('petograph_hashes', HASHES); }
+  saveMine(); clearInterval(ckTimer); S.camMission=null; closeLayer(); S.pet=camPet; S.y=TODAY.y; S.m=TODAY.m; go('cal');
+  toast(status==='pending' ? t('recordPending') : t('recorded'));
+};
+function sightReview(isDemo){
+  const kinds=t('sightKinds'); S.sightKind = S.sightKind||0;
+  layer(`<div class="review" role="dialog" aria-label="${t('sightTitle')}">
+    <div style="display:flex;align-items:center;justify-content:space-between"><button class="ic" aria-label="${t('retake')}" onclick="openCam('sight',${jsArg(S.sightFor)})"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b style="font-size:17px;color:#C2410C">${t('sightTitle')}</b><span style="width:44px"></span></div>
+    <div class="polar"><div class="img zin" onclick="zoom(shot)">${img(shot,'',800)}</div></div>
+    <div class="checks">${ckRow('time',t('ckTime'))}${ckRow('pet',t('ckPet'))}${ckRow('safe',t('ckSafe'))}${ckRow('dup',t('ckDup'))}${ckRow('server',t('ckServer'))}</div>
+    <span class="sub" id="ck-note" style="font-size:11px">${isDemo?t('demoNote').trim():''}</span>
+    <div id="verdict" style="border-radius:14px;padding:10px 12px;font-size:13px;background:#EFE6D8">${t('ckRunning')}</div>
+    <div class="tagwrap">${kinds.map((k,i)=>`<button type="button" class="tg ${S.sightKind===i?'on':''}" onclick="S.sightKind=${i};document.querySelectorAll('.review .tagwrap .tg').forEach((b,n)=>b.classList.toggle('on',n===${i}))">${esc(k)}</button>`).join('')}</div>
+    <div class="fld"><label for="sp">${t('sightPlace')}</label><input id="sp" class="inp" maxlength="30" placeholder="${esc(t('sightPlacePh'))}"></div>
+    <div class="fld"><label for="sn">${t('sightNote')}</label><input id="sn" class="inp" maxlength="${LIM('comment')}"></div>
+    <div style="position:sticky;bottom:0;background:#F7F1E8;padding-top:6px;box-shadow:0 -10px 14px #F7F1E8;display:flex;flex-direction:column;gap:6px"><button class="btn sec" id="altBtn" style="display:none" onclick="sendSight(true)">${t('askReview')}</button><button class="btn" id="postBtn" style="background:#C2410C;color:#fff" disabled onclick="sendSight()">${t('sightSend')}</button></div>
+  </div>`);
+  runChecks(shot);
+}
+function sendSight(force){
+  if(!CK || CK.level==='run') return; if(!force && (CK.level==='block'||CK.level==='nopet')) return;
+  const place=((document.getElementById('sp')||{}).value||'').trim(); if(!place){ toast(t('lostNeedPlace')); return; }
+  const s={kind:S.sightKind||0, place, note:((document.getElementById('sn')||{}).value||'').trim(), ts:Date.now(), photo:shot};
+  if(S.sightFor==='ex'){ EX_SIGHT.unshift({...s, mins:1}); lsSet('petograph_exsight', EX_SIGHT.map(x=>({...x, photo: x.photo && x.photo.startsWith('data:') ? null : x.photo}))); }
+  else if(LOST){ LOST.sightings.unshift(s); try{ saveLost(); }catch(e){} }
+  clearInterval(ckTimer); const which=S.sightFor; closeLayer(); toast(t('sightSent')); openLostDetail(which==='ex'?'ex':'mine');
+}
+
+/* ---------- 시작 ---------- */
+try{ if(new URLSearchParams(location.search).get('family')) setTimeout(()=>toast(t('inviteOpened')), 600); }catch(e){}
+applyStatic(); render();

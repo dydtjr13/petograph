@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PETOGRAPH 관리자 — 사진 승인</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--urg:#C2410C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#F2EEE8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header{background:var(--ink);color:#FFFBF5;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font:900 20px 'Noto Sans KR';letter-spacing:-.03em}
+header a{color:#E8DCCB;font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:20px 20px 48px}
+.note{background:#FCEFC7;color:#6B4A00;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi small{display:block;color:var(--muted);font-size:12px}.kpi b{font-size:26px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #D8CBB8;background:#fff;font:700 13px 'Noto Sans KR';cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.item .ph{aspect-ratio:4/5;background:#E8D3B8;position:relative}
+.item img{width:100%;height:100%;object-fit:cover;display:block}
+.st{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px}
+.st.pending{background:#C98A00;color:#fff}.st.ok{background:#2F7D4F;color:#fff}.st.rejected{background:var(--urg);color:#fff}
+.info{padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar{height:8px;border-radius:4px;background:#EFE6D8;overflow:hidden}.bar i{display:block;height:100%}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.reason{background:#FBE3D6;color:#8F2D07;border-radius:8px;padding:6px 8px;font-size:12px}
+.acts{display:flex;gap:6px;padding:0 12px 12px}
+.acts button{flex:1;height:42px;border-radius:21px;border:0;font:700 14px 'Noto Sans KR';cursor:pointer}
+.ok-b{background:#2F7D4F;color:#fff}.no-b{background:#fff;border:1.5px solid #D8CBB8 !important;color:var(--ink)}
+.empty{background:#fff;border:1px dashed #D8CBB8;border-radius:16px;padding:40px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+select{height:36px;border-radius:10px;border:1.5px solid #D8CBB8;font:13px 'Noto Sans KR';padding:0 8px}
+</style>
+</head>
+<body>
+<header><b>PETOGRAPH 관리자 · 사진 승인</b><span><a href="./">앱으로 돌아가기</a> · <a href="docs/BACKEND.md">서버 설계 문서</a></span></header>
+<main>
+  <div class="note"><b>시안 안내</b> · 지금은 서버가 없어서, <b>이 브라우저에서 올린 사진</b>만 여기에 보여요. 앱에서 AI 검사가 애매하다고 판단했거나 "반려동물이 맞아요, 확인 요청하기"를 누른 사진이 '대기'에 쌓여요. 승인하면 앱 달력에 보이고, 반려하면 사라져요. 서버를 연결하면 모든 사용자의 사진이 여기로 모여요.</div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="list"></div>
+</main>
+<script>
+const PH=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=70&auto=format&fit=crop`;
+const IMG={k1:'1736102764192-14a41c66301d',k2:'1562176546-95420556c872',k3:'1737472461913-8c5daa91942d',k4:'1577175825592-199971058239',k5:'1576457664307-dcb8e6216616',n1:'1659627486747-cd6d95bca782',n2:'1583120513418-c078286682f4',n3:'1557162368-e650b8e267ea',n4:'1534262822984-60dc28435e56'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TAB='pending';
+const load=()=>{ try{ return JSON.parse(localStorage.getItem('petograph_mine')||'[]'); }catch(e){ return []; } };
+const pets=()=>{ try{ return JSON.parse(localStorage.getItem('petograph_pets2')||'null')||{}; }catch(e){ return {}; } };
+function petName(k){ const p=pets()[k]; if(!p) return k==='kongi'?'콩이':k==='nabi'?'나비':k; return typeof p.name==='object'?p.name.ko:p.name; }
+function setStatus(ts, st){ const all=load(); const e=all.find(x=>x.ts===ts); if(!e) return; e.status=st; e.reviewedAt=Date.now(); try{ localStorage.setItem('petograph_mine', JSON.stringify(all)); }catch(err){} draw(); }
+function bar(v,color){ return `<div class="bar"><i style="width:${Math.round((v||0)*100)}%;background:${color}"></i></div>`; }
+function draw(){
+  const all=load(); const c={pending:0,ok:0,rejected:0}; all.forEach(e=>c[e.status||'ok']++);
+  document.getElementById('kpis').innerHTML=[['승인 대기',c.pending],['자동 통과·승인',c.ok],['반려',c.rejected],['전체 사진',all.length]].map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join('');
+  document.getElementById('tabs').innerHTML=[['pending','승인 대기'],['ok','통과·승인'],['rejected','반려'],['all','전체']].map(([k,l])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';draw()">${l} ${k==='all'?all.length:c[k]}</button>`).join('');
+  const list=all.filter(e=>TAB==='all'||(e.status||'ok')===TAB).slice().reverse();
+  if(!list.length){ document.getElementById('list').innerHTML=`<div class="empty">${TAB==='pending'?'확인할 사진이 없어요.<br>앱에서 반려동물이 잘 안 보이는 사진을 찍고 "확인 요청하기"를 누르면 여기에 쌓여요.':'해당하는 사진이 없어요.'}</div>`; return; }
+  document.getElementById('list').innerHTML=list.map(e=>{
+    const st=e.status||'ok', ck=e.check||{}, sc=ck.scores||{};
+    const src=String(e.src||'').startsWith('data:')?e.src:PH(IMG[e.src]||e.src,500);
+    const when=new Date(e.ts||Date.now()).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
+    return `<div class="item"><div class="ph"><img src="${src}" alt=""><span class="st ${st}">${st==='pending'?'승인 대기':st==='ok'?'통과':'반려'}</span></div>
+      <div class="info"><b>${esc(petName(e.pet))} <span style="font-weight:400;color:#7A6352;font-size:12px">· ${when}</span></b>
+        ${e.memo?`<span>“${esc(e.memo)}”</span>`:''}
+        <div class="row"><span>반려동물 인식</span><span>${sc.pet!=null?Math.round(sc.pet*100)+'%':'—'}</span></div>${bar(sc.pet,'#2F7D4F')}
+        <div class="row"><span>부적절 가능성</span><span>${sc.nsfw!=null?Math.round(sc.nsfw*100)+'%':'—'}</span></div>${bar(sc.nsfw,'#C2410C')}
+        ${(ck.reasons||[]).length?`<div class="reason">${ck.reasons.map(esc).join('<br>')}</div>`:''}
+      </div>
+      ${st==='pending'?`<div class="acts"><button class="ok-b" onclick="setStatus(${e.ts},'ok')">승인</button><button class="no-b" onclick="setStatus(${e.ts},'rejected')">반려</button></div>`
+        :`<div class="acts"><button class="no-b" onclick="setStatus(${e.ts},'pending')">다시 대기로</button></div>`}</div>`;
+  }).join('');
+}
+draw();
+window.addEventListener('storage', draw);
+</script>
+</body>
+</html>
