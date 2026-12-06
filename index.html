@@ -129,6 +129,33 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .sc{width:240px;aspect-ratio:9/16;border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;gap:10px;position:relative;box-shadow:0 12px 30px rgba(59,42,32,.2);background:#F3E6D6;overflow:hidden}
 .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:20px;font-size:13px;z-index:50;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+/* profile */
+.sec{margin:0 16px 14px;background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line)}
+.sec h3{margin:0 0 10px;font:700 17px 'Gowun Batang',serif}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:var(--paper);border-radius:12px;padding:10px}
+.fact small{display:block;font-size:11px;color:var(--muted)}
+.fact b{font-size:14px;white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:700}
+.cnt{font-size:11px;color:var(--muted);text-align:right;margin-top:-2px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;height:44px;border-radius:12px;border:1.5px solid #D8CBB8;background:#fff;font-size:14px;font-weight:700}
+.seg button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.picks button{aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:0;padding:0;position:relative}
+.picks button.on{box-shadow:0 0 0 3px var(--terra)}
+.dday{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.dday span{flex:none;font-size:12px;font-weight:700;padding:7px 10px;border-radius:12px;background:var(--terra-soft);color:#8F3F22;white-space:nowrap}
+/* tags */
+.tagsec{display:flex;flex-direction:column;gap:6px}
+.tagsec h4{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.tagwrap{display:flex;flex-wrap:wrap;gap:6px}
+.tg{height:34px;padding:0 11px;border-radius:17px;border:1.5px solid #D8CBB8;background:#fff;font-size:13px;white-space:nowrap}
+.tg.on{background:var(--terra);border-color:var(--terra);color:#FFFBF5;font-weight:700}
+/* comments */
+.cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.cm b{flex:none}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -144,7 +171,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
       </div>
       <div style="display:flex">
         <button class="ic" aria-label="받은 꾹" onclick="toast('받은 꾹 알림은 준비 중이에요')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg></button>
-        <button class="ic" aria-label="사진 교환" onclick="go('swap')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg></button>
+        <button class="ic" aria-label="이 페이지 공유하기" onclick="shareLink()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
       </div>
     </header>
     <main id="view"></main>
@@ -153,7 +180,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
       <button class="nv" data-t="cal" onclick="go('cal')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>달력</button>
       <button class="shoot" aria-label="지금 찍기" onclick="openCam()"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg></span></button>
       <button class="nv" data-t="swap" onclick="go('swap')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/></svg>교환</button>
-      <button class="nv" data-t="card" onclick="go('card')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>공유</button>
+      <button class="nv" data-t="me" onclick="go('me')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>프로필</button>
     </nav>
     <div id="layer"></div>
     <div class="toast" id="toast" role="status"></div>
@@ -169,88 +196,167 @@ const IMG = {
   bori:'1681541017501-d7c06092f3bb', mong:'1735956841141-476e898e8a14', seolgi:'1757617941756-8ff50cdc2ee1', cheese:'1767740667991-6f707b1db78f', mango:'1718133461272-2a13c58db912'
 };
 function img(src, alt, w){
+  if(!src) return `<div class="ph-fb">사진</div>`;
   const url = src.startsWith('data:') ? src : PH(IMG[src] || src, w || 600);
   return `<img class="ph" src="${url}" alt="${esc(alt||'')}" loading="lazy" onerror="this.outerHTML='<div class=&quot;ph-fb&quot;>사진</div>'">`;
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function jsArg(s){ return esc(JSON.stringify(String(s))); }
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-/* ---------- 데이터 ---------- */
-const PETS = {
-  kongi:{name:'콩이', kind:'말티푸 · 3살', together:'함께한 지 413일', pics:['k1','k2','k3','k4','k5'],
-    memos:['산책 가자고 현관에서 대기 중','간식 앞에서 얌전히 기다리기','햇살 맞으며 꾸벅꾸벅','새 장난감 첫 개시','목욕 후 뽀송뽀송','이불 속에서 안 나오는 중'], tags:['행복','산책','졸림','장난','목욕','졸림']},
-  nabi:{name:'나비', kind:'치즈냥 · 5살', together:'함께한 지 1,102일', pics:['n1','n2','n3','n4'],
-    memos:['창가 햇살 독차지','박스는 언제나 옳다','사냥 놀이 삼매경','낮잠 세 번째 타임','츄르 앞 초집중'], tags:['졸림','장난','행복','졸림','간식']}
+/* ---------- 글자 수 제한 ---------- */
+const LIMIT = { memo:24, comment:40, name:10, breed:15, bio:24 };
+
+/* ---------- 기분 태그 (최대 3개) ---------- */
+const TAG_GROUPS = [
+  ['기분', ['행복','신남','설렘','뿌듯','평온','나른','졸림','심심','궁금','애교','새침','시무룩','삐짐','심통','긴장','겁먹음','피곤','아파요']],
+  ['놀이', ['산책','놀이','장난','공놀이','터그놀이','사냥놀이','우다다','숨바꼭질','훈련','개인기','수영','달리기']],
+  ['쉬는 중', ['낮잠','꿀잠','일광욕','창밖구경','박스','이불속','무릎냥','껌딱지','멍때리기']],
+  ['먹방', ['간식','밥','츄르','개껌','과일','물마시기','생일케이크','먹방']],
+  ['돌봄', ['목욕','미용','빗질','발톱깎기','양치','병원','예방접종','약먹기','새옷']],
+  ['외출', ['여행','드라이브','캠핑','애견카페','펫프렌들리','바다','눈','비오는날','꽃구경','단풍','친구만남','등산']],
+  ['순간 포착', ['하품','기지개','발라당','메롱','꼬리펑','꾹꾹이','그루밍','골골송','눈맞춤','갸우뚱','엉뚱','사고침','반성중','코골이','잠꼬대','젤리','윙크','배꼽']],
+  ['특별한 날', ['생일','입양기념일','첫만남','첫산책','첫눈','명절','크리스마스','새해','기념일']]
+];
+const TAG_COUNT = TAG_GROUPS.reduce((a,g)=>a+g[1].length,0);
+
+/* ---------- 반려동물 (내 정보는 이 브라우저에만 저장) ---------- */
+const DEFAULT_PETS = {
+  kongi:{name:'콩이', type:'dog', breed:'말티푸', sex:'남아', birth:'2023-03-14', adopt:'2025-10-19', bio:'매일 오후 세 시, 산책을 기다려요', avatar:null, pics:['k1','k2','k3','k4','k5'],
+    memos:['산책 가자고 현관에서 대기 중','간식 앞에서 얌전히 기다리기','햇살 맞으며 꾸벅꾸벅','새 장난감 첫 개시','목욕 후 뽀송뽀송','이불 속에서 안 나오는 중'], tags:[['행복','산책'],['간식'],['졸림','일광욕'],['장난'],['목욕'],['이불속','꿀잠']]},
+  nabi:{name:'나비', type:'cat', breed:'치즈냥', sex:'여아', birth:'2021-06-01', adopt:'2023-12-01', bio:'창가 자리는 내 자리', avatar:null, pics:['n1','n2','n3','n4'],
+    memos:['창가 햇살 독차지','박스는 언제나 옳다','사냥 놀이 삼매경','낮잠 세 번째 타임','츄르 앞 초집중'], tags:[['일광욕','창밖구경'],['박스'],['사냥놀이','신남'],['낮잠'],['츄르','먹방']]}
 };
+let PETS = JSON.parse(JSON.stringify(DEFAULT_PETS));
+try { const saved = JSON.parse(localStorage.getItem('petograph_pets')||'null'); if(saved && typeof saved==='object' && Object.keys(saved).length) PETS = saved; } catch(e) {}
+function savePets(){ try{ localStorage.setItem('petograph_pets', JSON.stringify(PETS)); }catch(e){} }
+
 const TIMES = ['오전 8:12','오후 1:40','오후 3:12','오후 6:05','오후 9:30'];
 const now = new Date();
 const TODAY = {y:now.getFullYear(), m:now.getMonth(), d:now.getDate()};
-let S = { tab:'feed', pet:'kongi', y:TODAY.y, m:TODAY.m, kkuk:{}, swapOpen:false, swapIdx:0, sticker:-1, swapStamped:false, cardT:0 };
+const T0 = new Date(TODAY.y, TODAY.m, TODAY.d);
+let S = { tab:'feed', pet:Object.keys(PETS)[0], y:TODAY.y, m:TODAY.m, kkuk:{}, swapOpen:false, swapIdx:0, sticker:-1, swapStamped:false, cardT:0, editing:false, comments:{} };
 
 let mine = [];
 try { mine = JSON.parse(localStorage.getItem('petograph_mine')||'[]'); } catch(e) { mine = []; }
-function saveMine(){ try{ localStorage.setItem('petograph_mine', JSON.stringify(mine.slice(-12))); }catch(e){ /* 저장 공간 부족 시 무시 */ } }
+function saveMine(){ try{ localStorage.setItem('petograph_mine', JSON.stringify(mine.slice(-12))); }catch(e){ mine = mine.slice(-6); try{ localStorage.setItem('petograph_mine', JSON.stringify(mine)); }catch(e2){} } }
 
+/* ---------- 날짜 계산 ---------- */
+function parseD(s){ if(!s) return null; const [y,m,d]=s.split('-').map(Number); if(!y||!m||!d) return null; return new Date(y,m-1,d); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+function ageText(p){
+  const b = parseD(p.birth); if(!b) return '';
+  let months = (T0.getFullYear()-b.getFullYear())*12 + (T0.getMonth()-b.getMonth()); if(T0.getDate()<b.getDate()) months--;
+  if(months<0) return ''; if(months<12) return `${months}개월`; return `${Math.floor(months/12)}살`;
+}
+function togetherDays(p){ const a=parseD(p.adopt); return a ? daysBetween(a,T0)+1 : null; }
+function nextYearly(s){ const d=parseD(s); if(!d) return null; let n=new Date(T0.getFullYear(), d.getMonth(), d.getDate()); if(n<T0) n=new Date(T0.getFullYear()+1, d.getMonth(), d.getDate()); return daysBetween(T0,n); }
+function kindText(p){ return [p.breed || (p.type==='cat'?'고양이':'강아지'), ageText(p)].filter(Boolean).join(' · '); }
+function typeLabel(p){ return p.type==='cat'?'고양이':'강아지'; }
+function ddays(p){
+  const out=[]; const t=togetherDays(p);
+  if(t!=null){ out.push(`함께한 지 ${t.toLocaleString()}일`); const nx=Math.ceil((t+1)/100)*100; out.push(`${nx.toLocaleString()}일까지 D-${nx-t}`); }
+  const bd=nextYearly(p.birth); if(bd!=null) out.push(bd===0?'오늘 생일!':`생일 D-${bd}`);
+  const ad=nextYearly(p.adopt); if(ad!=null && t>1) out.push(ad===0?'오늘 가족이 된 날!':`가족이 된 날 D-${ad}`);
+  return out;
+}
+
+/* ---------- 기록 데이터 ---------- */
 function seed(n){ let x = Math.sin(n*9301+49297)*233280; return x - Math.floor(x); }
+function petSeed(k){ let h=0; for(const c of k) h=(h*31+c.charCodeAt(0))%997; return h; }
+function tagsOf(e){ return e.tags || (e.tag ? [e.tag] : []); }
 function entriesFor(petKey, y, m, d){
-  const p = PETS[petKey];
-  const own = mine.filter(e=>e.pet===petKey && e.y===y && e.m===m && e.d===d).map(e=>({src:e.src, memo:e.memo||'방금 찍은 사진', tag:e.tag, time:e.time, mine:true}));
+  const p = PETS[petKey]; if(!p) return [];
+  const own = mine.filter(e=>e.pet===petKey && e.y===y && e.m===m && e.d===d).map(e=>({src:e.src, memo:e.memo||'', tags:tagsOf(e), time:e.time, mine:true})).reverse();
   const isPast = (y<TODAY.y) || (y===TODAY.y && m<TODAY.m) || (y===TODAY.y && m===TODAY.m && d<TODAY.d);
+  const adopt = parseD(p.adopt);
   let sample = [];
-  if (isPast){
-    const r = seed((petKey==='kongi'?1:7)*1000 + y*40 + m*31 + d);
+  if (isPast && p.pics && p.pics.length && (!adopt || new Date(y,m,d)>=adopt)){
+    const r = seed(petSeed(petKey)*1000 + y*40 + m*31 + d);
     const n = r < .28 ? 0 : r < .72 ? 1 : r < .9 ? 2 : 3;
-    for (let k=0;k<n;k++){ const i = (d*3+k+m)%p.pics.length; const j=(d+k)%p.memos.length; sample.push({src:p.pics[i], memo:p.memos[j], tag:p.tags[j], time:TIMES[(k*2+d)%TIMES.length]}); }
+    for (let k=0;k<n;k++){ const i=(d*3+k+m)%p.pics.length; const j=(d+k)%p.memos.length; sample.push({src:p.pics[i], memo:p.memos[j], tags:p.tags[j], time:TIMES[(k*2+d)%TIMES.length]}); }
   }
   return own.concat(sample);
 }
-function monthStats(petKey,y,m){
-  const days = new Date(y,m+1,0).getDate(); let c=0, dd=0;
-  for(let d=1;d<=days;d++){ const e=entriesFor(petKey,y,m,d); if(e.length){dd++; c+=e.length;} }
-  return {c,dd};
-}
+function monthStats(petKey,y,m){ const days=new Date(y,m+1,0).getDate(); let c=0,dd=0; for(let d=1;d<=days;d++){ const e=entriesFor(petKey,y,m,d); if(e.length){dd++; c+=e.length;} } return {c,dd}; }
 function streak(petKey){
-  let s=0; const t=new Date(TODAY.y,TODAY.m,TODAY.d);
+  let s=0; const t=new Date(T0);
   if(!entriesFor(petKey,TODAY.y,TODAY.m,TODAY.d).length) t.setDate(t.getDate()-1);
   while(s<400){ if(entriesFor(petKey,t.getFullYear(),t.getMonth(),t.getDate()).length){s++; t.setDate(t.getDate()-1);} else break; }
   return s;
 }
+function yearTotals(petKey){ let c=0,dd=0; for(let i=0;i<12;i++){ const dt=new Date(TODAY.y,TODAY.m-i,1); const s=monthStats(petKey,dt.getFullYear(),dt.getMonth()); c+=s.c; dd+=s.dd; } return {c,dd}; }
+function recentPhotos(petKey, n){
+  const out=[]; const t=new Date(T0);
+  for(let i=0;i<120 && out.length<n;i++){ entriesFor(petKey,t.getFullYear(),t.getMonth(),t.getDate()).forEach(e=>{ if(out.length<n && !out.includes(e.src)) out.push(e.src); }); t.setDate(t.getDate()-1); }
+  return out;
+}
+function avatarOf(petKey){ const p=PETS[petKey]; return p.avatar || recentPhotos(petKey,1)[0] || null; }
 
-/* ---------- 화면 ---------- */
+/* ---------- 아이콘 ---------- */
 const PAW = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="5.8" cy="9.5" r="2"/><circle cx="9.6" cy="6.4" r="2"/><circle cx="14.4" cy="6.4" r="2"/><circle cx="18.2" cy="9.5" r="2"/></g></svg>';
 const PAW_O = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="5.8" cy="9.5" r="2"/><circle cx="9.6" cy="6.4" r="2"/><circle cx="14.4" cy="6.4" r="2"/><circle cx="18.2" cy="9.5" r="2"/></svg>';
-const FEED = [
-  {id:'bori', name:'보리와 콩떡', who:'포메 남매 · 마포구', ago:'14분 전', days:214, cap:'둘이 오늘도 레슬링 한 판. 승자는 언제나 동생', tags:'#장난 #산책', k:128, c:12},
-  {id:'seolgi', name:'설기', who:'터키시 앙고라 · 수원시', ago:'38분 전', days:87, cap:'블라인드 사이로 들어온 햇살 줄무늬', tags:'#졸림 #햇살', k:342, c:27},
-  {id:'mong', name:'몽이', who:'버니두들 · 성남시', ago:'1시간 전', days:31, cap:'처음 맞이하는 겨울, 바닥이 제일 따뜻해', tags:'#행복 #아기강아지', k:96, c:8},
-  {id:'cheese', name:'치즈', who:'코리안숏헤어 · 대구 중구', ago:'2시간 전', days:502, cap:'오후 세 시의 일광욕 루틴', tags:'#졸림 #일상', k:211, c:15}
-];
 function dateStamp(){ const y=String(TODAY.y).slice(2), m=String(TODAY.m+1).padStart(2,' '), d=String(TODAY.d).padStart(2,' '); return `'${y} ${m} ${d}`; }
+function tagLine(arr){ return (arr||[]).map(t=>'#'+t).join(' '); }
+
+/* ---------- 홈 피드 ---------- */
+const FEED = [
+  {id:'bori', name:'보리와 콩떡', who:'포메 남매 · 마포구', ago:'14분 전', days:214, cap:'오늘도 레슬링 한 판, 승자는 동생', tags:['장난','친구만남'], k:128,
+    cm:[['몽이네','둘이 너무 사이좋아요'],['치즈집사','동생 표정 최고'],['설기맘','저도 끼고 싶다']]},
+  {id:'seolgi', name:'설기', who:'터키시 앙고라 · 수원시', ago:'38분 전', days:87, cap:'블라인드 사이 햇살 줄무늬', tags:['일광욕','나른'], k:342,
+    cm:[['보리네','털이 반짝반짝해요'],['콩이네','줄무늬 고양이 됐네요']]},
+  {id:'mong', name:'몽이', who:'버니두들 · 성남시', ago:'1시간 전', days:31, cap:'처음 맞는 겨울, 바닥이 제일 따뜻해', tags:['행복','첫눈'], k:96,
+    cm:[['나비집사','아기 시절 너무 귀여워요']]},
+  {id:'cheese', name:'치즈', who:'코리안숏헤어 · 대구 중구', ago:'2시간 전', days:502, cap:'오후 세 시의 일광욕 루틴', tags:['일광욕','졸림'], k:211,
+    cm:[['설기맘','루틴 지키는 고양이 멋져요']]}
+];
+function commentsOf(key){ const f=FEED.find(x=>x.id===key); const base=f?f.cm.map(([w,t])=>({who:w,text:t})):[]; return base.concat(S.comments[key]||[]); }
 
 function vFeed(){
-  const st = [['kongi','내 콩이','k1', !!entriesFor('kongi',TODAY.y,TODAY.m,TODAY.d).length],['bori','보리','bori',true],['seolgi','설기','seolgi',true],['mong','몽이','mong',true],['cheese','치즈','cheese',false],['nabi','내 나비','n1',!!entriesFor('nabi',TODAY.y,TODAY.m,TODAY.d).length]];
-  let h = `<div class="stories">${st.map(([k,n,src,on])=>`<button class="story" onclick="${k==='kongi'||k==='nabi'?`S.pet='${k}';go('cal')`:`toast('${n}의 오늘 사진 모아보기는 준비 중이에요')`}"><div class="ring ${on?'':'off'}"><div>${img(src,n,160)}</div></div><span>${n}</span></button>`).join('')}</div>`;
-  const myPosts = mine.slice().reverse().slice(0,3).map(e=>({own:true, src:e.src, name:PETS[e.pet].name, who:PETS[e.pet].kind+' · 나', ago:'방금 전', days:streak(e.pet), cap:e.memo||'오늘의 한 장', tags:'#'+e.tag, k:0, c:0, key:'m'+e.ts}));
+  const myKeys = Object.keys(PETS);
+  const st = myKeys.map(k=>({k, n:'내 '+PETS[k].name, src:avatarOf(k), on:!!entriesFor(k,TODAY.y,TODAY.m,TODAY.d).length, mine:true}))
+    .concat(FEED.map(f=>({k:f.id, n:f.name.split('와')[0], src:f.id, on:f.id!=='cheese', mine:false})));
+  let h = `<div class="stories">${st.map(s=>`<button class="story" onclick="${s.mine?`S.pet='${s.k}';go('cal')`:`toast('친구의 오늘 사진 모아보기는 준비 중이에요')`}"><div class="ring ${s.on?'':'off'}"><div>${img(s.src,s.n,160)}</div></div><span>${esc(s.n)}</span></button>`).join('')}</div>`;
+  const myPosts = mine.filter(e=>PETS[e.pet]).slice().reverse().slice(0,3).map(e=>({own:true, src:e.src, name:PETS[e.pet].name, who:kindText(PETS[e.pet])+' · 나', ago:'오늘', days:streak(e.pet), cap:e.memo||'오늘의 한 장', tags:tagsOf(e), k:0, key:'m'+e.ts}));
   const list = myPosts.concat(FEED.map(f=>({...f, src:f.id, key:f.id})));
   h += list.map(p=>{
-    const on = !!S.kkuk[p.key];
+    const on = !!S.kkuk[p.key]; const nc = commentsOf(p.key).length;
     return `<article class="post">
       <div class="phead"><div class="av">${img(p.src,p.name,100)}</div><div class="pmeta"><b>${esc(p.name)}</b><small>${esc(p.who)} · ${p.ago}</small></div><span class="badge">${p.days}일째 기록</span></div>
       <div class="pimg">${img(p.src,p.name+' 사진',800)}<span class="stampdate">${dateStamp()}</span></div>
       <div class="acts"><button class="kkuk ${on?'on':''}" onclick="S.kkuk['${p.key}']=!S.kkuk['${p.key}'];render()" aria-pressed="${on}">${on?PAW:PAW_O} 꾹 ${p.k+(on?1:0)}</button>
-        <button class="ic" aria-label="댓글" onclick="toast('댓글은 준비 중이에요')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
-        <button class="ic" aria-label="공유" onclick="go('card')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
-      <div class="ptext"><span><b>${esc(p.name)}</b> ${esc(p.cap)}</span><span class="tags">${esc(p.tags)}</span>${p.c?`<span class="sub">댓글 ${p.c}개 모두 보기</span>`:'<span class="sub">지금 찍은 사진 · 실시간 촬영 확인됨</span>'}</div>
+        <button class="ic" aria-label="댓글" onclick="openComments(${jsArg(p.key)},${jsArg(p.name)})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+        <button class="ic" aria-label="공유" onclick="shareLink()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
+      <div class="ptext"><span><b>${esc(p.name)}</b> ${esc(p.cap)}</span>${p.tags&&p.tags.length?`<span class="tags">${esc(tagLine(p.tags))}</span>`:''}
+        <button style="border:0;background:none;padding:0;text-align:left;font-size:12px;color:#7A6352;height:28px" onclick="openComments(${jsArg(p.key)},${jsArg(p.name)})">${nc?`댓글 ${nc}개 모두 보기`:'첫 댓글을 남겨 보세요'}</button></div>
     </article>`;}).join('');
   h += `<p class="credit">시안용 사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> 무료 라이선스</p>`;
   return h;
 }
 
+/* ---------- 댓글 (최대 40자) ---------- */
+function openComments(key, name){
+  const list = commentsOf(key);
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="댓글">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3>댓글</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">닫기</button></div>
+    <div>${list.length?list.map(c=>`<div class="cm"><b>${esc(c.who)}</b><span>${esc(c.text)}</span></div>`).join(''):'<p class="sub">아직 댓글이 없어요</p>'}</div>
+    <div style="display:flex;gap:8px;margin-top:14px"><input id="cmIn" class="inp" maxlength="${LIMIT.comment}" placeholder="${esc(name)}에게 짧게 한마디" oninput="document.getElementById('cmCnt').textContent=this.value.length+'/${LIMIT.comment}'" onkeydown="if(event.key==='Enter')addComment(${jsArg(key)},${jsArg(name)})"><button class="btn pri" style="height:48px;flex:none" onclick="addComment(${jsArg(key)},${jsArg(name)})">등록</button></div>
+    <div class="cnt" id="cmCnt" style="margin-top:6px">0/${LIMIT.comment}</div>
+    <p class="sub" style="font-size:11px;margin:4px 0 0">댓글은 ${LIMIT.comment}자까지 짧게 남겨요 · 시안에서는 내 화면에만 보여요</p>
+  </div></div>`);
+}
+function addComment(key, name){
+  const el=document.getElementById('cmIn'); const v=(el&&el.value||'').trim().slice(0,LIMIT.comment); if(!v) return;
+  (S.comments[key] = S.comments[key]||[]).push({who:'나', text:v}); render(); openComments(key, name);
+}
+
+/* ---------- 달력 ---------- */
+function petChips(onPick){
+  return `<div class="chips" style="overflow-x:auto;scrollbar-width:none">${Object.keys(PETS).map(k=>`<button class="chip ${S.pet===k?'on':''}" onclick="S.pet='${k}';${onPick}">${typeLabel(PETS[k])} ${esc(PETS[k].name)}</button>`).join('')}<button class="chip" aria-label="반려동물 추가" onclick="addPet()">+</button></div>`;
+}
 function vCal(){
   const p = PETS[S.pet], y=S.y, m=S.m;
   const first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
-  const ms = monthStats(S.pet,y,m);
-  let total=0, recDays=0; // 누적(최근 12개월)
-  for(let i=0;i<12;i++){ const dt=new Date(TODAY.y,TODAY.m-i,1); const s=monthStats(S.pet,dt.getFullYear(),dt.getMonth()); total+=s.c; recDays+=s.dd; }
+  const ms = monthStats(S.pet,y,m), yt = yearTotals(S.pet), sk = streak(S.pet), td = togetherDays(p);
   let cells = '';
   for(let i=0;i<first;i++) cells += '<div class="cell blank"></div>';
   for(let d=1; d<=days; d++){
@@ -260,18 +366,17 @@ function vCal(){
     if(e.length) cells += `<button class="cell has ${isToday?'today':''}" onclick="openDay(${d})" aria-label="${m+1}월 ${d}일 사진 ${e.length}장">${img(e[0].src,'',200)}<span class="d">${d}</span>${e.length>1?`<span class="n">${e.length}</span>`:''}</button>`;
     else cells += `<div class="cell ${future?'future':''} ${isToday?'today':''}"><span class="d">${d}</span></div>`;
   }
-  const lastYear = entriesFor(S.pet,TODAY.y-1,TODAY.m,TODAY.d)[0] || entriesFor(S.pet,TODAY.y-1,TODAY.m,TODAY.d-1)[0];
+  const lastYear = entriesFor(S.pet,TODAY.y-1,TODAY.m,TODAY.d)[0];
   const thisMonth = y===TODAY.y && m===TODAY.m;
-  return `
-  <div class="chips">${Object.keys(PETS).map(k=>`<button class="chip ${S.pet===k?'on':''}" onclick="S.pet='${k}';render()">${k==='kongi'?'강아지':'고양이'} ${PETS[k].name}</button>`).join('')}<button class="chip" aria-label="반려동물 추가" onclick="toast('반려동물 추가는 준비 중이에요')">+</button></div>
-  <div class="pethead"><div class="bigav"><div>${img(p.pics[0],p.name,200)}</div></div>
-    <div style="flex:1;min-width:0"><div style="font:700 22px 'Gowun Batang',serif">${p.name} <span style="font:400 12px 'Noto Sans KR',sans-serif;color:#7A6352">${p.kind}</span></div><div class="sub" style="margin:2px 0 8px">${p.together} · ${streak(S.pet)}일 연속 기록 중</div>
-    <div class="stats"><div><b>${total}</b><small>사진</small></div><div><b>${recDays}</b><small>기록한 날</small></div><div><b>${streak(S.pet)}</b><small>연속</small></div></div></div></div>
+  return petChips('render()') + `
+  <div class="pethead"><div class="bigav"><div>${img(avatarOf(S.pet),p.name,200)}</div></div>
+    <div style="flex:1;min-width:0"><div style="font:700 22px 'Gowun Batang',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)} <span style="font:400 12px 'Noto Sans KR',sans-serif;color:#7A6352">${esc(kindText(p))}</span></div><div class="sub" style="margin:2px 0 8px">${td!=null?`함께한 지 ${td.toLocaleString()}일 · `:''}${sk}일 연속 기록 중</div>
+    <div class="stats"><div><b>${yt.c}</b><small>사진</small></div><div><b>${yt.dd}</b><small>기록한 날</small></div><div><b>${sk}</b><small>연속</small></div></div></div></div>
   <div class="mhead"><div><h2>${y}년 ${m+1}월</h2><small>사진 ${ms.c}장 · 기록한 날 ${ms.dd}일</small></div>
     <div style="display:flex;gap:4px"><button class="ic" aria-label="이전 달" onclick="mv(-1)">‹</button><button class="ic" aria-label="다음 달" onclick="mv(1)" ${thisMonth?'disabled style="opacity:.3"':''}>›</button></div></div>
   <div class="wk"><span style="color:#B4532E">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
   <div class="grid">${cells}</div>
-  ${lastYear?`<button class="note" style="width:calc(100% - 32px);text-align:left;font:inherit" onclick="toast('1년 전 오늘 모아보기는 준비 중이에요')"><div class="th">${img(lastYear.src,'',160)}</div><div style="flex:1;min-width:0"><div class="pill" style="margin-bottom:4px">1년 전 오늘</div><div style="font:400 14px 'Gowun Batang',serif">${esc(lastYear.memo)}</div></div></button>`:''}
+  ${lastYear?`<div class="note"><div class="th">${img(lastYear.src,'',160)}</div><div style="flex:1;min-width:0"><div class="pill" style="margin-bottom:4px">1년 전 오늘</div><div style="font:400 14px 'Gowun Batang',serif">${esc(lastYear.memo)}</div></div></div>`:''}
   <p class="credit">사진이 있는 날짜를 누르면 그날 사진을 모아볼 수 있어요</p>`;
 }
 function mv(k){ const d=new Date(S.y,S.m+k,1); if(d>new Date(TODAY.y,TODAY.m,1)) return; S.y=d.getFullYear(); S.m=d.getMonth(); render(); }
@@ -279,23 +384,24 @@ function openDay(d){
   const e = entriesFor(S.pet,S.y,S.m,d);
   layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${S.m+1}월 ${d}일 사진">
     <div style="display:flex;justify-content:space-between;align-items:center"><h3>${S.m+1}월 ${d}일 · ${e.length}장</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">닫기</button></div>
-    ${e.map(x=>`<div class="dayphoto"><div class="img">${img(x.src,'',800)}</div><div class="cap"><span class="sub">${x.time} 촬영 · 실시간 인증됨${x.mine?' · 내가 방금 올림':''}</span><span class="serif" style="font-size:15px">${esc(x.memo)}</span><span class="pill">#${esc(x.tag)}</span></div></div>`).join('')}
+    ${e.map(x=>`<div class="dayphoto"><div class="img">${img(x.src,'',800)}</div><div class="cap"><span class="sub">${x.time} 촬영 · 지금 찍은 사진${x.mine?' · 내가 올림':''}</span>${x.memo?`<span class="serif" style="font-size:15px">${esc(x.memo)}</span>`:''}<span style="display:flex;gap:4px;flex-wrap:wrap">${(x.tags||[]).map(t=>`<span class="pill">#${esc(t)}</span>`).join('')}</span></div></div>`).join('')}
   </div></div>`);
 }
 
+/* ---------- 사진 교환 ---------- */
 const STRANGERS = [
   {src:'mango', name:'망고', who:'치즈냥 · 부산', time:'오늘 오후 2:47', memo:'창가 햇살 독차지 중'},
-  {src:'cheese', name:'치즈', who:'코리안숏헤어 · 대구', time:'오늘 오후 1:05', memo:'우리 집 고양이 루틴: 밥, 낮잠, 낮잠'},
-  {src:'mong', name:'몽이', who:'버니두들 · 성남', time:'오늘 오전 11:20', memo:'처음 맞는 겨울이 신기한 아기'}
+  {src:'cheese', name:'치즈', who:'코리안숏헤어 · 대구', time:'오늘 오후 1:05', memo:'밥, 낮잠, 그리고 또 낮잠'},
+  {src:'mong', name:'몽이', who:'버니두들 · 성남', time:'오늘 오전 11:20', memo:'처음 맞는 겨울이 신기해요'}
 ];
 function vSwap(){
-  const posted = !!(entriesFor('kongi',TODAY.y,TODAY.m,TODAY.d).some(e=>e.mine) || entriesFor('nabi',TODAY.y,TODAY.m,TODAY.d).some(e=>e.mine));
+  const posted = mine.some(e=>e.y===TODAY.y && e.m===TODAY.m && e.d===TODAY.d);
   const s = STRANGERS[S.swapIdx % STRANGERS.length];
   if(!S.swapOpen){
     return `<div class="center" style="padding:8px 24px 24px">
       <h2 class="serif" style="margin:6px 0 6px;font-size:22px">사진 교환</h2>
       <p class="sub" style="margin:0;line-height:1.6;font-size:13px">오늘 사진을 올리면, 어딘가에 사는 낯선 친구의<br>오늘 사진 한 장이 편지처럼 도착해요</p>
-      <div class="env"><div class="seal">${'<span style="color:#FFFBF5;display:flex">'+PAW+'</span>'}</div></div>
+      <div class="env"><div class="seal"><span style="color:#FFFBF5;display:flex">${PAW}</span></div></div>
       <div class="serif" style="font-size:20px;font-weight:700;margin-bottom:4px">${posted?'낯선 친구의 사진이 도착했어요':'편지 한 통이 기다리고 있어요'}</div>
       <p class="sub" style="margin:0 0 18px">${posted?'어디에서 온 친구일까요?':'오늘 우리 아이 사진을 올리면 열 수 있어요'}</p>
       ${posted?`<button class="btn pri" style="width:100%" onclick="S.swapOpen=true;render()">편지 열어보기</button>`
@@ -320,44 +426,110 @@ function vSwap(){
   </div>`;
 }
 
-function vCard(){
+/* ---------- 프로필 (내 반려동물 정보 + 공유 카드) ---------- */
+function addPet(){
+  const k = 'p'+Date.now();
+  PETS[k] = {name:'', type:'dog', breed:'', sex:'', birth:'', adopt:'', bio:'', avatar:null, pics:[], memos:[], tags:[]};
+  S.pet = k; S.editing = true; S.newPet = k; go('me');
+}
+function vMe(){
+  const k = S.pet, p = PETS[k];
+  if(S.editing) return petChips("leaveEdit()") + vEdit(k,p);
+  const yt = yearTotals(k), sk = streak(k);
+  const info = [['종류', typeLabel(p)],['품종', p.breed||'-'],['성별', p.sex||'-'],['나이', ageText(p)||'-'],['생일', p.birth?p.birth.replace(/-/g,'.'):'-'],['가족이 된 날', p.adopt?p.adopt.replace(/-/g,'.'):'-']];
+  const dd = ddays(p);
+  return petChips('render()') + `
+  <div class="pethead" style="padding-top:2px"><div class="bigav"><div>${img(avatarOf(k),p.name,200)}</div></div>
+    <div style="flex:1;min-width:0"><div style="font:700 22px 'Gowun Batang',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)||'이름 없음'}</div>
+    <div class="serif" style="font-size:14px;margin:2px 0 8px;color:#3B2A20">${esc(p.bio)||'<span class=sub>한 줄 소개를 적어 주세요</span>'}</div>
+    <div class="stats"><div><b>${yt.c}</b><small>사진</small></div><div><b>${yt.dd}</b><small>기록한 날</small></div><div><b>${sk}</b><small>연속</small></div></div></div></div>
+  ${dd.length?`<div class="dday" style="padding:0 16px 12px">${dd.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+  <div style="display:flex;gap:8px;padding:0 16px 14px"><button class="btn sec" style="flex:1;height:44px" onclick="S.editing=true;render()">정보 수정</button><button class="btn sec" style="flex:1;height:44px" onclick="addPet()">반려동물 추가</button></div>
+  <div class="sec"><h3>${esc(p.name)||'우리 아이'} 정보</h3><div class="facts">${info.map(([a,b])=>`<div class="fact"><small>${a}</small><b>${esc(b)}</b></div>`).join('')}</div></div>
+  ${vShareCard(k)}
+  <div class="sec"><h3>더 보기</h3>
+    <button class="btn sec" style="width:100%;margin-bottom:8px" onclick="toast('가족 초대 링크는 준비 중이에요')">가족 초대하기</button>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">PETOGRAPH 로고 시안 보기</a></div>
+  <p class="credit">입력한 정보와 찍은 사진은 이 휴대폰 브라우저에만 저장돼요</p>`;
+}
+function vEdit(k,p){
+  const photos = recentPhotos(k, 8);
+  const cntJs = (id,lim)=>`oninput="document.getElementById('${id}').textContent=this.value.length+'/${lim}'"`;
+  return `<div class="sec">
+    <h3>${S.newPet===k?'새 반려동물 등록':'정보 수정'}</h3>
+    <div class="fld"><label for="f-name">이름</label><input id="f-name" class="inp" maxlength="${LIMIT.name}" value="${esc(p.name)}" placeholder="예: 콩이" ${cntJs('c-name',LIMIT.name)}><div class="cnt" id="c-name">${(p.name||'').length}/${LIMIT.name}</div></div>
+    <div class="fld"><label>종류</label><div class="seg" id="f-type">${[['dog','강아지'],['cat','고양이']].map(([v,l])=>`<button type="button" data-v="${v}" class="${p.type===v?'on':''}" onclick="segPick('f-type','${v}')">${l}</button>`).join('')}</div></div>
+    <div class="fld"><label for="f-breed">품종</label><input id="f-breed" class="inp" maxlength="${LIMIT.breed}" value="${esc(p.breed)}" placeholder="예: 말티푸, 코리안숏헤어" ${cntJs('c-breed',LIMIT.breed)}><div class="cnt" id="c-breed">${(p.breed||'').length}/${LIMIT.breed}</div></div>
+    <div class="fld"><label>성별</label><div class="seg" id="f-sex">${['남아','여아','모름'].map(v=>`<button type="button" data-v="${v}" class="${p.sex===v?'on':''}" onclick="segPick('f-sex','${v}')">${v}</button>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <div class="fld"><label for="f-birth">생일</label><input id="f-birth" type="date" class="inp" value="${esc(p.birth)}" max="${T0.toISOString().slice(0,10)}"></div>
+      <div class="fld"><label for="f-adopt">가족이 된 날</label><input id="f-adopt" type="date" class="inp" value="${esc(p.adopt)}" max="${T0.toISOString().slice(0,10)}"></div>
+    </div>
+    <div class="fld"><label for="f-bio">한 줄 소개</label><input id="f-bio" class="inp" maxlength="${LIMIT.bio}" value="${esc(p.bio)}" placeholder="예: 산책을 제일 좋아해요" ${cntJs('c-bio',LIMIT.bio)}><div class="cnt" id="c-bio">${(p.bio||'').length}/${LIMIT.bio}</div></div>
+    <div class="fld"><label>대표 사진</label>${photos.length?`<div class="picks" id="f-av">${photos.map(src=>`<button type="button" data-v="${esc(src)}" class="${(p.avatar||avatarOf(k))===src?'on':''}" onclick="segPick('f-av',this.dataset.v)" aria-label="대표 사진으로 고르기">${img(src,'',160)}</button>`).join('')}</div>`:''}
+      <span class="sub" style="font-size:11px">대표 사진도 PETOGRAPH로 찍은 사진 중에서만 고를 수 있어요${photos.length?'':' · 먼저 사진을 찍어 주세요'}</span></div>
+    <div style="display:flex;gap:8px;margin-top:4px"><button class="btn sec" style="flex:1" onclick="cancelEdit()">취소</button><button class="btn pri" style="flex:2" onclick="savePet()">저장하기</button></div>
+    ${S.newPet!==k && !DEFAULT_PETS[k]?`<button style="border:0;background:none;font-size:12px;color:#7A6352;height:40px;width:100%;margin-top:6px" onclick="removePet()">이 반려동물 삭제</button>`:''}
+  </div>`;
+}
+function leaveEdit(){ if(S.newPet && PETS[S.newPet] && !PETS[S.newPet].name){ delete PETS[S.newPet]; if(!PETS[S.pet]) S.pet=Object.keys(PETS)[0]; } S.newPet=null; S.editing=false; render(); }
+function segPick(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); }
+function segVal(id){ const b=document.querySelector('#'+id+' button.on'); return b?b.dataset.v:''; }
+function cancelEdit(){ if(S.newPet===S.pet){ delete PETS[S.pet]; S.pet=Object.keys(PETS)[0]; } S.newPet=null; S.editing=false; render(); }
+function savePet(){
+  const p = PETS[S.pet]; const v = id=>(document.getElementById(id)||{}).value||'';
+  const name = v('f-name').trim().slice(0,LIMIT.name);
+  if(!name){ toast('이름을 입력해 주세요'); return; }
+  p.name=name; p.type=segVal('f-type')||'dog'; p.breed=v('f-breed').trim().slice(0,LIMIT.breed); p.sex=segVal('f-sex');
+  p.birth=v('f-birth'); p.adopt=v('f-adopt'); p.bio=v('f-bio').trim().slice(0,LIMIT.bio);
+  const av=segVal('f-av'); if(av) p.avatar=av;
+  savePets(); S.newPet=null; S.editing=false; render(); toast('저장했어요');
+}
+function removePet(){
+  if(Object.keys(PETS).length<2){ toast('반려동물은 한 마리 이상 있어야 해요'); return; }
+  delete PETS[S.pet]; mine = mine.filter(e=>e.pet!==S.pet); saveMine(); savePets(); S.pet=Object.keys(PETS)[0]; S.editing=false; render(); toast('삭제했어요');
+}
+function vShareCard(k){
+  const p = PETS[k], t = S.cardT, nm = esc(p.name)||'우리 아이';
+  const ph = recentPhotos(k, 6); const pick = i => ph[i % Math.max(ph.length,1)] || null;
   const T = [['이번 달 달력','#F3E6D6'],['1년 전 오늘','#F6E3D3'],['올해 결산','#EFDCCB'],['함께한 날','#F4E4CF']];
-  const p = PETS.kongi, t = S.cardT;
-  let body = '';
+  let body='';
   if(t===0){
     const first=new Date(TODAY.y,TODAY.m,1).getDay(), days=new Date(TODAY.y,TODAY.m+1,0).getDate(); let g='';
     for(let i=0;i<first;i++) g+='<div></div>';
-    for(let d=1;d<=days;d++){ const e=entriesFor('kongi',TODAY.y,TODAY.m,d); g+= `<div style="aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:${e.length?'#E8D3B8':'rgba(255,255,255,.6)'}">${e.length?img(e[0].src,'',120):''}</div>`; }
-    const ms = monthStats('kongi',TODAY.y,TODAY.m);
-    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">${TODAY.y} · ${String(TODAY.m+1).padStart(2,'0')}</div><div class="serif" style="font-size:22px;font-weight:700">콩이의 ${TODAY.m+1}월</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px">${g}</div><div class="sub" style="font-size:11px">${ms.dd}일 기록 · 사진 ${ms.c}장</div>`;
+    for(let d=1;d<=days;d++){ const e=entriesFor(k,TODAY.y,TODAY.m,d); g+=`<div style="aspect-ratio:1/1;border-radius:4px;overflow:hidden;background:${e.length?'#E8D3B8':'rgba(255,255,255,.6)'}">${e.length?img(e[0].src,'',120):''}</div>`; }
+    const ms=monthStats(k,TODAY.y,TODAY.m);
+    body=`<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">${TODAY.y} · ${String(TODAY.m+1).padStart(2,'0')}</div><div class="serif" style="font-size:21px;font-weight:700">${nm}의 ${TODAY.m+1}월</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px">${g}</div><div class="sub" style="font-size:11px">${ms.dd}일 기록 · 사진 ${ms.c}장</div>`;
   } else if(t===1){
-    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">ONE YEAR AGO</div><div class="serif" style="font-size:22px;font-weight:700">작년 오늘, 그리고 오늘</div><div style="display:flex;flex-direction:column;gap:8px;flex:1"><div style="flex:1;border-radius:12px;overflow:hidden">${img('k4','',500)}</div><div style="flex:1;border-radius:12px;overflow:hidden">${img('k1','',500)}</div></div><div class="serif" style="font-size:13px">일 년 사이 이만큼 컸어요</div>`;
+    body=`<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">ONE YEAR AGO</div><div class="serif" style="font-size:21px;font-weight:700">작년 오늘, 그리고 오늘</div><div style="display:flex;flex-direction:column;gap:8px;flex:1"><div style="flex:1;border-radius:12px;overflow:hidden">${img(pick(3),'',500)}</div><div style="flex:1;border-radius:12px;overflow:hidden">${img(pick(0),'',500)}</div></div><div class="serif" style="font-size:13px">일 년 사이 이만큼 컸어요</div>`;
   } else if(t===2){
-    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">${TODAY.y} RECAP</div><div class="serif" style="font-size:22px;font-weight:700">콩이와 함께한 ${TODAY.y}</div><div style="height:150px;border-radius:12px;overflow:hidden">${img('k3','',500)}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${[['168일','기록한 날'],['286장','올린 사진'],['#산책','최다 태그'],['37마리','교환한 친구']].map(([a,b])=>`<div style="background:#FFFBF5;border-radius:10px;padding:8px"><b class="serif" style="font-size:16px;white-space:nowrap">${a}</b><div class="sub" style="font-size:10px">${b}</div></div>`).join('')}</div>`;
+    const yt=yearTotals(k);
+    body=`<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">${TODAY.y} RECAP</div><div class="serif" style="font-size:21px;font-weight:700">${nm}와 함께한 ${TODAY.y}</div><div style="height:150px;border-radius:12px;overflow:hidden">${img(pick(1),'',500)}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${[[yt.dd+'일','기록한 날'],[yt.c+'장','올린 사진'],[streak(k)+'일','연속 기록'],['37마리','교환한 친구']].map(([a,b])=>`<div style="background:#FFFBF5;border-radius:10px;padding:8px"><b class="serif" style="font-size:16px;white-space:nowrap">${a}</b><div class="sub" style="font-size:10px">${b}</div></div>`).join('')}</div>`;
   } else {
-    body = `<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">DAY 100</div><div class="serif" style="font-size:22px;font-weight:700">우리 집에 온 지 100일</div><div style="flex:1;border-radius:14px;overflow:hidden;position:relative">${img('k2','',600)}<span style="position:absolute;right:8px;top:8px;width:62px;height:62px;border-radius:31px;background:#B4532E;color:#FFFBF5;font:700 15px 'Fraunces',serif;display:flex;align-items:center;justify-content:center;transform:rotate(10deg)">D+100</span></div><div class="serif" style="font-size:13px">고마워, 콩이야</div>`;
+    const td=togetherDays(p);
+    body=`<div style="font-size:10px;font-weight:700;color:#8F3F22;letter-spacing:.12em">TOGETHER</div><div class="serif" style="font-size:21px;font-weight:700">${td!=null?`함께한 지 ${td.toLocaleString()}일`:'함께한 날'}</div><div style="flex:1;border-radius:14px;overflow:hidden;position:relative">${img(pick(2),'',600)}${td!=null?`<span style="position:absolute;right:8px;top:8px;min-width:62px;height:62px;padding:0 8px;border-radius:31px;background:#B4532E;color:#FFFBF5;font:700 14px 'Fraunces',serif;display:flex;align-items:center;justify-content:center;transform:rotate(10deg)">D+${td}</span>`:''}</div><div class="serif" style="font-size:13px">고마워, ${nm}야</div>`;
   }
-  return `<div class="center" style="padding:6px 16px 20px;gap:14px">
-    <h2 class="serif" style="margin:0;font-size:21px">공유 카드 만들기</h2>
-    <div class="sc" style="background:${T[t][1]}">${body}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:10px;font-weight:700"><span>@kongi_maltipoo</span><span style="font:700 10px 'Fraunces',serif;letter-spacing:.14em">PETOGRAPH</span></div></div>
+  return `<div class="sec"><h3>공유 카드 만들기</h3><div class="center" style="gap:12px">
+    <div class="sc" style="background:${T[t][1]}">${body}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:10px;font-weight:700"><span>${nm}</span><span style="font:700 10px 'Fraunces',serif;letter-spacing:.14em">PETOGRAPH</span></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${T.map((x,i)=>`<button class="chip ${t===i?'on':''}" onclick="S.cardT=${i};render()">${x[0]}</button>`).join('')}</div>
-    <button class="btn pri" style="width:100%" onclick="shareLink()">이 시안 링크 공유하기</button>
-    <div style="display:flex;gap:8px;width:100%"><button class="btn sec" style="flex:1" onclick="toast('스토리 이미지 저장은 준비 중이에요')">스토리 이미지 저장</button><button class="btn sec" style="flex:1" onclick="toast('가족 초대 링크는 준비 중이에요')">가족 초대</button></div>
-  </div>`;
+    <button class="btn pri" style="width:100%" onclick="shareLink()">PETOGRAPH 링크 공유하기</button>
+    <button class="btn sec" style="width:100%" onclick="toast('스토리 이미지 저장은 준비 중이에요')">스토리 이미지로 저장</button></div></div>`;
 }
 
 /* ---------- 카메라 (갤러리 업로드 없이 촬영만) ---------- */
-let stream = null, shot = null, camPet = 'kongi', camTag = 0;
-const CAM_TAGS = ['행복','졸림','산책','장난','간식','목욕'];
-async function openCam(){
-  shot = null; camPet = S.pet;
+let stream = null, shot = null, camPet = null, camTags = [];
+function openCam(){
+  shot = null; camPet = PETS[S.pet] ? S.pet : Object.keys(PETS)[0]; camTags = [];
   layer(`<div class="cam" role="dialog" aria-label="촬영">
-    <div class="bar"><button class="ic" aria-label="닫기" onclick="closeCam()" style="background:#2B211B"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-      <div class="live"><i></i>실시간 촬영</div>
-      <div style="display:flex;background:#2B211B;border-radius:20px;padding:3px">${Object.keys(PETS).map(k=>`<button id="cp-${k}" onclick="pickCamPet('${k}')" style="height:36px;padding:0 12px;border-radius:18px;border:0;font-size:13px;font-weight:700;${k===camPet?'background:#FFFBF5;color:#3B2A20':'background:none;color:#FFFBF5'}">${PETS[k].name}</button>`).join('')}</div></div>
+    <div class="bar"><button class="ic" aria-label="닫기" onclick="closeCam()" style="background:#2B211B;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <div style="display:flex;background:#2B211B;border-radius:20px;padding:3px;max-width:240px;overflow-x:auto;scrollbar-width:none">${Object.keys(PETS).map(k=>`<button id="cp-${k}" onclick="pickCamPet('${k}')" style="flex:none;height:36px;padding:0 12px;border-radius:18px;border:0;font-size:13px;font-weight:700;white-space:nowrap;${k===camPet?'background:#FFFBF5;color:#3B2A20':'background:none;color:#FFFBF5'}">${esc(PETS[k].name)}</button>`).join('')}</div>
+      <div class="live" style="flex:none"><i></i>LIVE</div></div>
     <div class="vf" id="vf"><div class="msg">카메라를 켜는 중이에요…</div></div>
     <div class="camfoot"><button class="shutter" id="shutter" aria-label="촬영" onclick="takeShot()" disabled></button><small>갤러리 사진은 올릴 수 없어요 · 지금 찍은 사진만 기록돼요</small></div>
   </div>`);
+  startStream();
+}
+async function startStream(){
   try{
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no-cam');
     stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}, width:{ideal:1440}, height:{ideal:1800}}, audio:false});
@@ -375,46 +547,55 @@ function stopStream(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stre
 function closeCam(){ stopStream(); closeLayer(); }
 function takeShot(){
   const v = document.getElementById('vid'); if(!v || !v.videoWidth) return;
-  const W = 900, ratio = 5/4; // 4:5 세로
+  const W = 900, ratio = 5/4;
   const vw=v.videoWidth, vh=v.videoHeight; let sw=vw, sh=vw*ratio; if(sh>vh){ sh=vh; sw=vh/ratio; }
   const c=document.createElement('canvas'); c.width=W; c.height=Math.round(W*ratio);
   c.getContext('2d').drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,c.width,c.height);
   shot = c.toDataURL('image/jpeg',0.82); stopStream(); review(false);
 }
-function demoShot(){ shot = camPet==='kongi' ? 'k5' : 'n3'; stopStream(); review(true); }
+function demoShot(){ const p=PETS[camPet]; shot = (p.pics&&p.pics.length) ? p.pics[p.pics.length-1] : (p.type==='cat'?'n3':'k5'); stopStream(); review(true); }
+function toggleTag(t){
+  const i = camTags.indexOf(t);
+  if(i>=0) camTags.splice(i,1); else { if(camTags.length>=3){ toast('태그는 3개까지 고를 수 있어요'); return; } camTags.push(t); }
+  document.querySelectorAll('#tagbox .tg').forEach(b=>b.classList.toggle('on', camTags.includes(b.dataset.t)));
+  const sel = document.getElementById('tagSel'); if(sel) sel.textContent = camTags.length ? camTags.map(x=>'#'+x).join(' ') : '아직 고르지 않았어요';
+}
 function review(isDemo){
-  const t = new Date(); const tm = t.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+  const tm = new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}); const nm = esc(PETS[camPet].name);
   layer(`<div class="review" role="dialog" aria-label="사진 확인">
     <div style="display:flex;align-items:center;justify-content:space-between"><button class="ic" aria-label="다시 찍기" onclick="openCam()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b class="serif" style="font-size:18px">오늘의 한 장</b><span style="width:44px"></span></div>
-    <div class="polar"><div class="img">${img(shot,'방금 찍은 사진',800)}<span class="stampdate">${dateStamp()}</span></div><div class="serif" style="padding:10px 4px 0;font-size:15px">${PETS[camPet].name} · ${TODAY.m+1}월 ${TODAY.d}일 ${tm}</div></div>
-    <div class="checks" id="checks">${['촬영 후 바로 올리는 사진','촬영 시간 확인','중복 사진 검사','강아지·고양이 인식','부적절한 사진 검사'].map((l,i)=>`<div class="chk"><span class="dot" id="ck${i}">·</span>${l}</div>`).join('')}</div>
-    <span class="sub" style="font-size:11px">시안에서는 검사 과정을 보여주기만 해요. 실제 검사는 서버 연결 후 동작해요.${isDemo?' (예시 사진으로 체험 중)':''}</span>
-    <label for="memo" style="font-size:13px;font-weight:700">한 줄 메모 <span style="font-weight:400;color:#7A6352">(선택)</span></label>
-    <input id="memo" class="inp" maxlength="40" placeholder="오늘 ${PETS[camPet].name}는 어땠나요?">
-    <span style="font-size:13px;font-weight:700">기분 태그</span>
-    <div style="display:flex;flex-wrap:wrap;gap:6px" id="tagbox">${CAM_TAGS.map((x,i)=>`<button class="stick ${i===camTag?'on':''}" onclick="camTag=${i};document.querySelectorAll('#tagbox .stick').forEach((b,j)=>b.classList.toggle('on',j===${i}))">#${x}</button>`).join('')}</div>
-    <button class="btn pri" id="postBtn" style="margin-top:6px" disabled onclick="postShot('${tm}')">달력에 기록하기</button>
+    <div class="polar"><div class="img">${img(shot,'방금 찍은 사진',800)}<span class="stampdate">${dateStamp()}</span></div><div class="serif" style="padding:10px 4px 0;font-size:15px">${nm} · ${TODAY.m+1}월 ${TODAY.d}일 ${tm}</div></div>
+    <div class="checks">${['촬영 후 바로 올리는 사진','촬영 시간 확인','중복 사진 검사','강아지·고양이 인식','부적절한 사진 검사'].map((l,i)=>`<div class="chk"><span class="dot" id="ck${i}">·</span>${l}</div>`).join('')}</div>
+    <span class="sub" style="font-size:11px">시안에서는 검사 과정을 보여주기만 해요. 실제 검사는 서버를 연결한 뒤 동작해요.${isDemo?' (예시 사진으로 체험 중)':''}</span>
+    <label for="memo" style="font-size:13px;font-weight:700">한 줄 메모 <span style="font-weight:400;color:#7A6352">(선택 · ${LIMIT.memo}자)</span></label>
+    <input id="memo" class="inp" maxlength="${LIMIT.memo}" placeholder="오늘 ${nm}는 어땠나요?" oninput="document.getElementById('mCnt').textContent=this.value.length+'/${LIMIT.memo}'">
+    <div class="cnt" id="mCnt">0/${LIMIT.memo}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:700">기분 태그 <span style="font-weight:400;color:#7A6352">(최대 3개 · ${TAG_COUNT}개 중)</span></span></div>
+    <div class="tags" id="tagSel" style="min-height:20px">아직 고르지 않았어요</div>
+    <div id="tagbox" class="tagsec">${TAG_GROUPS.map(([g,list])=>`<h4>${g}</h4><div class="tagwrap">${list.map(t=>`<button type="button" class="tg" data-t="${t}" onclick="toggleTag('${t}')">#${t}</button>`).join('')}</div>`).join('')}</div>
+    <button class="btn pri" id="postBtn" style="margin-top:8px;position:sticky;bottom:0;box-shadow:0 -10px 14px #F7F1E8" disabled onclick="postShot('${tm}')">달력에 기록하기</button>
   </div>`);
   [0,1,2,3,4].forEach(i=>setTimeout(()=>{ const d=document.getElementById('ck'+i); if(d){ d.classList.add('ok'); d.textContent='✓'; } if(i===4){ const b=document.getElementById('postBtn'); if(b) b.disabled=false; } }, 350+i*320));
 }
 function postShot(tm){
-  const memo = (document.getElementById('memo')||{}).value || '';
-  mine.push({pet:camPet, y:TODAY.y, m:TODAY.m, d:TODAY.d, src:shot, memo:memo.trim(), tag:CAM_TAGS[camTag], time:tm, ts:Date.now()});
+  const memo = ((document.getElementById('memo')||{}).value || '').trim().slice(0,LIMIT.memo);
+  mine.push({pet:camPet, y:TODAY.y, m:TODAY.m, d:TODAY.d, src:shot, memo, tags:camTags.slice(), time:tm, ts:Date.now()});
   saveMine(); closeLayer(); S.pet=camPet; S.y=TODAY.y; S.m=TODAY.m; go('cal'); toast('오늘 달력에 기록했어요');
 }
 
 /* ---------- 공통 ---------- */
 function layer(html){ document.getElementById('layer').innerHTML = html; }
 function closeLayer(){ layer(''); }
-function go(t){ S.tab=t; if(t!=='swap'){ /* 유지 */ } render(); document.getElementById('view').scrollTop=0; }
+function go(t){ S.tab=t; if(t!=='me' && S.editing){ cancelEdit(); S.tab=t; } render(); document.getElementById('view').scrollTop=0; }
 let tt=null; function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('show'),1800); }
 async function shareLink(){
-  const url = location.href.split('#')[0];
-  try{ if(navigator.share){ await navigator.share({title:'PETOGRAPH 시안', text:'반려동물 사진 달력 PETOGRAPH 시안이에요', url}); return; } }catch(e){ return; }
+  const url = location.href.split('#')[0].replace(/logos\.html$/,'');
+  try{ if(navigator.share){ await navigator.share({title:'PETOGRAPH 페토그래프', text:'지금 찍은 반려동물 사진만 쌓이는 사진 달력, PETOGRAPH 시안이에요', url}); return; } }catch(e){ return; }
   try{ await navigator.clipboard.writeText(url); toast('링크를 복사했어요'); }catch(e){ toast(url); }
 }
 function render(){
-  const V = {feed:vFeed, cal:vCal, swap:vSwap, card:vCard}[S.tab]();
+  if(!PETS[S.pet]) S.pet = Object.keys(PETS)[0];
+  const V = {feed:vFeed, cal:vCal, swap:vSwap, me:vMe}[S.tab]();
   document.getElementById('view').innerHTML = V;
   document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on', b.dataset.t===S.tab));
 }
