@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F1E8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PETOGRAPH">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%23B4532E%27/%3E%3Crect x=%276%27 y=%2712%27 width=%2728%27 height=%2721%27 rx=%276%27 fill=%27%23FFFBF5%27/%3E%3Crect x=%2714%27 y=%278%27 width=%2711%27 height=%276%27 rx=%272%27 fill=%27%23FFFBF5%27/%3E%3Ccircle cx=%2720%27 cy=%2722.5%27 r=%277%27 fill=%27%23B4532E%27/%3E%3C/svg%3E">
 <title>PETOGRAPH 페토그래프 — 반려동물 사진 달력 시안</title>
 <meta name="description" content="지금 이 순간 찍은 강아지·고양이 사진만 쌓이는 감성 사진 달력, PETOGRAPH 모바일 시안">
@@ -99,7 +105,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .dayphoto .img{aspect-ratio:4/3}
 .dayphoto .cap{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .pill{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--terra-soft);color:#8F3F22}
-.btn{height:52px;border-radius:26px;border:0;font-size:15px;font-weight:700;padding:0 18px}
+.btn{height:52px;border-radius:26px;border:0;font-size:15px;font-weight:700;padding:0 18px;align-items:center;justify-content:center;text-align:center}
 .btn.pri{background:var(--terra);color:#FFFBF5}
 .btn.sec{background:var(--card);border:1.5px solid #D8CBB8}
 .btn.dark{background:var(--ink);color:#FFFBF5}
@@ -301,6 +307,16 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .bthumbs button{width:52px;height:52px;border-radius:10px;overflow:hidden;border:0;padding:0;flex:none;opacity:.6}
 .bthumbs button.on{opacity:1;outline:2px solid var(--terra);outline-offset:1px}
 .bthumbs img{width:100%;height:100%;object-fit:cover}
+.kmini{width:40px;height:40px;border-radius:20px;background:#FEE500;color:#191919;display:flex;align-items:center;justify-content:center;flex:none;align-self:center}
+.mpin.sight::before{background:#9A6700;width:20px;height:20px;left:5px;top:4px}
+.mpin.sight b{position:absolute;left:0;right:0;top:7px;text-align:center;font:700 10px 'Noto Sans KR',sans-serif;color:#fff;z-index:1}
+.mpin.me::before{background:#2F7D4F}
+.exitw{position:fixed;inset:0;z-index:90;background:rgba(43,33,27,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.exitc{background:var(--card);border-radius:22px;padding:22px 18px 16px;width:min(320px,100%);text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.exitc b{display:block;font:700 19px 'Gowun Batang',serif;margin-bottom:6px}
+.exitc .row2{display:flex;gap:8px;margin-top:16px}.exitc .row2 .btn{flex:1;height:48px;display:flex}
+.fsbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#3B2A20;color:#FFFBF5;border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.45;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.fsbar button{flex:none}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -332,7 +348,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
   </div>
 </div>
 
-<script src="app.js?v=13"></script>
-<script src="features.js?v=16"></script>
+<script src="app.js?v=14"></script>
+<script src="features.js?v=17"></script>
 </body>
 </html>

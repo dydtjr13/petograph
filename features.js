@@ -706,7 +706,7 @@ function openLostDetail(which){
     <div style="display:flex;gap:12px;align-items:center;margin-top:12px"><div class="zin" style="width:96px;height:96px;border-radius:16px;overflow:hidden;flex:none" onclick="zoom(${jsArg(photo)})">${img(photo,'',300)}</div>
       <div style="min-width:0"><b class="serif" style="font-size:22px">${esc(name)}</b><div class="sub">${esc(place)}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${(feats||[]).map(f=>`<span class="pill" style="background:#FBE3D6;color:#8F2D07">${esc(f)}</span>`).join('')}</div></div></div>
     <h4 style="margin:16px 0 8px;font-size:15px" class="serif">${t('sightings')} (${sights.length})</h4>
-    ${sights.length?sights.map((s,i)=>`<div class="sight"><span class="pill" style="background:#9A6700;color:#fff">${sights.length-i}</span>${s.photo?`<div class="zin" style="width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none" onclick="zoom(${jsArg(s.photo)})">${img(s.photo,'',120)}</div>`:''}<div style="min-width:0;flex:1"><b style="font-size:13px">${esc(s.place)}</b><div class="sub one">${t('lostSince',s.mins||minsSince(s.ts))} · ${esc(t('sightKinds')[s.kind]||'')}${s.note?' · '+esc(s.note):''}</div></div></div>`).join(''):`<p class="sub">${t('noSightings')}</p>`}
+    ${sights.length?sights.map((s,i)=>`<div class="sight"><span class="pill" style="background:#9A6700;color:#fff">${sights.length-i}</span>${s.photo?`<div class="zin" style="width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none" onclick="zoom(${jsArg(s.photo)})">${img(s.photo,'',120)}</div>`:''}<div style="min-width:0;flex:1"><b style="font-size:13px">${esc(s.place)}</b><div class="sub one">${t('lostSince',s.mins||minsSince(s.ts))} · ${esc(t('sightKinds')[s.kind]||'')}${s.note?' · '+esc(s.note):''}</div></div>${s.lat!=null?`<a class="kmini" href="${kakaoLink(s.place, s.lat, s.lng)}" target="_blank" rel="noopener" aria-label="${esc(s.place)} ${t('openKakao')}">${KAKAO_ICON}</a>`:''}</div>`).join(''):`<p class="sub">${t('noSightings')}</p>`}
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1;background:#C2410C;color:#fff" onclick="openCam('sight',${jsArg(which)})">${t('iSaw')}</button>
       ${ex?'':`<button class="btn sec" style="flex:1" onclick="LOST=null;saveLost();closeLayer();render();toast(${jsArg(t('foundMsg'))})">${t('found')}</button>`}</div>
     ${ex?'':`<button class="btn sec" style="width:100%;margin-top:8px" onclick="showPoster()">${t('posterAgain')}</button>`}
@@ -716,7 +716,7 @@ function openLostDetail(which){
 function sendSight(force){
   if(!CK || CK.level==='run') return; if(!force && (CK.level==='block'||CK.level==='nopet')) return;
   const place=((document.getElementById('sp')||{}).value||'').trim(); if(!place){ toast(t('lostNeedPlace')); return; }
-  const s={kind:S.sightKind||0, place, note:((document.getElementById('sn')||{}).value||'').trim(), ts:Date.now(), photo:shot};
+  const s={kind:S.sightKind||0, place, note:((document.getElementById('sn')||{}).value||'').trim(), ts:Date.now(), photo:shot, lat:S.sightLL?S.sightLL.lat:null, lng:S.sightLL?S.sightLL.lng:null};
   const which=S.sightFor;
   if(which && which!=='mine'){ const id = which; (EX_SIGHTS[id]=EX_SIGHTS[id]||[]).unshift({...s, mins:1}); lsSet('petograph_exsights', Object.fromEntries(Object.entries(EX_SIGHTS).map(([k,v])=>[k, v.map(x=>({...x, photo: x.photo && x.photo.startsWith('data:') ? null : x.photo}))]))); }
   else if(LOST){ LOST.sightings.unshift(s); try{ saveLost(); }catch(e){} }
@@ -1085,7 +1085,7 @@ window.openLostDetail = function(which){
     <p class="sub one" style="font-size:11px;margin:6px 0 8px;text-align:center">${t('mapTap')}</p>
     <a class="kbtn" href="${kakaoLink(name+' '+place, X.lat, X.lng)}" target="_blank" rel="noopener">${KAKAO_ICON}${t('openKakao')}</a>`;
   const anchor = sheet.querySelector('h4'); sheet.insertBefore(box, anchor);
-  makeMap(document.getElementById('ld-map'), X.lat, X.lng, {interactive:false, z:16}).catch(()=>{ const el=document.getElementById('ld-map'); if(el) el.innerHTML=`<span class="sub">${t('mapFail')}</span>`; });
+  makeMap(document.getElementById('ld-map'), X.lat, X.lng, {interactive:false, z:16}).then(r=>addSightPins(r, which)).catch(()=>{ const el=document.getElementById('ld-map'); if(el) el.innerHTML=`<span class="sub">${t('mapFail')}</span>`; });
 };
 function openMapModal(name, place, lat, lng){
   const el = document.createElement('div'); el.className='dim'; el.style.zIndex='55';
@@ -1094,7 +1094,7 @@ function openMapModal(name, place, lat, lng){
     <div style="display:flex;gap:8px;margin-top:12px"><a class="kbtn" style="flex:1" href="${kakaoLink(name+' '+place,lat,lng)}" target="_blank" rel="noopener">${KAKAO_ICON}${t('openKakao')}</a><a class="kbtn dark" style="flex:1" href="${kakaoLink(name+' '+place,lat,lng,true)}" target="_blank" rel="noopener">${t('routeKakao')}</a></div></div>`;
   el.addEventListener('click', e=>{ if(e.target===el) el.remove(); });
   document.getElementById('phone').appendChild(el);
-  makeMap(document.getElementById('mm-map'), lat, lng, {zoom:true, z:17}).catch(()=>{});
+  makeMap(document.getElementById('mm-map'), lat, lng, {zoom:true, z:17}).then(r=>addSightPins(r, S.lostOpen)).catch(()=>{});
 }
 
 /* ---------- 홈 실종 슬라이드 분리 · PC 오른쪽에도 같은 슬라이드 + 광고 자리 ---------- */
@@ -1404,6 +1404,173 @@ document.addEventListener('visibilitychange', ()=>{
   const live = stream && stream.getVideoTracks().some(tr=>tr.readyState==='live');
   if(!live) startStream(); else v.play().catch(()=>{});
 });
+
+/* =========================================================
+   v17 — 목격 제보 지도 선택 · 리포트 카드 하단 정렬 · 전체 화면 · 뒤로 가기 확인
+   ========================================================= */
+Object.assign(D.ko, { sightMapPick:'지도를 누르거나 핀을 옮겨 본 곳을 골라요', sightMyLoc:'지금 내 위치', exitQ:'정말 종료하시겠어요?', exitSub:'오늘의 사진은 언제든 다시 볼 수 있어요', exitStay:'계속 보기', exitGo:'종료', exitClose:'브라우저 탭을 닫으면 종료돼요',
+  fsIOS:'<b>홈 화면에 추가</b>하면 전체 화면으로 써요<br>공유 버튼 <span aria-hidden="true">⬆︎</span> › 홈 화면에 추가', fsOk:'알겠어요' });
+Object.assign(D.en, { sightMapPick:'Tap the map or drag the pin to where you saw them', sightMyLoc:'My location', exitQ:'Leave PETOGRAPH?', exitSub:"Today's photos will be here when you come back", exitStay:'Stay', exitGo:'Leave', exitClose:'Close the browser tab to leave',
+  fsIOS:'<b>Add to Home Screen</b> for full screen<br>Share <span aria-hidden="true">⬆︎</span> › Add to Home Screen', fsOk:'Got it' });
+
+/* ---------- 목격 제보: 지도로 본 곳 고르기 ---------- */
+function geoLabel(lat, lng, inputId){
+  clearTimeout(geoT); geoT=setTimeout(async()=>{
+    try{ const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${lat}&lon=${lng}&accept-language=${LANG}`); const j = await r.json(); const a=j.address||{};
+      const label = LANG==='ko' ? [a.suburb||a.quarter||a.neighbourhood||a.city_district, a.road, a.amenity||a.leisure||a.building].filter(Boolean).join(' ') : (j.display_name||'').split(',').slice(0,3).join(',');
+      const inp=document.getElementById(inputId); if(inp && label && (!inp.value || inp.dataset.auto==='1')){ inp.value=label.slice(0,30); inp.dataset.auto='1'; }
+    }catch(e){} }, 600);
+}
+const __sightReview17 = window.sightReview || sightReview;
+window.sightReview = function(isDemo){
+  __sightReview17(isDemo);
+  const sp = document.getElementById('sp'); if(!sp) return; const fld = sp.closest('.fld');
+  sp.dataset.auto='1'; sp.addEventListener('input', ()=>{ sp.dataset.auto='0'; });
+  const box = document.createElement('div');
+  box.innerHTML = `<div style="position:relative"><div id="sp-map" class="mapbox" style="height:200px"><span class="sub">${t('mapLoading')}</span></div>
+    <button type="button" class="btn sec" style="position:absolute;right:8px;top:8px;height:36px;font-size:12px;z-index:500;display:flex" onclick="sightMyLoc()">${t('sightMyLoc')}</button></div>
+    <span class="sub one" style="font-size:11px">${t('sightMapPick')}</span>`;
+  fld.insertBefore(box, sp);
+  const X = S.sightFor==='mine' ? LOST : EX_LOSTS.find(e=>e.id===S.sightFor);
+  const lat = (S.sightLL&&S.sightLL.lat) || (X&&X.lat) || MAP_DEFAULT.lat, lng = (S.sightLL&&S.sightLL.lng) || (X&&X.lng) || MAP_DEFAULT.lng;
+  S.sightLL = {lat, lng};
+  makeMap(document.getElementById('sp-map'), lat, lng, {zoom:true, drag:true, z:16}).then(r=>{ if(!r) return; S._sightMap=r;
+    const set = ll=>{ r.mk.setLatLng(ll); S.sightLL={lat:+ll.lat.toFixed(5), lng:+ll.lng.toFixed(5)}; geoLabel(S.sightLL.lat, S.sightLL.lng, 'sp'); };
+    r.m.on('click', e=>set(e.latlng)); r.mk.on('dragend', ()=>set(r.mk.getLatLng()));
+    geoLabel(lat, lng, 'sp');
+    /* 처음에는 내 위치로 (허용했을 때만) */
+    if(navigator.geolocation && navigator.permissions && navigator.permissions.query){ navigator.permissions.query({name:'geolocation'}).then(p=>{ if(p.state==='granted') sightMyLoc(true); }).catch(()=>{}); }
+  }).catch(()=>{ const el=document.getElementById('sp-map'); if(el) el.innerHTML=`<span class="sub">${t('mapFail')}</span>`; });
+};
+function sightMyLoc(quiet){
+  if(!navigator.geolocation){ if(!quiet) toast(t('mapFail')); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{ const lat=+pos.coords.latitude.toFixed(5), lng=+pos.coords.longitude.toFixed(5); S.sightLL={lat,lng};
+    if(S._sightMap){ S._sightMap.m.setView([lat,lng],17); S._sightMap.mk.setLatLng([lat,lng]); } geoLabel(lat,lng,'sp'); }, ()=>{ if(!quiet) toast(t('mapFail')); }, {enableHighAccuracy:true, timeout:8000});
+}
+/* 새 목격 제보를 열 때마다 위치를 새로 고르게 */
+const __openCam17 = window.openCam;
+window.openCam = function(mode, lostId){ if(mode==='sight' && S.sightFor!==lostId) S.sightLL=null; return __openCam17(mode, lostId); };
+/* 실종 지도에 목격 제보 핀(번호) */
+function addSightPins(r, which){
+  if(!r || !window.L) return;
+  const list = which==='mine' ? ((LOST&&LOST.sightings)||[]) : (EX_SIGHTS[which]||[]);
+  const pts = list.map((s,i)=>({s, n:list.length-i})).filter(x=>x.s.lat!=null);
+  pts.forEach(({s,n})=>L.marker([s.lat,s.lng], {icon:L.divIcon({className:'', html:`<div class="mpin sight"><b>${n}</b></div>`, iconSize:[30,40], iconAnchor:[15,38]})}).addTo(r.m));
+  if(pts.length){ const b = L.latLngBounds([r.mk.getLatLng()].concat(pts.map(p=>[p.s.lat,p.s.lng]))); r.m.fitBounds(b, {padding:[28,28], maxZoom:17}); }
+}
+const __openLostDetail17 = window.openLostDetail;
+window.openLostDetail = function(which){ S.lostOpen = which; return __openLostDetail17(which); };
+
+/* ---------- 카드 이미지: 아래쪽 이름 · 로고가 내용과 겹치지 않게 ---------- */
+window.buildCardCanvas = async function(k, kind){
+  const p = PETS[k], nm = pName(p)||t('ourPet'); const W=1080, H=1920, P=90, FOOT=190, BOTTOM=H-FOOT-36;
+  const r0 = kind==='report' ? reportData(k, S.y, S.m) : null;
+  const txt = [nm, t('cardMonth',nm,TODAY.m), t('cardAgo'), t('cardGrew'), t('cardYear',nm,TODAY.y), t('cardThanks',nm), t('reportTitle',nm,S.m), t('best'), t('cardStats').join(''), t('rDays'),t('rPhotos'),t('rStreak'),t('rMission'),t('rTag'),t('rTime'), r0&&r0.topTag||'', r0&&r0.topTime||'', 'PETOGRAPH0123456789·/#D+RECAPONEYEARAGOTOGETHERREPORT'].join('');
+  try{ await ensureFonts([["700 84px 'Gowun Batang'", txt],["400 48px 'Gowun Batang'", txt],["700 56px 'Gowun Batang'", txt],["900 46px 'Noto Sans KR'", txt],["700 40px 'Noto Sans KR'", txt],["500 32px 'Noto Sans KR'", txt]]); }catch(e){ await fontsReady(); }
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const BG = {0:'#F3E6D6',1:'#F6E3D3',2:'#EFDCCB',3:'#F4E4CF',report:'#F3E6D6'};
+  x.fillStyle=BG[kind]||'#F3E6D6'; x.fillRect(0,0,W,H); x.textBaseline='alphabetic';
+  let y=150;
+  const kick=(s)=>{ x.fillStyle='#8F3F22'; x.font="700 34px 'Noto Sans KR', sans-serif"; x.fillText(s,P,y); y+=110; };
+  const title=(s)=>{ x.fillStyle='#3B2A20'; x.font="700 84px 'Gowun Batang', serif"; y=wrapText(x,s,P,y,W-P*2,100,2)+20; };
+  const ph = recentPhotos(k, 6); const pick=i=>ph.length?ph[i%ph.length]:null;
+  if(kind===0){
+    kick(`${TODAY.y} · ${String(TODAY.m+1).padStart(2,'0')}`); title(t('cardMonth',nm,TODAY.m));
+    const first=new Date(TODAY.y,TODAY.m,1).getDay(), days=new Date(TODAY.y,TODAY.m+1,0).getDate(), rows=Math.ceil((first+days)/7), g=12;
+    const cs=Math.min((W-P*2-g*6)/7, (BOTTOM-y-90-g*(rows-1))/rows), gx=P+((W-P*2)-(cs*7+g*6))/2;
+    const cells=[]; for(let d=1;d<=days;d++){ const e=entriesFor(k,TODAY.y,TODAY.m,d); cells.push(e[0]?e[0].src:null); }
+    const imgs = await Promise.all(cells.map(s=>s?loadImg(s):null));
+    for(let d=1; d<=days; d++){ const i=first+d-1, cx=gx+(i%7)*(cs+g), cy=y+Math.floor(i/7)*(cs+g);
+      if(cells[d-1]) cover(x, imgs[d-1], cx, cy, cs, cs, 16); else { x.fillStyle='rgba(255,255,255,.6)'; x.beginPath(); x.roundRect(cx,cy,cs,cs,16); x.fill(); }
+      x.fillStyle = cells[d-1]?'#fff':'#7A6352'; x.font="700 26px 'Noto Sans KR'"; x.fillText(String(d), cx+12, cy+36); }
+    y += rows*(cs+g)+50; const ms=monthStats(k,TODAY.y,TODAY.m);
+    x.fillStyle='#7A6352'; x.font="500 40px 'Noto Sans KR'"; x.fillText(t('cardMonthStat',ms.dd,ms.c), P, Math.min(y, BOTTOM));
+  } else if(kind===1){
+    kick('ONE YEAR AGO'); title(t('cardAgo'));
+    const [a,b]=await Promise.all([loadImg(pick(3)), loadImg(pick(0))]); const h=(BOTTOM-y-30-90)/2;
+    cover(x,a,P,y,W-P*2,h,28); cover(x,b,P,y+h+30,W-P*2,h,28);
+    x.fillStyle='#3B2A20'; x.font="400 48px 'Gowun Batang'"; x.fillText(t('cardGrew'), P, BOTTOM);
+  } else if(kind===2){
+    kick(`${TODAY.y} RECAP`); title(t('cardYear',nm,TODAY.y));
+    const statsH=200*2+30, ih=Math.min(760, BOTTOM-y-statsH-40);
+    cover(x, await loadImg(pick(1)), P, y, W-P*2, ih, 28); y+=ih+40;
+    const yt=yearTotals(k), L=t('cardStats'); const vals=[t('unitDay',yt.dd),t('unitPhoto',yt.c),t('unitDay',streak(k)),t('unitFriend',37)];
+    const bw=(W-P*2-30)/2; vals.forEach((v,i)=>{ const bx=P+(i%2)*(bw+30), by=y+Math.floor(i/2)*230; x.fillStyle='#FFFBF5'; x.beginPath(); x.roundRect(bx,by,bw,200,24); x.fill();
+      x.fillStyle='#3B2A20'; x.font="700 64px 'Gowun Batang'"; x.fillText(v,bx+36,by+100); x.fillStyle='#7A6352'; x.font="500 32px 'Noto Sans KR'"; x.fillText(L[i],bx+36,by+160); });
+  } else if(kind===3){
+    const td=togetherDays(p); kick('TOGETHER'); title(td!=null?t('together',td):t('cardTogether'));
+    const ih=BOTTOM-y-100; cover(x, await loadImg(pick(2)), P, y, W-P*2, ih, 32);
+    if(td!=null){ x.save(); x.translate(W-P-120, y+120); x.rotate(0.17); x.fillStyle='#B4532E'; x.beginPath(); x.arc(0,0,120,0,Math.PI*2); x.fill(); x.fillStyle='#FFFBF5'; x.font="900 54px 'Noto Sans KR'"; x.textAlign='center'; x.fillText('D+'+td,0,18); x.restore(); }
+    x.fillStyle='#3B2A20'; x.font="400 48px 'Gowun Batang'"; x.fillText(t('cardThanks',nm), P, BOTTOM);
+  } else if(kind==='report'){
+    const r = r0; kick(`${S.y} · ${String(S.m+1).padStart(2,'0')} REPORT`); title(t('reportTitle',nm,S.m));
+    const itemsH=3*165+2*25, ih=Math.max(380, Math.min(820, BOTTOM-y-itemsH-40));
+    cover(x, await loadImg(r.best), P, y, W-P*2, ih, 28);
+    x.font="700 34px 'Noto Sans KR'"; const bwid=x.measureText(t('best')).width+64; x.fillStyle='#B4532E'; x.beginPath(); x.roundRect(P+30,y+30,bwid,70,35); x.fill(); x.fillStyle='#fff'; x.textAlign='center'; x.fillText(t('best'),P+30+bwid/2,y+77); x.textAlign='left'; y+=ih+40;
+    const items=[[t('rDays'),`${r.days}/${r.total}`],[t('rPhotos'),String(r.photos)],[t('rStreak'),t('unitDay',r.longest)],[t('rMission'),String(r.missions)],[t('rTag'),r.topTag?'#'+r.topTag:'-'],[t('rTime'),r.topTime]];
+    const bw=(W-P*2-30)/2; items.forEach(([l,v],i)=>{ const bx=P+(i%2)*(bw+30), by=y+Math.floor(i/2)*190; x.fillStyle='#FFFBF5'; x.beginPath(); x.roundRect(bx,by,bw,165,22); x.fill();
+      x.fillStyle='#7A6352'; x.font="500 30px 'Noto Sans KR'"; x.fillText(l,bx+30,by+52); x.fillStyle='#3B2A20'; x.font="700 56px 'Gowun Batang'"; let vv=String(v); while(x.measureText(vv).width>bw-60 && vv.length>1) vv=vv.slice(0,-1); if(vv!==String(v)) vv=vv.slice(0,-1)+'…'; x.fillText(vv,bx+30,by+126); });
+  }
+  /* 하단 띠: 구분선 + 이름(왼쪽) · 로고(오른쪽), 띠 높이의 가운데에 같은 줄로 */
+  const lineY=H-FOOT; x.fillStyle='rgba(59,42,32,.14)'; x.fillRect(P, lineY, W-P*2, 2);
+  const base = lineY + FOOT/2 + 16;
+  x.font="900 46px 'Noto Sans KR', sans-serif"; const wmW = x.measureText('PET').width+x.measureText('GRAPH').width+46*1.05+46*0.12;
+  x.fillStyle='#3B2A20'; x.font="700 40px 'Noto Sans KR', sans-serif"; let nn=nm; const maxN=W-P*2-wmW-40; while(x.measureText(nn).width>maxN && nn.length>1) nn=nn.slice(0,-1); if(nn!==nm) nn=nn.slice(0,-1)+'…';
+  x.fillText(nn, P, base);
+  drawWordmark(x, W-P, base, 46);
+  return c;
+};
+
+/* ---------- 전체 화면 ---------- */
+const isStandalone = ()=> matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+const isTouch = ()=> matchMedia('(pointer:coarse)').matches;
+const isIOS = ()=> /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function goFullscreen(){
+  const el=document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(!fn || document.fullscreenElement || document.webkitFullscreenElement) return;
+  try{ const r = fn.call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(()=>{}); }catch(e){}
+}
+if(isTouch() && !isStandalone()){
+  /* 브라우저는 '사용자가 화면을 처음 누를 때'만 전체 화면을 허락해요 */
+  const once = ()=>{ goFullscreen(); };
+  document.addEventListener('pointerup', once, {once:true, capture:true});
+  /* 아이폰 사파리는 웹 페이지 전체 화면을 지원하지 않아서, 홈 화면에 추가하도록 한 번만 안내 */
+  if(isIOS() && !lsGet('petograph_fs_hint', false)){
+    setTimeout(()=>{ const b=document.createElement('div'); b.className='fsbar'; b.setAttribute('role','status');
+      b.innerHTML = `<span style="flex:1;min-width:0">${t('fsIOS')}</span><button class="btn pri" style="height:38px;font-size:13px;display:flex;padding:0 14px" onclick="lsSet('petograph_fs_hint',true);this.closest('.fsbar').remove()">${t('fsOk')}</button>`;
+      document.body.appendChild(b); }, 1500);
+  }
+}
+
+/* ---------- 뒤로 가기: 창 닫기 → 홈 → '정말 종료하시겠어요?' ---------- */
+let EXITING=false;
+function exitAsk(){
+  if(document.querySelector('.exitw')) return;
+  const w=document.createElement('div'); w.className='exitw'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-label', t('exitQ'));
+  w.innerHTML = `<div class="exitc"><b>${t('exitQ')}</b><span class="sub" style="font-size:13px">${t('exitSub')}</span><div class="row2"><button class="btn sec" onclick="this.closest('.exitw').remove()">${t('exitStay')}</button><button class="btn pri" onclick="exitGo()">${t('exitGo')}</button></div></div>`;
+  w.addEventListener('click', e=>{ if(e.target===w) w.remove(); });
+  document.body.appendChild(w); w.querySelector('.btn.sec').focus();
+}
+function exitGo(){
+  EXITING=true; const w=document.querySelector('.exitw'); if(w) w.remove();
+  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  history.go(-2);
+  setTimeout(()=>{ if(document.visibilityState==='visible'){ try{ window.close(); }catch(e){} setTimeout(()=>{ if(document.visibilityState==='visible'){ EXITING=false; history.pushState({pg:'app'}, ''); toast(t('exitClose')); } }, 300); } }, 500);
+}
+(function(){
+  try{ if(!history.state || history.state.pg!=='app'){ history.replaceState({pg:'root'}, ''); history.pushState({pg:'app'}, ''); } }catch(e){}
+  window.addEventListener('popstate', ()=>{
+    if(EXITING) return;
+    try{ history.pushState({pg:'app'}, ''); }catch(e){}
+    const dlg = document.querySelector('.exitw'); if(dlg){ dlg.remove(); return; }
+    const zv = document.querySelector('.zv'); if(zv){ closeZoom(); return; }
+    const top = document.querySelector('#phone > .dim'); if(top){ top.remove(); return; }
+    const lay = document.getElementById('layer');
+    if(lay && lay.innerHTML.trim()){ stopStream(); clearInterval(ckTimer); closeLayer(); return; }
+    if(S.tab!=='feed'){ go('feed'); return; }
+    exitAsk();
+  });
+})();
 
 /* ---------- 시작 ---------- */
 applyStatic(); render();

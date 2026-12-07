@@ -41,7 +41,7 @@
 - **생일·가족이 된 날**: 연·월·일을 따로 고르는 방식.
 
 - **실종 위치 지도**: 실종 신고 때 지도에 핀을 꽂아 마지막 본 곳을 정해요. 보는 사람도 지도를 눌러 크게 보고 카카오맵으로 열 수 있어요. 지금 지도는 OpenStreetMap이고, 카카오맵 앱 키를 받으면 카카오 지도로 바꿀 예정이에요.
-- **시안 페이지**: [공지 · 푸시 알림](notice-concepts.html) · [지금 찍기 + 미션](shoot-mission.html) · [관리자 화면](admin-concepts.html) · [미션 바](mission-bar.html) · [PC 화면](pc.html) · [달력 미션 표시](mission-cal.html) · [실종 전단 3종](./?poster=1) · [반려동물 찾기](finder.html)
+- **시안 페이지**: [꾹 보내기 연출](kkuk-concepts.html) · [공지 · 푸시 알림](notice-concepts.html) · [지금 찍기 + 미션](shoot-mission.html) · [관리자 화면](admin-concepts.html) · [미션 바](mission-bar.html) · [PC 화면](pc.html) · [달력 미션 표시](mission-cal.html) · [실종 전단 3종](./?poster=1) · [반려동물 찾기](finder.html)
 
 ## 보류 중인 결정 (나중에 이어서)
 
