@@ -414,10 +414,11 @@ function vMe(){
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-bar.html">${LANG==='ko'?'미션 바 시안 보기':'Mission bar concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="cal-head-concepts.html">${LANG==='ko'?'달력 위쪽 정리 시안 보기':'Calendar header concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="profile-kkuk-concepts.html">${LANG==='ko'?'프로필 꾹 보내기 시안 보기':'Profile boop concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="fs-back-concepts.html">${LANG==='ko'?'전체 화면 뒤로 가기 시안 보기':'Full-screen back button concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="kkuk-concepts.html">${LANG==='ko'?'꾹 보내기 연출 시안 보기':'Boop animation concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="shoot-mission.html">${LANG==='ko'?'지금 찍기 + 미션 시안 보기':'Shoot + mission concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="admin-concepts.html">${LANG==='ko'?'관리자 화면 시안 보기':'Admin concepts (Korean)'}</a>
-    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="./?poster=1">${LANG==='ko'?'실종 전단 디자인 3종 보기':'Lost poster styles'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="./?poster=1">${LANG==='ko'?'실종 전단 미리 보기':'Lost poster preview'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">${t('logos')}</a></div>
   <p class="credit">${t('localNote')}</p>`;
 }

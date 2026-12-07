@@ -1521,56 +1521,7 @@ window.buildCardCanvas = async function(k, kind){
   return c;
 };
 
-/* ---------- 전체 화면 ---------- */
-const isStandalone = ()=> matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
-const isTouch = ()=> matchMedia('(pointer:coarse)').matches;
-const isIOS = ()=> /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-function goFullscreen(){
-  const el=document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
-  if(!fn || document.fullscreenElement || document.webkitFullscreenElement) return;
-  try{ const r = fn.call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(()=>{}); }catch(e){}
-}
-if(isTouch() && !isStandalone()){
-  /* 브라우저는 '사용자가 화면을 처음 누를 때'만 전체 화면을 허락해요 */
-  const once = ()=>{ goFullscreen(); };
-  document.addEventListener('pointerup', once, {once:true, capture:true});
-  /* 아이폰 사파리는 웹 페이지 전체 화면을 지원하지 않아서, 홈 화면에 추가하도록 한 번만 안내 */
-  if(isIOS() && !lsGet('petograph_fs_hint', false)){
-    setTimeout(()=>{ const b=document.createElement('div'); b.className='fsbar'; b.setAttribute('role','status');
-      b.innerHTML = `<span style="flex:1;min-width:0">${t('fsIOS')}</span><button class="btn pri" style="height:38px;font-size:13px;display:flex;padding:0 14px" onclick="lsSet('petograph_fs_hint',true);this.closest('.fsbar').remove()">${t('fsOk')}</button>`;
-      document.body.appendChild(b); }, 1500);
-  }
-}
-
-/* ---------- 뒤로 가기: 창 닫기 → 홈 → '정말 종료하시겠어요?' ---------- */
-let EXITING=false;
-function exitAsk(){
-  if(document.querySelector('.exitw')) return;
-  const w=document.createElement('div'); w.className='exitw'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-label', t('exitQ'));
-  w.innerHTML = `<div class="exitc"><b>${t('exitQ')}</b><span class="sub" style="font-size:13px">${t('exitSub')}</span><div class="row2"><button class="btn sec" onclick="this.closest('.exitw').remove()">${t('exitStay')}</button><button class="btn pri" onclick="exitGo()">${t('exitGo')}</button></div></div>`;
-  w.addEventListener('click', e=>{ if(e.target===w) w.remove(); });
-  document.body.appendChild(w); w.querySelector('.btn.sec').focus();
-}
-function exitGo(){
-  EXITING=true; const w=document.querySelector('.exitw'); if(w) w.remove();
-  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
-  history.go(-2);
-  setTimeout(()=>{ if(document.visibilityState==='visible'){ try{ window.close(); }catch(e){} setTimeout(()=>{ if(document.visibilityState==='visible'){ EXITING=false; history.pushState({pg:'app'}, ''); toast(t('exitClose')); } }, 300); } }, 500);
-}
-(function(){
-  try{ if(!history.state || history.state.pg!=='app'){ history.replaceState({pg:'root'}, ''); history.pushState({pg:'app'}, ''); } }catch(e){}
-  window.addEventListener('popstate', ()=>{
-    if(EXITING) return;
-    try{ history.pushState({pg:'app'}, ''); }catch(e){}
-    const dlg = document.querySelector('.exitw'); if(dlg){ dlg.remove(); return; }
-    const zv = document.querySelector('.zv'); if(zv){ closeZoom(); return; }
-    const top = document.querySelector('#phone > .dim'); if(top){ top.remove(); return; }
-    const lay = document.getElementById('layer');
-    if(lay && lay.innerHTML.trim()){ stopStream(); clearInterval(ckTimer); closeLayer(); return; }
-    if(S.tab!=='feed'){ go('feed'); return; }
-    exitAsk();
-  });
-})();
+/* (v17 전체 화면 · 뒤로 가기는 v19 로 옮김) */
 
 /* =========================================================
    v18 — 피드 꾹 C안(발바닥 퐁퐁) · 프로필 사진 바꾸기 · 프로필 상자 정리
@@ -1631,6 +1582,153 @@ window.meExtras = function(k){
       <span style="flex:1"></span>
       <button class="btn sec" style="height:40px;font-size:13px;padding:0 14px;flex:none;display:flex" onclick="openFamily()">${t('family')}</button></div>
     <div class="sub one" style="font-size:12px;margin-top:8px">${t('familyDesc')}</div></div>`;
+};
+
+/* =========================================================
+   v19 — 뒤로 가기(사이트 밖으로 안 나가게) · 전체 화면 · 상대 프로필 꾹 B안
+         실종 신고 중 전단 미리보기 · 날짜 선택 · 공유 카드 탭(영문)
+   ========================================================= */
+Object.assign(D.ko, { exitQ:'정말 종료하시겠어요?', exitSub:'오늘의 사진은 언제든 다시 볼 수 있어요', exitStay:'계속 보기', exitGo:'종료', exitClose:'브라우저 탭을 닫으면 종료돼요',
+  fsIOS:'<b>홈 화면에 추가</b>하면 전체 화면으로 써요<br>공유 버튼 <span aria-hidden="true">⬆︎</span> › 홈 화면에 추가', fsOk:'알겠어요',
+  kkukSentCheck:'✓ 꾹 보냈어요', kkukAlready:'오늘은 이미 꾹을 보냈어요', posterPrev:'전단 미리보기', posterPrevNote:'신고를 보내면 이 전단이 만들어져요',
+  datePhY:'년', datePhM:'월', datePhD:'일', newPetChip:'새 반려동물' });
+Object.assign(D.en, { exitQ:'Leave PETOGRAPH?', exitSub:"Today's photos will be here when you come back", exitStay:'Stay', exitGo:'Leave', exitClose:'Close the browser tab to leave',
+  fsIOS:'<b>Add to Home Screen</b> for full screen<br>Share <span aria-hidden="true">⬆︎</span> › Add to Home Screen', fsOk:'Got it',
+  kkukSentCheck:'✓ Boop sent', kkukAlready:'You already sent a boop today', posterPrev:'Preview poster', posterPrevNote:'This poster is created when you send the report',
+  datePhY:'Year', datePhM:'Month', datePhD:'Day', newPetChip:'New pet', cardT:['This month','Year ago','Recap','Together'] });
+
+/* ---------- 뒤로 가기 ----------
+   크롬은 '사용자가 누르지 않은 상태에서 만든 기록'을 뒤로 가기에서 건너뛰어요.
+   그래서 보호용 기록은 꼭 화면을 누를 때(탭 · 창 열기) 만들고, 창 · 메뉴마다 기록을 하나씩 쌓아요. */
+const HS = {ignore:0, popping:false};
+const hst = ()=> (history.state && history.state.pg) || 'none';
+function hGuard(){ if(hst()==='root' || hst()==='none'){ try{ history.pushState({pg:'app'}, ''); }catch(e){} } }
+try{ if(!['app','tab','layer'].includes(hst())) history.replaceState({pg:'root'}, ''); }catch(e){}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, ()=>{ if(!EXITING) hGuard(); }, true));
+const layerOpen = ()=>{ const l=document.getElementById('layer'); return !!(l && l.innerHTML.trim()); };
+const __layer19 = window.layer;
+window.layer = function(html){
+  const was = layerOpen(); __layer19(html); const now = layerOpen();
+  if(HS.popping) return;
+  if(now && !was && hst()!=='layer'){ hGuard(); try{ history.pushState({pg:'layer'}, ''); }catch(e){} }
+  else if(!now && was && hst()==='layer'){ HS.ignore++; history.back(); }
+};
+window.closeLayer = function(){ window.layer(''); };
+const __go19 = window.go;
+window.go = function(x){
+  __go19(x); if(HS.popping || layerOpen()) return;
+  if(x!=='feed'){ if(hst()==='tab') history.replaceState({pg:'tab'}, ''); else { hGuard(); history.pushState({pg:'tab'}, ''); } }
+  else if(hst()==='tab'){ HS.ignore++; history.back(); }
+};
+window.goHome = function(){ stopStream(); if(layerOpen()) closeLayer(); go('feed'); const v=document.getElementById('view'); if(v) v.scrollTop=0; window.scrollTo(0,0); };
+let EXITING=false;
+function exitAsk(){
+  if(document.querySelector('.exitw')) return;
+  const w=document.createElement('div'); w.className='exitw'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-label', t('exitQ'));
+  w.innerHTML = `<div class="exitc"><b>${t('exitQ')}</b><span class="sub" style="font-size:13px">${t('exitSub')}</span><div class="row2"><button class="btn sec" onclick="this.closest('.exitw').remove()">${t('exitStay')}</button><button class="btn pri" onclick="exitGo()">${t('exitGo')}</button></div></div>`;
+  w.addEventListener('click', e=>{ if(e.target===w) w.remove(); });
+  document.body.appendChild(w); w.querySelector('.btn.sec').focus();
+}
+function exitGo(){
+  EXITING=true; const w=document.querySelector('.exitw'); if(w) w.remove();
+  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  const n = hst()==='root' ? 1 : 2; history.go(-n);
+  setTimeout(()=>{ if(document.visibilityState==='visible'){ try{ window.close(); }catch(e){} setTimeout(()=>{ if(document.visibilityState==='visible'){ EXITING=false; toast(t('exitClose')); } }, 300); } }, 600);
+}
+function closeTopOverlay(){
+  const dlg=document.querySelector('.exitw'); if(dlg){ dlg.remove(); return true; }
+  if(document.querySelector('.zv')){ closeZoom(); return true; }
+  const top=document.querySelector('#phone > .dim'); if(top){ top.remove(); return true; }
+  if(layerOpen()){ stopStream(); clearInterval(ckTimer); closeLayer(); return true; }
+  return false;
+}
+window.addEventListener('popstate', ()=>{
+  if(HS.ignore>0){ HS.ignore--; return; }
+  if(EXITING) return;
+  HS.popping=true;
+  try{
+    const st=hst();
+    if(closeTopOverlay()) return;
+    if(st!=='tab' && S.tab!=='feed'){ go('feed'); return; }
+    if(st==='root' || st==='none') exitAsk();
+  } finally { HS.popping=false; }
+});
+
+/* ---------- 전체 화면 (안드로이드 · PC 크롬) ----------
+   브라우저는 화면을 누를 때만 전체 화면을 허락해요. 아직 전체 화면이 아니면 누를 때마다 다시 시도해요. */
+const isStandalone = ()=> matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+const isTouch = ()=> matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0;
+const isIOS = ()=> /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const fsEl = ()=> document.fullscreenElement || document.webkitFullscreenElement;
+function goFullscreen(){
+  if(fsEl() || EXITING) return; const el=document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(!fn) return;
+  try{ const r = fn.call(el, {navigationUI:'hide'}); if(r && r.catch) r.catch(()=>{}); }catch(e){ try{ fn.call(el); }catch(_){} }
+}
+if(isTouch() && !isStandalone() && !inAppBrowser()){
+  ['pointerup','touchend','click'].forEach(ev=>document.addEventListener(ev, goFullscreen, {capture:true, passive:true}));
+  if(isIOS() && !lsGet('petograph_fs_hint', false)){
+    setTimeout(()=>{ const b=document.createElement('div'); b.className='fsbar'; b.setAttribute('role','status');
+      b.innerHTML = `<span style="flex:1;min-width:0">${t('fsIOS')}</span><button class="btn pri" style="height:38px;font-size:13px;display:flex;padding:0 14px" onclick="lsSet('petograph_fs_hint',true);this.closest('.fsbar').remove()">${t('fsOk')}</button>`;
+      document.body.appendChild(b); }, 1500);
+  }
+}
+const syncFs = ()=> document.body.classList.toggle('isfs', !!fsEl() || isStandalone());
+document.addEventListener('fullscreenchange', syncFs); document.addEventListener('webkitfullscreenchange', syncFs); syncFs();
+
+/* ---------- 상대 프로필 꾹 B안: 받은 꾹 숫자에 +1 ---------- */
+function kkNum(s){ s=String(s||'').replace(/,/g,'').trim(); const n=parseFloat(s)||0;
+  return Math.round(/만/.test(s)?n*10000:/천/.test(s)?n*1000:/k$/i.test(s)?n*1000:/m$/i.test(s)?n*1000000:n); }
+const __openOther19 = window.openOther;
+window.openOther = function(id){
+  __openOther19(id); S.otherId = id; const o = OTHERS[id]; if(!o) return;
+  const sheet = document.querySelector('#layer .sheet'); if(!sheet) return;
+  const cell = sheet.querySelectorAll('.ostats > div')[2]; const sent = !!S.sent[id];
+  if(cell){ cell.classList.add('kcell'); const b=cell.querySelector('b'); if(b) b.innerHTML = `<span class="kn">${sent ? (kkNum(tr(o.kkuk))+1).toLocaleString(LANG==='ko'?'ko-KR':'en-US') : esc(tr(o.kkuk))}</span>`; }
+  const btn = [...sheet.querySelectorAll('button.btn')].find(b=>/S\.sent\[/.test(b.getAttribute('onclick')||''));
+  if(btn){ btn.setAttribute('onclick', `sendOtherKkuk(${JSON.stringify(String(id))})`); btn.className = 'btn '+(sent?'dark':'sec'); btn.textContent = sent ? t('kkukSentCheck') : t('pSendKkuk'); btn.setAttribute('aria-pressed', sent); }
+};
+function sendOtherKkuk(id){
+  if(S.sent[id]){ toast(t('kkukAlready')); return; }
+  S.sent[id]=true; openOther(id);
+  const sheet=document.querySelector('#layer .sheet'); if(!sheet) return;
+  const cell=sheet.querySelector('.kcell'), btn=[...sheet.querySelectorAll('button.btn')].find(b=>(b.getAttribute('onclick')||'').includes('sendOtherKkuk'));
+  [cell, btn].forEach(el=>{ if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } });
+  if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  toast(t('kkukSent'));
+}
+
+/* ---------- 실종 신고 쓰는 중에 전단 미리보기 (지금 쓰는 내용 그대로) ---------- */
+const __openLostForm19 = window.openLostForm;
+window.openLostForm = function(k){
+  __openLostForm19(k);
+  const send = [...document.querySelectorAll('#layer .sheet button.btn')].find(b=>(b.getAttribute('onclick')||'').includes('submitLost'));
+  if(!send) return;
+  const pv = document.createElement('button'); pv.type='button'; pv.className='btn sec'; pv.style.cssText='width:100%;margin-top:14px;display:flex'; pv.textContent=t('posterPrev');
+  pv.onclick = previewPoster; send.parentNode.insertBefore(pv, send); send.style.marginTop='8px';
+};
+async function previewPoster(){
+  if(!LF) return; const place=((document.getElementById('lf-place')||{}).value||'').trim();
+  const L = {pet:LF.pet, feats:LF.feats.slice(), place: place || '—', when:t('lostWhens')[LF.when], date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`};
+  let url=''; try{ url = (await buildPosterCanvas(L)).toDataURL('image/png'); }catch(e){ toast(t('imgFail')); return; }
+  const el=document.createElement('div'); el.className='dim'; el.style.zIndex='55';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(t('posterPrev'))}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px"><h3 class="one" style="min-width:0">${t('posterPrev')}</h3><button class="btn sec" style="height:40px;flex:none;display:flex" onclick="this.closest('.dim').remove()">${t('close')}</button></div>
+    <img src="${url}" alt="" style="width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(59,42,32,.15);display:block"><p class="sub" style="font-size:12px;text-align:center;margin:10px 0 0">${t('posterPrevNote')}</p></div>`;
+  el.addEventListener('click', e=>{ if(e.target===el) el.remove(); });
+  document.getElementById('phone').appendChild(el);
+}
+
+/* ---------- 날짜 고르기: '선택' 대신 년 · 월 · 일 ---------- */
+const __dateSel19 = window.dateSel || dateSel;
+window.dateSel = function(id, val){
+  let h = __dateSel19(id, val); let i=0; const ph=LANG==='ko'?[t('datePhY'),t('datePhM'),t('datePhD')]:[t('datePhM'),t('datePhD'),t('datePhY')];
+  h = h.replace(new RegExp(`<option value="">${t('datePh')}</option>`,'g'), ()=>`<option value="">${ph[i++]||t('datePh')}</option>`);
+  return h;
+};
+/* 새로 만든 반려동물(이름 없음) 칩 이름 */
+const __petChips19 = window.petChips;
+window.petChips = function(onPick){
+  return __petChips19(onPick).replace(/(<button class="chip[^"]*"[^>]*>)([^<]*?)<\/button>/g, (m, open, label)=> label.trim() && !/^\S+\s*$/.test(label.trim()) || label.trim()==='+' ? m : `${open}${t('newPetChip')}</button>`);
 };
 
 /* ---------- 시작 ---------- */
