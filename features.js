@@ -1344,5 +1344,66 @@ const __render15 = window.render;
 window.render = function(){ document.body.classList.toggle('calwide', isDesk() && S.tab==='cal'); __render15(); };
 window.addEventListener('resize', ()=>{ const w = isDesk() && S.tab==='cal'; if(w !== document.body.classList.contains('calwide')) render(); });
 
+/* =========================================================
+   v16 — 로고 누르면 홈 · 아이폰 카메라 안정화
+   ========================================================= */
+function goHome(){ stopStream(); closeLayer(); S.tab='feed'; render(); const v=document.getElementById('view'); if(v) v.scrollTop=0; window.scrollTo(0,0); }
+Object.assign(D.ko, { camInApp:'이 앱 안에서는 카메라를 쓸 수 없어요', camInAppDesc:'오른쪽 위 메뉴(⋯)에서<br><b>Safari로 열기</b> 또는 <b>다른 브라우저로 열기</b>를 눌러 주세요.', camDenied:'카메라 권한이 꺼져 있어요', camDeniedDesc:'아이폰: 설정 › Safari › 카메라 › <b>허용</b><br>또는 주소창 왼쪽 <b>가가</b> › 웹 사이트 설정 › 카메라 › 허용', camRetry:'다시 시도', copyLink:'주소 복사', copied:'주소를 복사했어요', camWait:'카메라 준비 중이에요. 잠시 후 다시 눌러 주세요' });
+Object.assign(D.en, { camInApp:"The camera can't be used inside this app", camInAppDesc:'Tap the menu (⋯) at the top right and choose<br><b>Open in Safari</b> or <b>Open in browser</b>.', camDenied:'Camera access is turned off', camDeniedDesc:'iPhone: Settings › Safari › Camera › <b>Allow</b><br>or tap <b>AA</b> in the address bar › Website Settings › Camera › Allow', camRetry:'Try again', copyLink:'Copy link', copied:'Link copied', camWait:'Camera is getting ready. Try again in a moment' });
+function inAppBrowser(){ return /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|Whale\/.*inapp/i.test(navigator.userAgent); }
+function camMsg(title, desc, retry){
+  const vf=document.getElementById('vf'); if(!vf) return;
+  vf.innerHTML = `<div class="msg"><b style="font-size:16px;color:#FFFBF5">${title}</b><span>${desc}</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">${retry?`<button class="btn sec" onclick="startStream()">${t('camRetry')}</button>`:`<button class="btn sec" onclick="copyHere()">${t('copyLink')}</button>`}<button class="btn pri" onclick="demoShot()">${t('camDemo')}</button></div></div>`;
+}
+function copyHere(){ const u=location.href; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast(t('copied'))).catch(()=>{ prompt(t('copyLink'), u); }); }
+let camReady = false;
+window.startStream = async function(){
+  camReady = false; stopStream();
+  const sh = document.getElementById('shutter'); if(sh) sh.disabled = true;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    if(inAppBrowser()) camMsg(t('camInApp'), t('camInAppDesc'), false); else camMsg(t('camNo'), t('camNoDesc'), true);
+    return;
+  }
+  const tries = [
+    {video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1440}}, audio:false},
+    {video:{facingMode:'environment'}, audio:false},
+    {video:true, audio:false}];
+  let err=null;
+  for(const c of tries){ try{ stream = await navigator.mediaDevices.getUserMedia(c); break; }catch(e){ err=e; if(e && (e.name==='NotAllowedError'||e.name==='SecurityError')) break; } }
+  const vf = document.getElementById('vf');
+  if(!stream){ if(!vf) return;
+    if(err && (err.name==='NotAllowedError'||err.name==='SecurityError')) camMsg(t('camDenied'), t('camDeniedDesc'), true);
+    else if(inAppBrowser()) camMsg(t('camInApp'), t('camInAppDesc'), false);
+    else camMsg(t('camNo'), t('camNoDesc'), true);
+    return; }
+  if(!vf){ stopStream(); return; }
+  /* 아이폰 사파리: muted · playsinline 를 '속성'으로 먼저 주고 srcObject 를 붙여야 재생돼요 */
+  const v = document.createElement('video'); v.id='vid';
+  v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.setAttribute('muted',''); v.setAttribute('autoplay','');
+  v.muted = true; v.playsInline = true; v.autoplay = true;
+  vf.innerHTML=''; vf.appendChild(v);
+  v.srcObject = stream;
+  const ready = ()=>{ if(v.videoWidth>0 && !camReady){ camReady=true; const b=document.getElementById('shutter'); if(b) b.disabled=false; } };
+  ['loadedmetadata','loadeddata','canplay','playing','resize'].forEach(ev=>v.addEventListener(ev, ready));
+  try{ await v.play(); }catch(e){ /* 자동 재생이 막히면 화면을 한 번 누르면 시작 */ vf.addEventListener('click', ()=>v.play().then(ready).catch(()=>{}), {once:true}); }
+  let n=0; const poll=setInterval(()=>{ ready(); if(camReady || ++n>40 || !document.body.contains(v)) clearInterval(poll); }, 100);
+  stream.getVideoTracks().forEach(tr=>tr.addEventListener('ended', ()=>{ if(document.body.contains(v)) startStream(); }));
+};
+/* 촬영: 영상 크기가 아직 0이면 잠깐 기다렸다가 찍기 (아이폰에서 처음 몇 프레임이 0×0인 경우) */
+const __takeShot16 = window.takeShot;
+window.takeShot = function(){
+  const v = document.getElementById('vid'); if(!v) return;
+  if(v.videoWidth>0 && v.readyState>=2){ __takeShot16(); return; }
+  let n=0; const w=setInterval(()=>{ if(v.videoWidth>0 && v.readyState>=2){ clearInterval(w); __takeShot16(); } else if(++n>20){ clearInterval(w); toast(t('camWait')); } }, 100);
+};
+/* 앱을 잠깐 나갔다 오면(아이폰은 카메라가 꺼져요) 다시 켜기 */
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState!=='visible') return;
+  const v=document.getElementById('vid'); if(!v || !document.querySelector('#layer .cam')) return;
+  const live = stream && stream.getVideoTracks().some(tr=>tr.readyState==='live');
+  if(!live) startStream(); else v.play().catch(()=>{});
+});
+
 /* ---------- 시작 ---------- */
 applyStatic(); render();

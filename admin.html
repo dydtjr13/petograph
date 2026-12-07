@@ -238,6 +238,10 @@ const DEMO_USERS=[
  {id:'@hotteok',name:'호떡이네',since:'2026.02.08',photos:301,reports:0}
 ];
 function sanctions(){ return LS.get('petograph_admin_sanctions',{}); }
+const udone=()=>LS.get('petograph_admin_udone',{});
+function setUdone(uid, action){ const u=udone(); if(action) u[uid]={action, ts:Date.now()}; else delete u[uid]; LS.set('petograph_admin_udone', u); }
+function openRepsOf(uid){ return reports().filter(r=>r.user===uid && r.status==='open'); }
+function userPending(u){ return !udone()[u.id] && (u.reports>0 || openRepsOf(u.id).length>0); }
 /* 제재: 경고 횟수 + 정지(기간 또는 영구) */
 function sanction(uid, type, days, memo){ const s=sanctions(); const cur=Object.assign({warn:0, until:0, perm:false, hist:[]}, s[uid]||{}); if(typeof cur.ban==='string') delete cur.ban;
   if(type==='warn') cur.warn++;
@@ -297,7 +301,7 @@ function allowed(k){ const n=NEED[k]; return !n || (n==='super'?isSuper():can(n)
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 let V=(location.hash||'#dash').slice(1); if(!TITLE[V]) V='dash';
 function csDone(){ return LS.get('petograph_admin_cs',{}); }
-function counts(){ const ds=csDone(); return {review:queue().length, reports:reports().filter(r=>r.status==='open').length, lost:losts().filter(x=>x.status==='live').length, cs:DEMO_CS.filter(q=>!ds[q.id]).length}; }
+function counts(){ const ds=csDone(); return {users:DEMO_USERS.filter(userPending).length, review:queue().length, reports:reports().filter(r=>r.status==='open').length, lost:losts().filter(x=>x.status==='live').length, cs:DEMO_CS.filter(q=>!ds[q.id]).length}; }
 function side(){ const c=counts(), m=me(); return `<div class="lg"><span>PETOGRAPH 관리자</span></div><button class="whoami" onclick="drawer(false);go('admins')"><span class="dot"></span><span class="one" style="min-width:0"><b>${esc(m.name)}</b> · ${esc(myRole().name)}</span></button>${MENU.map(([g,items])=>`<div class="grp">${g}</div>${items.map(([k,n])=>`<a href="#${k}" class="${k===V?'on':''} ${allowed(k)?'':'lock'}" onclick="drawer(false)"><span class="one">${n}</span>${allowed(k)?`<span class="n">${c[k]||''}</span>`:'<span style="font-size:11px">🔒</span>'}</a>`).join('')}`).join('')}<div class="grp">바로가기</div><a href="./">앱으로 돌아가기</a><a href="docs/BACKEND.md">서버 설계 문서</a>`; }
 const TABS=[['dash','홈','<path d="M3 11l9-7 9 7v9H3z"/>'],['review','검수','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'],['lost','실종','<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],['reports','신고','<path d="M5 21V4h11l-1.5 4L16 12H5"/>'],['more','메뉴','<path d="M4 7h16M4 12h16M4 17h16"/>']];
 function mtab(){ const c=counts(); return TABS.map(([k,n,p])=>`<button class="${k===V||(k==='more'&&!['dash','review','lost','reports'].includes(V))?'on':''}" onclick="${k==='more'?'drawer(true)':`go('${k}')`}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>${n}<span class="n">${c[k]||''}</span></button>`).join(''); }
@@ -407,17 +411,20 @@ function drawSS(){ const r=SS.repId?reports().find(x=>x.id===SS.repId):null;
    <div class="seg" style="align-self:flex-start"><button class="${SS.type==='warn'?'on':''}" onclick="SS.type='warn';drawSS()">경고</button><button class="${SS.type==='ban'?'on':''}" onclick="SS.type='ban';drawSS()">이용 정지</button></div>
    ${SS.type==='ban'?`<b style="font-size:13px;margin-top:4px">정지 기간</b><div class="chips" style="flex-wrap:wrap">${[1,3,7,14,30,'perm'].map(d=>`<button class="chip ${SS.days===d&&!SS.custom?'on':''}" onclick="SS.days=${d==='perm'?"'perm'":d};SS.custom='';drawSS()">${dayLabel(d)}</button>`).join('')}</div>
      <div style="display:flex;gap:8px;align-items:center"><input class="inp" type="number" min="1" max="365" inputmode="numeric" placeholder="직접 입력" value="${esc(SS.custom)}" style="width:120px" oninput="SS.custom=this.value"><span style="font-size:13px">일</span></div>`:''}
-   ${r?`<label style="display:flex;gap:10px;align-items:center;font-size:13.5px;min-height:40px"><input type="checkbox" ${SS.hide?'checked':''} onchange="SS.hide=this.checked" style="width:22px;height:22px;accent-color:#B4532E;flex:none">신고된 내용도 함께 숨기기</label>`:''}
+   ${(()=>{ const n=r?1:openRepsOf(SS.user).length; return n?`<label style="display:flex;gap:10px;align-items:center;font-size:13.5px;min-height:40px"><input type="checkbox" ${SS.hide?'checked':''} onchange="SS.hide=this.checked" style="width:22px;height:22px;accent-color:#B4532E;flex:none">${r?'신고된 내용도 함께 숨기기':`이 회원이 받은 신고 ${n}건도 처리하고 숨기기`}</label>`:''; })()}
    <input class="inp" maxlength="60" placeholder="메모 (선택) · 예) 광고 링크 반복" value="${esc(SS.memo)}" oninput="SS.memo=this.value">
    <button class="btn ${SS.type==='ban'?'b-urg':'b-ink'}" onclick="applySS()">${SS.type==='warn'?'경고 보내기':'정지하기'}</button></div></div>`; }
 function applySS(){
   const days = SS.type==='ban' ? (SS.custom ? Math.max(1, Math.min(365, parseInt(SS.custom,10)||0)) : SS.days) : 0;
   if(SS.type==='ban' && SS.custom && !(parseInt(SS.custom,10)>0)){ toast('기간을 1~365일로 적어 주세요'); return; }
-  const prevS=JSON.stringify(sanctions());
+  const prevS=JSON.stringify(sanctions()), prevR=JSON.stringify(LS.get('petograph_admin_rep',{})), prevU=JSON.stringify(udone());
   sanction(SS.user, SS.type, days, SS.memo);
-  let undoRep=null;
-  if(SS.repId){ const label=SS.type==='warn'?'경고':'정지 '+dayLabel(days); undoRep=setRep(SS.repId, {status:'done', action:label+(SS.hide?' · 숨김':''), hidden:SS.hide}); }
-  log(`${SS.user} · ${SS.type==='warn'?'경고':'이용 정지 '+dayLabel(days)}${SS.repId&&SS.hide?' · 신고 내용 숨김':''}${SS.memo?' · '+SS.memo:''}`);
+  const label=SS.type==='warn'?'경고':'정지 '+dayLabel(days);
+  setUdone(SS.user, label);
+  const ids = SS.repId ? [SS.repId] : (SS.hide ? openRepsOf(SS.user).map(x=>x.id) : []);
+  ids.forEach(id=>setRep(id, {status:'done', action:label+(SS.hide?' · 숨김':''), hidden:SS.hide}));
+  const undoRep=()=>{ LS.set('petograph_admin_rep', JSON.parse(prevR)); LS.set('petograph_admin_udone', JSON.parse(prevU)); };
+  log(`${SS.user} · ${SS.type==='warn'?'경고':'이용 정지 '+dayLabel(days)}${ids.length&&SS.hide?' · 신고 '+ids.length+'건 숨김':''}${SS.memo?' · '+SS.memo:''}`);
   closeOv(); draw(); toast(SS.type==='warn'?'경고를 보냈어요':`${dayLabel(days)} 정지했어요`, ()=>{ LS.set('petograph_admin_sanctions', JSON.parse(prevS)); if(undoRep) undoRep(); });
 }
 /* ---------- 처리 대기 / 처리 완료 탭 공통 ---------- */
@@ -430,7 +437,7 @@ VIEWS.reports=()=>{
   const all=reports(), dn=r=>r.status==='done', list=byTab(RF,all,dn);
   return stTabs(RF,'RF',all,dn)+`<div class="note" style="background:#EFE6D8;color:#3B2A20">경고·정지를 하면 <b>신고된 내용도 함께 숨겨요</b> (제재 창에서 끌 수 있어요). 정지 기간은 제재 창에서 고르거나 직접 적어요.</div>
   ${list.length?`<div class="list">${list.map(r=>`<div class="li"><div class="th">${r.img?`<img class="c" src="${esc(src(r.img,120))}" alt="">`:`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#7A6352">${KIND[r.kind][0]}</div>`}</div>
-    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${r.n>=3||r.kind==='user'?'p-urg':'p-warn'}">${KIND[r.kind]}</span><b class="one" style="min-width:0">${esc(r.target)}</b></div><div class="sm one">${esc(r.reason)} · 누적 ${r.n}회 · ${ago(r.ts)}</div><div class="sm one">${esc(r.user||'')}${r.status==='done'?' · <b style="color:#1F5C38">'+esc(r.action||'처리됨')+'</b>':''}</div></div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${r.n>=3||r.kind==='user'?'p-urg':'p-warn'}">${KIND[r.kind]}</span><b class="one" style="min-width:0">${esc(r.target)}</b></div><div class="sm one">${esc(r.reason)} · 누적 ${r.n}회 · ${ago(r.ts)}</div><div class="sm one">${esc(r.user||'')}${r.status==='done'?' · <span style="color:#1F5C38;font-weight:700">'+esc(r.action||'처리됨')+'</span>':''}</div></div>
     <div class="ac">${r.status==='open'?`<button class="btn b-no b-sm" onclick="rep('${r.id}','hide')">숨기기</button>${r.user?`<button class="btn b-urg b-sm" onclick="sanctionSheet('${esc(r.user)}','${r.id}','ban')">경고 · 정지</button>`:''}<button class="btn b-no b-sm" onclick="rep('${r.id}','ok')">문제없음</button>`:`<button class="btn b-no b-sm" onclick="rep('${r.id}','reopen')">다시 열기</button>`}</div></div>`).join('')}</div>`:`<div class="empty">${RF==='open'?'처리할 신고가 없어요':'해당하는 신고가 없어요'}</div>`}`;
 };
 function rep(id,a){ const u = a==='reopen' ? setRep(id,null) : setRep(id,{status:'done', action:ACT[a], hidden:a==='hide'}); const r=reports().find(x=>x.id===id); log(`신고 처리 · ${r?r.target:id} · ${ACT[a]}`); draw(); toast(ACT[a]+' 처리했어요', a==='reopen'?null:u); }
@@ -448,12 +455,19 @@ function lostAct(id, st){ const s=LS.get('petograph_admin_lost',{}); const prev=
 
 /* ---------- 회원 ---------- */
 let UQ='';
-VIEWS.users=()=>{ const s=sanctions(); const list=DEMO_USERS.filter(u=>!UQ||(u.id+u.name).toLowerCase().includes(UQ.toLowerCase()));
-  return `<input class="inp" placeholder="아이디나 이름으로 찾기" value="${esc(UQ)}" oninput="UQ=this.value;clearTimeout(window._uq);window._uq=setTimeout(()=>{draw();const i=document.querySelector('#v .inp');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
-  <div class="list">${list.map(u=>{ const x=s[u.id]||{}; const bt=banText(x); return `<div class="li"><div class="th" style="display:flex;align-items:center;justify-content:center;font-weight:900">${esc(u.name[0])}</div>
-    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(u.id)}</b>${bt?`<span class="pill p-urg">${esc(bt)}</span>`:''}${x.warn?`<span class="pill p-warn">경고 ${x.warn}</span>`:''}</div><div class="sm one">${esc(u.name)} · 가입 ${u.since}</div><div class="sm one">사진 ${u.photos}장 · 신고 받음 ${u.reports}회</div></div>
-    <div class="ac">${bt||x.warn?`<button class="btn b-no b-sm" onclick="usr('${u.id}')">제재 해제</button>`:''}<button class="btn b-no b-sm" onclick="sanctionSheet('${u.id}',null,'warn')">경고</button><button class="btn b-urg b-sm" onclick="sanctionSheet('${u.id}',null,'ban')">정지</button></div></div>`; }).join('')}</div>`; };
-function usr(id){ const prev=JSON.stringify(sanctions()); sanction(id,'unban'); log(`회원 ${id} · 제재 해제`); draw(); toast('제재를 풀었어요', ()=>LS.set('petograph_admin_sanctions', JSON.parse(prev))); }
+let UF='open';
+VIEWS.users=()=>{ const s=sanctions(), ud=udone(); const base=DEMO_USERS.filter(u=>!UQ||(u.id+u.name).toLowerCase().includes(UQ.toLowerCase()));
+  const st=u=>userPending(u)?'open':ud[u.id]?'done':'none';
+  const cnt=k=>base.filter(u=>k==='all'||st(u)===k).length; const list=base.filter(u=>UF==='all'||st(u)===UF);
+  return `<div class="tb"><div class="l chips">${[['open','처리 대기'],['done','처리 완료'],['all','전체']].map(([k,n])=>`<button class="chip ${UF===k?'on':''}" onclick="UF='${k}';draw()">${n} ${cnt(k)}</button>`).join('')}</div></div>
+  <input class="inp" placeholder="아이디나 이름으로 찾기" value="${esc(UQ)}" oninput="UQ=this.value;clearTimeout(window._uq);window._uq=setTimeout(()=>{draw();const i=document.querySelector('#v input.inp');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+  <div class="note" style="background:#EFE6D8;color:#3B2A20">신고를 받은 회원은 <b>처리 대기</b>에 있어요. 경고 · 정지 · 문제없음을 누르면 <b>처리 완료</b>로 옮겨지고, 그 회원이 받은 신고도 함께 처리돼요.</div>
+  ${list.length?`<div class="list">${list.map(u=>{ const x=s[u.id]||{}; const bt=banText(x), d=ud[u.id], o=openRepsOf(u.id).length, p=st(u)==='open'; return `<div class="li"><div class="th" style="display:flex;align-items:center;justify-content:center;font-weight:900">${esc(u.name[0])}</div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(u.id)}</b>${p?'<span class="pill p-warn">처리 대기</span>':''}${bt?`<span class="pill p-urg">${esc(bt)}</span>`:''}${x.warn?`<span class="pill p-warn">경고 ${x.warn}</span>`:''}</div><div class="sm one">${esc(u.name)} · 가입 ${u.since}</div><div class="sm one">사진 ${u.photos}장 · 신고 받음 ${u.reports}회${o?` · 미처리 ${o}건`:''}${d?' · <span style="color:#1F5C38;font-weight:700">'+esc(d.action)+'</span>':''}</div></div>
+    <div class="ac">${bt||x.warn?`<button class="btn b-no b-sm" onclick="usr('${u.id}')">제재 해제</button>`:''}${p?`<button class="btn b-no b-sm" onclick="usrOk('${u.id}')">문제없음</button>`:''}${d?`<button class="btn b-no b-sm" onclick="usrReopen('${u.id}')">처리 대기로</button>`:''}<button class="btn b-no b-sm" onclick="sanctionSheet('${u.id}',null,'warn')">경고</button><button class="btn b-urg b-sm" onclick="sanctionSheet('${u.id}',null,'ban')">정지</button></div></div>`; }).join('')}</div>`:`<div class="empty">${UF==='open'?'처리할 회원이 없어요':'해당하는 회원이 없어요'}</div>`}`; };
+function usr(id){ const prev=JSON.stringify(sanctions()), pu=JSON.stringify(udone()); sanction(id,'unban'); setUdone(id,'제재 해제'); log(`회원 ${id} · 제재 해제`); draw(); toast('제재를 풀었어요', ()=>{ LS.set('petograph_admin_sanctions', JSON.parse(prev)); LS.set('petograph_admin_udone', JSON.parse(pu)); }); }
+function usrOk(id){ const pr=JSON.stringify(LS.get('petograph_admin_rep',{})), pu=JSON.stringify(udone()); setUdone(id,'문제없음'); openRepsOf(id).forEach(r=>setRep(r.id,{status:'done',action:'문제없음'})); log(`회원 ${id} · 문제없음`); draw(); toast('처리 완료로 옮겼어요', ()=>{ LS.set('petograph_admin_rep', JSON.parse(pr)); LS.set('petograph_admin_udone', JSON.parse(pu)); }); }
+function usrReopen(id){ setUdone(id, null); log(`회원 ${id} · 처리 대기로`); draw(); }
 
 /* ---------- 사진 교환 ---------- */
 VIEWS.swap=()=>{ const cfg=LS.get('petograph_swapcfg',{wait:10, max:'all'});
