@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PETOGRAPH 공지 · 푸시 알림 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE6D8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header.h{max-width:1400px;margin:0 auto;padding:30px 24px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header.h h1{margin:0;font:700 28px 'Gowun Batang',serif}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:900px}
+a.back{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+section{max-width:1400px;margin:0 auto;padding:24px 24px 6px}
+.ch{display:flex;align-items:baseline;gap:10px}.ch b{font:900 13px 'Noto Sans KR';background:var(--terra);color:#fff;padding:4px 10px;border-radius:10px;white-space:nowrap}.ch h2{margin:0;font:700 22px 'Gowun Batang',serif}
+.cd{margin:6px 0 14px;color:var(--muted);font-size:14px;line-height:1.6;max-width:900px}
+.row{display:flex;gap:26px;overflow-x:auto;padding-bottom:12px}
+.col{flex:none;width:300px}
+.lab{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.5}
+.ph{width:300px;height:610px;border-radius:32px;overflow:hidden;position:relative;box-shadow:0 12px 32px rgba(59,42,32,.2),0 0 0 7px #2B211B;display:flex;flex-direction:column;background:var(--paper)}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm{font:900 18px 'Noto Sans KR';letter-spacing:-.04em}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.ic{width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;position:relative}
+.dot{position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:5px;background:#C2410C;border:2px solid var(--card)}
+.feed{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ghost{background:#EDE3D6;border-radius:14px}
+.nav{height:62px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center}
+.nav i{width:22px;height:22px;border-radius:6px;background:#E3D7C7;display:block}.nav i.s{width:46px;height:46px;border-radius:15px;background:var(--terra)}
+.push{background:rgba(255,251,245,.94);border-radius:16px;padding:11px 12px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.app{width:34px;height:34px;border-radius:9px;background:var(--terra);color:#fff;font:900 11px 'Noto Sans KR';display:flex;align-items:center;justify-content:center;flex:none}
+.pill{display:inline-flex;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:#EFE6D8;white-space:nowrap}
+.pill.event{background:#FBE3D6;color:#8F2D07}
+footer{max-width:1400px;margin:0 auto;padding:6px 24px 44px;color:var(--muted);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<header class="h"><div><h1>공지 · 푸시 알림 — 사용자 화면 시안</h1><p>관리자 화면에서 쓴 공지가 사용자에게 어떻게 보이는지예요. 푸시(잠금화면)는 공통이고, 앱 안에서는 A · B · C 중에서 고르시면 돼요. 관리자에서 마지막으로 등록한 공지가 있으면 그 내용으로 보여 드려요.</p></div><a class="back" href="admin.html#notice">← 관리자로</a></header>
+<div id="root"></div>
+<footer><b>추천</b> · 푸시 + <b>B(종 아이콘 알림함)</b>를 기본으로 하고, 중요한 이벤트만 <b>C(앱을 열 때 카드)</b>로 띄우는 조합을 추천해요. A는 홈 화면을 가려서 실종 소식과 겹칠 수 있어요.</footer>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L=[]; try{ L=JSON.parse(localStorage.getItem('petograph_notices')||'[]')||[]; }catch(e){}
+const N=L.length?L[L.length-1]:{t:'12월 연말 포토 이벤트 시작!',b:'12월 한 달 동안 매일 사진을 기록하면 연말 포토카드를 드려요.\n참여 방법: 매일 지금 찍기로 한 장씩 올리기\n기간: 12.01 ~ 12.31',k:'event',a:'전체',ts:Date.now()};
+const K={notice:'공지',event:'이벤트',update:'업데이트'}; const kind=N.k||'notice';
+const first=(N.b||'').split('\n')[0];
+const BELL=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`;
+const hd=(bell,dot)=>`<div class="hd"><span class="wm">PET<span style="color:#B4532E">●</span>GRAPH</span><span style="display:flex;gap:4px">${bell?`<span class="ic">${BELL}${dot?'<span class="dot"></span>':''}</span>`:''}<span class="ic" style="background:#EFE6D8;width:28px;height:28px"></span></span></div>`;
+const feed=(top)=>`<div class="feed">${top||''}<div class="ghost" style="height:64px;background:#FBE3D6"></div><div class="ghost" style="flex:1"></div></div>`;
+const nav=`<div class="nav"><i></i><i></i><i class="s"></i><i></i><i></i></div>`;
+const phone=(inner,bg)=>`<div class="ph" style="${bg||''}">${inner}</div>`;
+const lock=phone(`<div style="padding:40px 14px 0;color:#fff;text-align:center"><div style="font-size:14px;opacity:.85">12월 6일 일요일</div><div style="font:300 64px/1.1 'Noto Sans KR'">9:41</div></div>
+  <div style="padding:20px 12px;display:flex;flex-direction:column;gap:8px"><div class="push"><span class="app">PG</span><span style="min-width:0;flex:1"><span style="display:flex;justify-content:space-between;font-size:11.5px;color:#7A6352"><span>PETOGRAPH</span><span>지금</span></span><b class="one" style="display:block;font-size:14px">${esc(N.t)}</b><span class="one" style="display:block;font-size:12.5px">${esc(first)}</span></span></div>
+  <div class="push" style="opacity:.75"><span class="app">PG</span><span style="min-width:0;flex:1"><span style="display:flex;justify-content:space-between;font-size:11.5px;color:#7A6352"><span>PETOGRAPH</span><span>1시간 전</span></span><b class="one" style="display:block;font-size:14px">보리가 콩이에게 꾹을 보냈어요</b></span></div></div>`,'background:linear-gradient(170deg,#3B2A20,#8A6A52 70%,#C9A27E)');
+const A=phone(hd(false)+`<div style="background:#3B2A20;color:#FFFBF5;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:12.5px"><span class="pill ${kind}" style="flex:none">${K[kind]}</span><span class="one" style="flex:1;min-width:0">${esc(N.t)}</span><span style="flex:none;opacity:.7">✕</span></div>`+feed()+nav);
+const B1=phone(hd(true,true)+feed()+nav);
+const B2=phone(`<div class="hd"><span style="font-size:18px">‹</span><b style="font-size:15px">알림</b><span style="width:18px"></span></div><div style="display:flex;gap:6px;padding:10px 12px"><span class="pill" style="background:#3B2A20;color:#fff;padding:5px 10px">전체</span><span class="pill" style="padding:5px 10px">공지</span><span class="pill" style="padding:5px 10px">꾹 · 댓글</span></div>
+  <div style="display:flex;flex-direction:column">${[[K[kind],N.t,'방금',true,kind],['꾹','보리가 콩이에게 꾹을 보냈어요','1시간 전',false,''],['댓글','설기: 오늘 표정 최고예요','3시간 전',false,''],['공지','사진 교환이 근처 친구 우선으로 바뀌었어요','어제',false,'notice']].map(([k,t,w,nw,c])=>`<div style="display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid #EFE6D8;background:${nw?'#FFF6EE':'transparent'}"><span class="pill ${c}" style="flex:none;height:22px">${k}</span><span style="min-width:0;flex:1"><b class="one" style="display:block;font-size:13px;font-weight:${nw?700:500}">${esc(t)}</b><span style="font-size:11px;color:#7A6352">${w}</span></span>${nw?'<span style="width:7px;height:7px;border-radius:4px;background:#C2410C;margin-top:7px;flex:none"></span>':''}</div>`).join('')}</div>`);
+const C=phone(hd(true,true)+feed()+nav+`<div style="position:absolute;inset:0;background:rgba(43,33,27,.55);display:flex;align-items:center;justify-content:center;padding:22px"><div style="background:#FFFBF5;border-radius:22px;overflow:hidden;width:100%"><div style="height:130px;background:linear-gradient(135deg,#F2B27A,#B4532E);display:flex;align-items:center;justify-content:center;color:#fff;font:700 22px 'Gowun Batang'">${K[kind]}</div><div style="padding:16px"><b style="font:700 18px/1.4 'Gowun Batang',serif;display:block">${esc(N.t)}</b><p style="font-size:13px;color:#7A6352;margin:6px 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(N.b||'')}</p><div style="height:44px;border-radius:22px;background:#B4532E;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">자세히 보기</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#7A6352;margin-top:10px"><span>오늘 하루 보지 않기</span><span>닫기</span></div></div></div></div>`);
+const DET=phone(`<div class="hd"><span style="font-size:18px">‹</span><b style="font-size:15px">공지사항</b><span style="width:18px"></span></div><div style="padding:18px 16px;overflow:hidden;flex:1"><span class="pill ${kind}">${K[kind]}</span><div style="font:700 19px/1.45 'Gowun Batang',serif;margin:8px 0 4px">${esc(N.t)}</div><div style="font-size:12px;color:#7A6352">PETOGRAPH 운영팀 · 오늘</div><div style="margin-top:14px;background:#FFFBF5;border:1px solid #E8DCCB;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.7;white-space:pre-wrap;max-height:330px;overflow:hidden">${esc(N.b||'')}</div></div>`);
+const S=[['공통','푸시 알림 (잠금화면)','"푸시 알림도 보내기"를 켜면 휴대폰 잠금화면과 알림 센터에 떠요. 누르면 앱의 공지 상세로 바로 열려요. 제목은 한 줄(24자), 내용은 첫 줄만 보여요.',[[lock,'잠금화면 푸시'],[DET,'누르면 열리는 공지 상세']]],
+ ['A','홈 위쪽 띠','앱을 열면 홈 맨 위에 한 줄 띠로 보여요. 누르면 상세, ✕를 누르면 다시 안 보여요. 눈에 잘 띄지만 홈을 조금 가려요.',[[A,'홈 위 한 줄 띠']]],
+ ['B','종 아이콘 알림함 (추천)','머리글에 종 아이콘을 두고, 새 공지가 있으면 빨간 점이 떠요. 알림함에서 공지 · 꾹 · 댓글을 한곳에서 봐요. 화면을 가리지 않아요.',[[B1,'종 아이콘에 빨간 점'],[B2,'알림함 목록']]],
+ ['C','앱을 열 때 카드','이벤트처럼 꼭 알려야 할 때만 앱을 열면 카드로 띄워요. "오늘 하루 보지 않기"를 둬요. 자주 쓰면 귀찮을 수 있어서 이벤트용으로 추천해요.',[[C,'앱을 열 때 팝업 카드']]]];
+document.getElementById('root').innerHTML=S.map(([b,h,d,ps])=>`<section><div class="ch"><b>${b}</b><h2>${h}</h2></div><p class="cd">${d}</p><div class="row">${ps.map(([x,l])=>`<div class="col">${x}<p class="lab">${l}</p></div>`).join('')}</div></section>`).join('');
+</script>
+</body>
+</html>

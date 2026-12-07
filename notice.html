@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>PETOGRAPH 공지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 'Noto Sans KR',sans-serif}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.adm{background:#2B211B;color:#E8DCCB;font-size:12px;padding:10px 16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.adm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.top{display:flex;align-items:center;gap:8px;padding:12px 12px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0}
+.top button{width:44px;height:44px;border:0;background:none;border-radius:22px;display:flex;align-items:center;justify-content:center;flex:none}
+.top b{font-size:16px}
+main{padding:22px 20px 40px;flex:1}
+.pill{display:inline-flex;font-size:12px;font-weight:700;padding:3px 10px;border-radius:10px;background:#EFE6D8}
+.pill.event{background:#FBE3D6;color:#8F2D07}.pill.update{background:#DDEFE3;color:#1F5C38}
+h1{font:700 23px/1.45 'Gowun Batang',serif;margin:10px 0 6px}
+.meta{color:var(--muted);font-size:13px}
+.body{margin-top:18px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.empty{color:var(--muted);text-align:center;padding:60px 20px}
+.foot{padding:0 20px 28px}
+.foot a{display:flex;height:48px;border-radius:24px;background:var(--terra);color:#fff;text-decoration:none;align-items:center;justify-content:center;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" id="w"></div>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=new URLSearchParams(location.search); let list=[]; try{ list=JSON.parse(localStorage.getItem('petograph_notices')||'[]')||[]; }catch(e){}
+const n=list.find(x=>x.id===q.get('id'));
+const K={notice:'공지',event:'이벤트',update:'업데이트'};
+function back(){ if(window.opener){ window.close(); } else if(history.length>1){ history.back(); } else { location.href='./'; } }
+const BACK=`<button aria-label="뒤로" onclick="back()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+if(!n){ document.getElementById('w').innerHTML=`<div class="top">${BACK}<b>공지</b></div><div class="empty">공지를 찾을 수 없어요.<br>지워졌거나 다른 브라우저에서 쓴 공지일 수 있어요.</div>`; }
+else {
+  const d=new Date(n.ts); const date=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  document.title='PETOGRAPH · '+n.t;
+  document.getElementById('w').innerHTML=`${q.get('admin')?`<div class="adm"><span>관리자 미리 보기 · 대상 ${esc(n.a)} · ${n.p?'푸시 포함':'푸시 없음'} · ${esc(n.by||'')}</span><span style="flex:none">사용자 화면</span></div>`:''}
+   <div class="top">${BACK}<b>공지사항</b></div>
+   <main><span class="pill ${esc(n.k||'notice')}">${K[n.k||'notice']}</span><h1>${esc(n.t)}</h1><div class="meta">PETOGRAPH 운영팀 · ${date}</div><div class="body">${esc(n.b||'(내용 없음)')}</div></main>
+   <div class="foot"><a href="./">PETOGRAPH 열기</a></div>`;
+}
+</script>
+</body>
+</html>

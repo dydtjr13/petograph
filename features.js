@@ -1018,6 +1018,7 @@ async function makeMap(el, lat, lng, opt){
   setTimeout(()=>m.invalidateSize(), 120);
   return {m, mk};
 }
+const KAKAO_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg>';
 function kakaoLink(name, lat, lng, route){ const n = encodeURIComponent(String(name||'위치').replace(/,/g,' ')); return `https://map.kakao.com/link/${route?'to':'map'}/${n},${lat},${lng}`; }
 let geoT=null;
 function reverseGeo(lat, lng){
@@ -1081,7 +1082,8 @@ window.openLostDetail = function(which){
   const box = document.createElement('div');
   box.innerHTML = `<h4 class="serif" style="margin:14px 0 8px;font-size:15px">${t('mapTitle')}</h4>
     <div id="ld-map" class="mapbox zin" style="height:170px" onclick="openMapModal(${jsArg(name)},${jsArg(place)},${X.lat},${X.lng})"><span class="sub">${t('mapLoading')}</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px"><span class="sub one" style="font-size:11px">${t('mapTap')}</span><a class="btn sec" style="height:36px;font-size:12px;text-decoration:none;color:#3B2A20;flex:none" href="${kakaoLink(name+' '+place, X.lat, X.lng)}" target="_blank" rel="noopener">${t('openKakao')}</a></div>`;
+    <p class="sub one" style="font-size:11px;margin:6px 0 8px;text-align:center">${t('mapTap')}</p>
+    <a class="kbtn" href="${kakaoLink(name+' '+place, X.lat, X.lng)}" target="_blank" rel="noopener">${KAKAO_ICON}${t('openKakao')}</a>`;
   const anchor = sheet.querySelector('h4'); sheet.insertBefore(box, anchor);
   makeMap(document.getElementById('ld-map'), X.lat, X.lng, {interactive:false, z:16}).catch(()=>{ const el=document.getElementById('ld-map'); if(el) el.innerHTML=`<span class="sub">${t('mapFail')}</span>`; });
 };
@@ -1089,7 +1091,7 @@ function openMapModal(name, place, lat, lng){
   const el = document.createElement('div'); el.className='dim'; el.style.zIndex='55';
   el.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(t('mapTitle'))}"><div style="display:flex;justify-content:space-between;align-items:center"><h3 class="one" style="min-width:0">${esc(name)} · ${esc(t('mapTitle'))}</h3><button class="btn sec" style="height:40px;flex:none" onclick="this.closest('.dim').remove()">${t('close')}</button></div>
     <p class="sub" style="margin:6px 0 10px">${esc(place)}</p><div id="mm-map" class="mapbox" style="height:min(58vh,460px)"></div>
-    <div style="display:flex;gap:8px;margin-top:12px"><a class="btn pri" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none" href="${kakaoLink(name+' '+place,lat,lng)}" target="_blank" rel="noopener">${t('openKakao')}</a><a class="btn sec" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="${kakaoLink(name+' '+place,lat,lng,true)}" target="_blank" rel="noopener">${t('routeKakao')}</a></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:12px"><a class="kbtn" style="flex:1" href="${kakaoLink(name+' '+place,lat,lng)}" target="_blank" rel="noopener">${KAKAO_ICON}${t('openKakao')}</a><a class="kbtn dark" style="flex:1" href="${kakaoLink(name+' '+place,lat,lng,true)}" target="_blank" rel="noopener">${t('routeKakao')}</a></div></div>`;
   el.addEventListener('click', e=>{ if(e.target===el) el.remove(); });
   document.getElementById('phone').appendChild(el);
   makeMap(document.getElementById('mm-map'), lat, lng, {zoom:true, z:17}).catch(()=>{});
@@ -1271,10 +1273,16 @@ window.toast = function(msg){
 const __deskRight14 = window.deskRight;
 window.deskRight = function(){
   let h = __deskRight14();
-  const ad = (lsGet('petograph_ads', []) || []).find(a=>a.on && a.place==='pc');
+  const all = lsGet('petograph_ads', []) || [], td = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const pv = new URLSearchParams(location.search).get('adpreview');
+  const ad = (pv && all.find(a=>a.id===pv)) || all.find(a=>a.on && a.place==='pc' && (!a.start||a.start<=td) && (!a.end||a.end>=td));
   if(ad){
-    const inner = `<a href="${esc(/^https?:\/\//.test(ad.url||'')?ad.url:'#')}" target="_blank" rel="noopener sponsored" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none;color:#3B2A20"><small>${LANG==='ko'?'광고':'Ad'}</small><b class="one" style="max-width:280px">${esc(ad.title||'')}</b></a>`;
-    h = h.replace(/(<div class="adslot"[^>]*>)[\s\S]*?(<\/div>)$/, `$1${inner}$2`);
+    const href = /^https?:\/\//.test(ad.url||'') ? ad.url : '#';
+    const tag = `<span style="position:absolute;left:8px;top:6px;font-size:10px;background:rgba(0,0,0,.45);color:#fff;border-radius:6px;padding:1px 5px">${LANG==='ko'?'광고':'Ad'}${pv?' · 미리 보기':''}</span>`;
+    const inner = ad.img
+      ? `<a href="${esc(href)}" target="_blank" rel="noopener sponsored" style="display:block;width:100%;height:100%;position:relative">${'<img src="'+esc(ad.img)+'" alt="'+esc(ad.title||'')+'" style="width:100%;height:100%;object-fit:cover;display:block">'}${tag}</a>`
+      : `<a href="${esc(href)}" target="_blank" rel="noopener sponsored" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none;color:#3B2A20;position:relative"><small>${LANG==='ko'?'광고':'Ad'}${pv?' · 미리 보기':''}</small><b class="one" style="max-width:280px">${esc(ad.title||'')}</b></a>`;
+    h = h.replace(/(<div class="adslot"[^>]*)>[\s\S]*?(<\/div>)$/, `$1 style="${ad.img?'border:0;overflow:hidden;padding:0':''}${pv?';box-shadow:0 0 0 3px #B4532E':''}">${inner}$2`);
   }
   return h;
 };
@@ -1284,6 +1292,57 @@ window.deskRight = function(){
   ['dog','cat'].forEach(k=>(ex[k]||[]).forEach(n=>{ if(n && !BREEDS[k].some(b=>b[0]===n)) BREEDS[k].splice(BREEDS[k].length-1, 0, [n, n]); })); })();
 const __render14 = window.render;
 window.render = function(){ __render14(); shootBadge(); };
+
+/* =========================================================
+   v15 — 관리자가 추가한 미션 반영 · PC 달력 B안(큰 달력 + 오른쪽 그날 사진)
+   ========================================================= */
+(function(){ lsGet('petograph_missions_extra', []).forEach(x=>{ if(!x || !x.id || MISSION_BY_ID[x.id]) return;
+  const m = {cat:x.c||'daily', id:x.id, name:{ko:x.ko, en:x.en||x.ko}}; MISSIONS.push(m); MISSION_BY_ID[x.id]=m;
+  if(x.for==='dog') DOG_ONLY.add(x.id); if(x.for==='cat') CAT_ONLY.add(x.id); }); })();
+
+Object.assign(D.ko, { bcDays:'기록한 날', bcLongest:'최장 연속', bcMis:'미션 참여', bcNone:'이 달에는 아직 사진이 없어요', bcAll:'그날 사진 모두 보기', bcPick:'사진이 있는 날짜를 누르면 여기에 크게 보여요', bcTimes:n=>`${n}회`, bcDaysN:n=>`${n}일` });
+Object.assign(D.en, { bcDays:'Days logged', bcLongest:'Longest streak', bcMis:'Missions', bcNone:'No photos this month yet', bcAll:'See all photos that day', bcPick:'Click a day with photos to see it here', bcTimes:n=>`${n}`, bcDaysN:n=>`${n} days` });
+function calPick(d){ S.calDay={k:S.pet, y:S.y, m:S.m, d}; S.calPhoto=0; render(); }
+function vCalDesk(){
+  const k=S.pet, y=S.y, m=S.m, days=new Date(y,m+1,0).getDate(), first=new Date(y,m,1).getDay();
+  const ms=monthStats(k,y,m), thisMonth = y===TODAY.y && m===TODAY.m;
+  let sd = (S.calDay && S.calDay.k===k && S.calDay.y===y && S.calDay.m===m) ? S.calDay.d : null;
+  if(!sd){ for(let d=(thisMonth?TODAY.d:days); d>=1; d--){ if(entriesFor(k,y,m,d).length){ sd=d; break; } } }
+  let cells='';
+  for(let i=0;i<first;i++) cells+='<div class="bc blank"></div>';
+  for(let d=1; d<=days; d++){
+    const e=entriesFor(k,y,m,d), isToday=thisMonth && d===TODAY.d;
+    const future=(y>TODAY.y)||(thisMonth&&d>TODAY.d);
+    if(e.length) cells+=`<button class="bc has ${isToday?'today':''} ${d===sd?'sel':''} ${e.some(x=>x.mission)?'mis':''}" onclick="calPick(${d})" aria-label="${t('cellLabel',m,d,e.length)}" aria-pressed="${d===sd}">${img(e[0].src,'',300)}<span class="d">${d}</span>${e.length>1?`<span class="n">${e.length}</span>`:''}${e.some(x=>x.status==='pending')?`<span class="pend">${t('pendingShort')}</span>`:''}</button>`;
+    else cells+=`<div class="bc ${future?'future':''} ${isToday?'today':''}"><span class="d">${d}</span></div>`;
+  }
+  const es = sd ? entriesFor(k,y,m,sd) : [], i = Math.min(S.calPhoto||0, Math.max(0,es.length-1)), x = es[i];
+  const day = x ? `<div class="bside-card"><div class="bphoto zin" onclick="zoom(${jsArg(x.src)})">${img(x.src,'',800)}<span class="stampdate">'${String(y).slice(2)} ${m+1} ${sd}</span></div>
+      ${es.length>1?`<div class="bthumbs">${es.map((z,j)=>`<button class="${j===i?'on':''}" onclick="S.calPhoto=${j};render()" aria-label="${j+1}">${img(z.src,'',160)}</button>`).join('')}</div>`:''}
+      <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px"><b class="serif" style="font-size:19px">${t('dayTitle',m,sd,es.length)}</b>
+      <span class="sub one">${esc(x.time||'')}${x.mine?t('byMe'):''}</span>
+      ${x.memo?`<div class="serif" style="font-size:15px;line-height:1.6">${esc(x.memo)}</div>`:''}
+      <div style="display:flex;gap:4px;flex-wrap:wrap">${entryBadges(x)}${(x.tags||[]).map(g=>`<span class="pill">#${esc(g)}</span>`).join('')}</div>
+      <button class="btn sec" style="height:42px" onclick="openDay(${sd})">${t('bcAll')}</button></div></div>`
+    : `<div class="bside-card" style="padding:28px 18px;text-align:center"><p class="sub" style="margin:0 0 12px">${ms.c?t('bcPick'):t('bcNone')}</p>${thisMonth?`<button class="btn pri" onclick="shootTap()">${t('shootLbl')}</button>`:''}</div>`;
+  const r = reportData(k,y,m);
+  const best = `<div class="bside-card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="serif" style="font-size:16px">${t('best')}</b><button class="chip" style="height:32px;font-size:12px" onclick="openReport(true)">${t('bestChange')}</button></div>
+    <div style="display:flex;gap:12px;margin-top:10px;align-items:center">${r.best?`<div class="zin" style="width:92px;height:92px;border-radius:12px;overflow:hidden;flex:none" onclick="zoom(${jsArg(r.best)})">${img(r.best,'',200)}</div>`:''}
+    <div style="font-size:13px;line-height:1.9;min-width:0">${t('bcDays')} <b>${r.days}/${r.total}</b><br>${t('bcLongest')} <b>${t('bcDaysN',r.longest)}</b><br>${t('bcMis')} <b>${t('bcTimes',r.missions)}</b></div></div></div>`;
+  return `<div class="bcal"><div class="bmain">
+    <div class="btool"><div style="flex:1;min-width:0">${petChips('S.calDay=null;render()').replace('class="chips"','class="chips" style="padding:0"')}</div>
+      <div style="display:flex;align-items:center;gap:6px;flex:none"><button class="ic bnav" aria-label="${t('prev')}" onclick="S.calDay=null;mv(-1)">‹</button><b class="serif" style="font-size:24px;white-space:nowrap">${t('month',y,m)}</b><button class="ic bnav" aria-label="${t('next')}" onclick="S.calDay=null;mv(1)" ${thisMonth?'disabled style="opacity:.3"':''}>›</button></div>
+      <div style="display:flex;gap:6px;flex:none"><button class="btn pri" style="height:40px" onclick="openReport()">${t('report')}</button><button class="btn sec" style="height:40px" onclick="openMissions()">${t('missions')}</button></div></div>
+    <div class="bsub"><span class="sub">${t('monthStat',ms.c,ms.dd)}</span><span class="cal-legend" style="padding:0;margin:0"><i></i>${LANG==='ko'?'미션으로 찍은 사진':'Mission photo'}</span></div>
+    <div class="bwk">${t('wk').map((w,i)=>`<span ${i===0?'style="color:#B4532E"':''}>${w}</span>`).join('')}</div>
+    <div class="bgrid">${cells}</div></div>
+    <aside class="bside">${day}${best}</aside></div>`;
+}
+const __vCal15 = window.vCal;
+window.vCal = function(){ return isDesk() ? vCalDesk() : __vCal15(); };
+const __render15 = window.render;
+window.render = function(){ document.body.classList.toggle('calwide', isDesk() && S.tab==='cal'); __render15(); };
+window.addEventListener('resize', ()=>{ const w = isDesk() && S.tab==='cal'; if(w !== document.body.classList.contains('calwide')) render(); });
 
 /* ---------- 시작 ---------- */
 applyStatic(); render();

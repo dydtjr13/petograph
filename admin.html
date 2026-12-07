@@ -26,6 +26,9 @@ button{cursor:pointer}
 .sb a{display:flex;justify-content:space-between;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;font-size:13.5px;color:#E8DCCB;text-decoration:none;white-space:nowrap}
 .sb a:hover{background:#3A2D25}
 .sb a.on{background:#4A3A30;color:#fff;font-weight:700}
+.whoami{display:flex;align-items:center;gap:8px;width:100%;height:40px;border:0;border-radius:10px;background:#3A2D25;color:#E8DCCB;padding:0 12px;font-size:12.5px;text-align:left;margin-bottom:4px}
+.whoami .dot{width:8px;height:8px;border-radius:4px;background:#5BD08A;flex:none}
+.sb a.lock{opacity:.5}
 .n{background:var(--urg);color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;line-height:16px}
 .n:empty{display:none}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -115,6 +118,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:
 .sheet-w{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:min(520px,100%);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 .sheet .btn{height:48px;width:100%}
+.sheet .sh-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet .sh-h .btn{width:auto;height:36px;flex:none}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:22px;padding:0 6px 0 16px;height:44px;display:none;align-items:center;gap:10px;z-index:70;font-size:13px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .toast.show{display:flex}
 .toast button{height:32px;border:0;border-radius:16px;background:#4A3A30;color:#F2B27A;font-weight:700;padding:0 12px}
@@ -154,7 +159,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:
         <button class="btn b-ink menu-b" style="width:40px;padding:0;background:#4A3A30" aria-label="전체 메뉴" onclick="drawer(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <h1 id="title">대시보드</h1>
       </div>
-      <div class="r"><span class="pill p-g hide-m">관리자 · 운영팀</span><a class="btn b-no b-sm hide-m" href="./" style="text-decoration:none">앱으로</a></div>
+      <div class="r"><button class="pill p-g hide-m" id="mepill" style="border:0;height:28px" onclick="go('admins')"></button><a class="btn b-no b-sm hide-m" href="./" style="text-decoration:none">앱으로</a></div>
     </header>
     <div id="v"></div>
   </div>
@@ -173,8 +178,7 @@ const src=(s,w)=>{ s=String(s||''); return s.startsWith('data:')||s.startsWith('
 const isM=()=>matchMedia('(max-width:899px)').matches;
 const now=Date.now(), MIN=60000, HR=3600000, DAY=86400000;
 const ago=ts=>{ const d=Date.now()-ts; return d<MIN?'방금':d<HR?Math.floor(d/MIN)+'분 전':d<DAY?Math.floor(d/HR)+'시간 전':Math.floor(d/DAY)+'일 전'; };
-const ADMIN='운영팀';
-function log(what){ const l=LS.get('petograph_admin_log',[]); l.push({ts:Date.now(), who:ADMIN, what}); LS.set('petograph_admin_log', l.slice(-300)); }
+function log(what){ const l=LS.get('petograph_admin_log',[]); l.push({ts:Date.now(), who:me().name, what}); LS.set('petograph_admin_log', l.slice(-300)); }
 let UNDO=null, toastT=null;
 function toast(msg, undoFn){ const el=document.getElementById('toast'); document.getElementById('toast-t').textContent=msg; UNDO=undoFn||null; document.getElementById('toast-u').style.display=undoFn?'':'none'; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'), undoFn?5000:2200); }
 function undo(){ if(UNDO){ UNDO(); UNDO=null; document.getElementById('toast').classList.remove('show'); draw(); } }
@@ -209,38 +213,40 @@ function setQ(q, status, reason){
   return ()=>setQ(Object.assign({},q,{status}), prev);
 }
 const DEMO_REPORTS=[
- {id:'x1',kind:'photo',target:'@momo_house 의 사진',img:'1577175825592-199971058239',reason:'반려동물 아님 (사람 얼굴)',n:2,ts:now-8*MIN},
+ {id:'x1',kind:'photo',target:'@momo_house 의 사진',img:'1577175825592-199971058239',reason:'반려동물 아님 (사람 얼굴)',n:2,ts:now-8*MIN,user:'@momo_house'},
  {id:'x2',kind:'comment',target:'"이런 거 왜 올림"',reason:'욕설·비방',n:3,ts:now-21*MIN,user:'@dog_lover22'},
  {id:'x3',kind:'user',target:'@dog_lover22',reason:'스팸 · 광고 링크',n:3,ts:now-40*MIN,user:'@dog_lover22'},
- {id:'x4',kind:'sight',target:'호두 실종 · 성산초 앞 제보',img:'1562176546-95420556c872',reason:'장난 제보 의심',n:1,ts:now-HR},
+ {id:'x4',kind:'sight',target:'호두 실종 · 성산초 앞 제보',img:'1562176546-95420556c872',reason:'장난 제보 의심',n:1,ts:now-HR,user:'@prank_kid'},
  {id:'x5',kind:'swap',target:'사진 교환 · 스티커 반복 발송',img:'1583120513418-c078286682f4',reason:'괴롭힘',n:1,ts:now-2*HR,user:'@sticker_bomb'}
 ];
 const KIND={photo:'사진',comment:'댓글',user:'사용자',sight:'목격 제보',swap:'사진 교환'};
 function reports(){
   const st=LS.get('petograph_admin_rep',{});
-  const local=LS.get('petograph_reports',[]).map(r=>({id:r.id,kind:r.kind||'photo',target:(r.kind==='swap'?'사진 교환 · ':'사진 · ')+(({bori:'보리와 콩떡',seolgi:'설기',mong:'몽이',cheese:'치즈',mango:'망고'})[r.target]||r.target||'앱에서 신고'),reason:r.reason||'앱에서 신고',n:1,ts:r.ts,img:IMG[r.target]||null,local:true}));
-  return local.concat(DEMO_REPORTS).map(r=>Object.assign({},r,{status:(st[r.id]||{}).status||'open', action:(st[r.id]||{}).action||''})).sort((a,b)=>b.ts-a.ts);
+  const local=LS.get('petograph_reports',[]).map(r=>({id:r.id,kind:r.kind||'photo',target:(r.kind==='swap'?'사진 교환 · ':'사진 · ')+(({bori:'보리와 콩떡',seolgi:'설기',mong:'몽이',cheese:'치즈',mango:'망고'})[r.target]||r.target||'앱에서 신고'),reason:r.reason||'앱에서 신고',n:1,ts:r.ts,img:IMG[r.target]||null,local:true,user:'@'+(r.target||'app_user')}));
+  return local.concat(DEMO_REPORTS).map(r=>Object.assign({},r,{status:(st[r.id]||{}).status||'open', action:(st[r.id]||{}).action||'', hidden:!!(st[r.id]||{}).hidden})).sort((a,b)=>b.ts-a.ts);
 }
-function actReport(id, action){
-  const st=LS.get('petograph_admin_rep',{}); const prev=st[id]; st[id]={status: action==='reopen'?'open':'done', action}; LS.set('petograph_admin_rep', st);
-  const r=reports().find(x=>x.id===id);
-  if(r && r.user && (action==='warn'||action==='ban7')) sanction(r.user, action);
-  log(`신고 처리 · ${r?r.target:id} · ${ACT[action]||action}`);
-  return ()=>{ const s2=LS.get('petograph_admin_rep',{}); if(prev) s2[id]=prev; else delete s2[id]; LS.set('petograph_admin_rep', s2); };
-}
-const ACT={hide:'숨기기',warn:'경고',ban7:'7일 정지',ban:'영구 정지',ok:'문제없음',reopen:'다시 열기',unban:'제재 해제'};
+function setRep(id, val){ const st=LS.get('petograph_admin_rep',{}); const prev=st[id]; if(val) st[id]=val; else delete st[id]; LS.set('petograph_admin_rep', st); return ()=>{ const s2=LS.get('petograph_admin_rep',{}); if(prev) s2[id]=prev; else delete s2[id]; LS.set('petograph_admin_rep', s2); }; }
+const ACT={hide:'숨기기',warn:'경고',ban:'이용 정지',ok:'문제없음',reopen:'다시 열기',unban:'제재 해제'};
 const DEMO_USERS=[
  {id:'@kongi_maltipoo',name:'콩이네',since:'2026.06.21',photos:168,reports:0},
  {id:'@dog_lover22',name:'도그러버',since:'2026.11.30',photos:4,reports:3},
  {id:'@mongsil_bichon',name:'몽실맘',since:'2026.06.21',photos:152,reports:0},
+ {id:'@momo_house',name:'모모하우스',since:'2026.10.02',photos:61,reports:2},
  {id:'@nana_cat',name:'나나집사',since:'2026.11.27',photos:9,reports:1},
+ {id:'@prank_kid',name:'장난꾸러기',since:'2026.12.05',photos:0,reports:1},
  {id:'@sticker_bomb',name:'스티커왕',since:'2026.12.01',photos:2,reports:1},
  {id:'@hotteok',name:'호떡이네',since:'2026.02.08',photos:301,reports:0}
 ];
 function sanctions(){ return LS.get('petograph_admin_sanctions',{}); }
-function sanction(uid, action){ const s=sanctions(); const cur=s[uid]||{warn:0,ban:''};
-  if(action==='warn') cur.warn++; else if(action==='ban7') cur.ban='7일 정지 · '+new Date(Date.now()+7*DAY).toLocaleDateString('ko-KR')+'까지'; else if(action==='ban') cur.ban='영구 정지'; else if(action==='unban'){ cur.ban=''; cur.warn=0; }
+/* 제재: 경고 횟수 + 정지(기간 또는 영구) */
+function sanction(uid, type, days, memo){ const s=sanctions(); const cur=Object.assign({warn:0, until:0, perm:false, hist:[]}, s[uid]||{}); if(typeof cur.ban==='string') delete cur.ban;
+  if(type==='warn') cur.warn++;
+  else if(type==='ban'){ if(days==='perm'){ cur.perm=true; } else { cur.perm=false; cur.until=Math.max(Date.now(), cur.until||0)+days*DAY; } }
+  else if(type==='unban'){ cur.perm=false; cur.until=0; cur.warn=0; }
+  cur.hist=(cur.hist||[]).concat({ts:Date.now(), type, days, memo:memo||''}).slice(-20);
   s[uid]=cur; LS.set('petograph_admin_sanctions', s); }
+function banText(x){ if(!x) return ''; if(x.perm) return '영구 정지'; if(x.until>Date.now()){ const d=new Date(x.until); return `정지 · ${d.getMonth()+1}/${d.getDate()}까지`; } return ''; }
+function dayLabel(d){ return d==='perm'?'영구':d+'일'; }
 const DEMO_LOST=[
  {id:'ex',name:'호두',breed:'코카푸',img:'1562176546-95420556c872',place:'마포구 성산동 · 성미산 입구',ts:now-62*MIN,sights:2,flag:'같은 사진으로 다른 계정에서 신고 2회'},
  {id:'ex2',name:'레오',breed:'치즈태비',img:'1583120513418-c078286682f4',place:'마포구 연남동 · 경의선숲길',ts:now-210*MIN,sights:0}
@@ -260,12 +266,39 @@ function ads(){ return LS.get('petograph_ads', null) || [
  {id:'a1',title:'펫보험 A — 첫 달 무료',url:'https://example.com',place:'pc',start:'2026-12-01',end:'2026-12-07',on:false,views:48210,clicks:612},
  {id:'a2',title:'사료 브랜드 B',url:'https://example.com',place:'app',start:'2026-12-08',end:'2026-12-31',on:false,views:0,clicks:0}]; }
 
+/* ============ 관리자 · 권한 ============ */
+const PERMS=[['review','사진 검수'],['reports','신고 · 제재'],['lost','실종 관리'],['users','회원 정보'],['cs','고객 문의'],['swap','교환 설정'],['content','미션 · 공지 · 품종'],['ads','광고'],['ai','AI 기준값']];
+const DEF_ROLES=[
+ {id:'super',name:'최고 관리자',perms:PERMS.map(p=>p[0]),fixed:true},
+ {id:'review',name:'검수 담당',perms:['review']},
+ {id:'safety',name:'신고 · 실종 담당',perms:['review','reports','lost','users']},
+ {id:'cs',name:'고객 응대',perms:['cs','users']},
+ {id:'mkt',name:'콘텐츠 · 광고',perms:['content','ads']}];
+const DEF_ADMINS=[
+ {id:'u1',name:'김대표',email:'owner@petograph.app',role:'super',seen:Date.now()},
+ {id:'u2',name:'이운영',email:'ops@petograph.app',role:'super',seen:now-12*MIN},
+ {id:'u3',name:'박검수',email:'review1@petograph.app',role:'review',seen:now-2*MIN},
+ {id:'u4',name:'최안전',email:'safety@petograph.app',role:'safety',seen:now-3*HR},
+ {id:'u5',name:'정응대',email:'cs@petograph.app',role:'cs',seen:now-2*DAY}];
+const roles=()=>LS.get('petograph_admin_roles', null)||DEF_ROLES;
+const admins=()=>LS.get('petograph_admin_users', null)||DEF_ADMINS;
+const meId=()=>LS.get('petograph_admin_me','u1');
+function me(){ return admins().find(a=>a.id===meId())||admins()[0]; }
+function myRole(){ return roles().find(r=>r.id===me().role)||roles()[0]; }
+const isSuper=()=>me().role==='super';
+function can(p){ return isSuper() || myRole().perms.includes(p); }
+function touchMe(){ const l=admins(); const m=l.find(a=>a.id===meId()); if(m){ m.seen=Date.now(); LS.set('petograph_admin_users', l); } }
+function onlineText(a){ const d=Date.now()-a.seen; return d<5*MIN?['p-ok','접속 중']:d<DAY?['p-g',ago(a.seen)+' 접속']:['p-g',Math.floor(d/DAY)+'일 전 접속']; }
+
 /* ============ 메뉴 ============ */
 const MENU=[['운영',[['dash','대시보드'],['review','사진 검수'],['reports','신고 처리'],['lost','실종 · 목격 제보']]],['사용자',[['users','회원 관리'],['swap','사진 교환 모니터링'],['cs','고객 문의']]],['콘텐츠',[['missions','미션 관리'],['notice','공지 · 푸시 알림'],['ads','광고 배너'],['breeds','품종 목록']]],['설정',[['ai','AI 검사 기준값'],['admins','관리자 · 권한'],['log','활동 기록']]],['나중에',[['print','인쇄 주문 (예정)'],['tag','안심 인식표 (예정)']]]];
+const NEED={review:'review',reports:'reports',lost:'lost',users:'users',swap:'swap',cs:'cs',missions:'content',notice:'content',breeds:'content',ads:'ads',ai:'ai',log:'super'};
+function allowed(k){ const n=NEED[k]; return !n || (n==='super'?isSuper():can(n)); }
 const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
 let V=(location.hash||'#dash').slice(1); if(!TITLE[V]) V='dash';
-function counts(){ const ds=LS.get('petograph_admin_cs',{}); return {review:queue().length, reports:reports().filter(r=>r.status==='open').length, lost:losts().filter(x=>x.status==='live').length, cs:DEMO_CS.filter(q=>!ds[q.id]).length}; }
-function side(){ const c=counts(); return `<div class="lg"><span>PETOGRAPH 관리자</span></div>${MENU.map(([g,items])=>`<div class="grp">${g}</div>${items.map(([k,n])=>`<a href="#${k}" class="${k===V?'on':''}" onclick="drawer(false)"><span class="one">${n}</span><span class="n">${c[k]||''}</span></a>`).join('')}`).join('')}<div class="grp">바로가기</div><a href="./">앱으로 돌아가기</a><a href="docs/BACKEND.md">서버 설계 문서</a>`; }
+function csDone(){ return LS.get('petograph_admin_cs',{}); }
+function counts(){ const ds=csDone(); return {review:queue().length, reports:reports().filter(r=>r.status==='open').length, lost:losts().filter(x=>x.status==='live').length, cs:DEMO_CS.filter(q=>!ds[q.id]).length}; }
+function side(){ const c=counts(), m=me(); return `<div class="lg"><span>PETOGRAPH 관리자</span></div><button class="whoami" onclick="drawer(false);go('admins')"><span class="dot"></span><span class="one" style="min-width:0"><b>${esc(m.name)}</b> · ${esc(myRole().name)}</span></button>${MENU.map(([g,items])=>`<div class="grp">${g}</div>${items.map(([k,n])=>`<a href="#${k}" class="${k===V?'on':''} ${allowed(k)?'':'lock'}" onclick="drawer(false)"><span class="one">${n}</span>${allowed(k)?`<span class="n">${c[k]||''}</span>`:'<span style="font-size:11px">🔒</span>'}</a>`).join('')}`).join('')}<div class="grp">바로가기</div><a href="./">앱으로 돌아가기</a><a href="docs/BACKEND.md">서버 설계 문서</a>`; }
 const TABS=[['dash','홈','<path d="M3 11l9-7 9 7v9H3z"/>'],['review','검수','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'],['lost','실종','<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],['reports','신고','<path d="M5 21V4h11l-1.5 4L16 12H5"/>'],['more','메뉴','<path d="M4 7h16M4 12h16M4 17h16"/>']];
 function mtab(){ const c=counts(); return TABS.map(([k,n,p])=>`<button class="${k===V||(k==='more'&&!['dash','review','lost','reports'].includes(V))?'on':''}" onclick="${k==='more'?'drawer(true)':`go('${k}')`}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>${n}<span class="n">${c[k]||''}</span></button>`).join(''); }
 function drawer(o){ document.getElementById('drawer').classList.toggle('open', !!o); }
@@ -277,8 +310,12 @@ window.addEventListener('storage', ()=>draw());
 function draw(){
   document.getElementById('sb').innerHTML=side(); document.getElementById('sb2').innerHTML=side(); document.getElementById('mtab').innerHTML=mtab();
   document.getElementById('title').textContent=TITLE[V]; document.title='PETOGRAPH 관리자 · '+TITLE[V];
+  const mp=document.getElementById('mepill'); if(mp) mp.textContent=me().name+' · '+myRole().name;
+  if(!allowed(V)){ document.getElementById('v').innerHTML=`<div class="empty">🔒 지금 계정(${esc(myRole().name)})에는 '<b>${esc(TITLE[V])}</b>' 권한이 없어요.<br>최고 관리자에게 권한을 요청해 주세요.</div>`; return; }
   document.getElementById('v').innerHTML=(VIEWS[V]||VIEWS.dash)();
   if(V==='review' && RV.mode==='one') bindSwipe();
+  if(V==='notice') nPrev();
+  if(V==='ads') adPrevBox();
   if(V==='missions' && !MIS) loadMissions();
   if(V==='breeds' && !BRD) loadBreeds();
 }
@@ -359,35 +396,64 @@ document.addEventListener('keydown', e=>{
   else if(/^[1-5]$/.test(k)){ e.preventDefault(); RV.reason=+k-1; RV.pickedReason=true; oneAct('rejected'); }
 });
 
+/* ---------- 제재 창 (신고 처리 · 회원 관리 공통) ---------- */
+let SS=null;
+function closeOv(){ document.getElementById('ov').innerHTML=''; }
+function sanctionSheet(user, repId, type){ SS={user, repId:repId||null, type:type||'ban', days:7, custom:'', hide:true, memo:''}; drawSS(); }
+function drawSS(){ const r=SS.repId?reports().find(x=>x.id===SS.repId):null;
+  document.getElementById('ov').innerHTML=`<div class="sheet-w" onclick="if(event.target===this)closeOv()"><div class="sheet" role="dialog" aria-label="제재">
+   <div class="sh-h"><b class="one" style="font-size:16px;min-width:0">${esc(SS.user)} 제재</b><button class="btn b-no b-sm" onclick="closeOv()">닫기</button></div>
+   ${r?`<div class="sm one" style="font-size:12px;color:#7A6352">신고: ${esc(r.target)} · ${esc(r.reason)}</div>`:''}
+   <div class="seg" style="align-self:flex-start"><button class="${SS.type==='warn'?'on':''}" onclick="SS.type='warn';drawSS()">경고</button><button class="${SS.type==='ban'?'on':''}" onclick="SS.type='ban';drawSS()">이용 정지</button></div>
+   ${SS.type==='ban'?`<b style="font-size:13px;margin-top:4px">정지 기간</b><div class="chips" style="flex-wrap:wrap">${[1,3,7,14,30,'perm'].map(d=>`<button class="chip ${SS.days===d&&!SS.custom?'on':''}" onclick="SS.days=${d==='perm'?"'perm'":d};SS.custom='';drawSS()">${dayLabel(d)}</button>`).join('')}</div>
+     <div style="display:flex;gap:8px;align-items:center"><input class="inp" type="number" min="1" max="365" inputmode="numeric" placeholder="직접 입력" value="${esc(SS.custom)}" style="width:120px" oninput="SS.custom=this.value"><span style="font-size:13px">일</span></div>`:''}
+   ${r?`<label style="display:flex;gap:10px;align-items:center;font-size:13.5px;min-height:40px"><input type="checkbox" ${SS.hide?'checked':''} onchange="SS.hide=this.checked" style="width:22px;height:22px;accent-color:#B4532E;flex:none">신고된 내용도 함께 숨기기</label>`:''}
+   <input class="inp" maxlength="60" placeholder="메모 (선택) · 예) 광고 링크 반복" value="${esc(SS.memo)}" oninput="SS.memo=this.value">
+   <button class="btn ${SS.type==='ban'?'b-urg':'b-ink'}" onclick="applySS()">${SS.type==='warn'?'경고 보내기':'정지하기'}</button></div></div>`; }
+function applySS(){
+  const days = SS.type==='ban' ? (SS.custom ? Math.max(1, Math.min(365, parseInt(SS.custom,10)||0)) : SS.days) : 0;
+  if(SS.type==='ban' && SS.custom && !(parseInt(SS.custom,10)>0)){ toast('기간을 1~365일로 적어 주세요'); return; }
+  const prevS=JSON.stringify(sanctions());
+  sanction(SS.user, SS.type, days, SS.memo);
+  let undoRep=null;
+  if(SS.repId){ const label=SS.type==='warn'?'경고':'정지 '+dayLabel(days); undoRep=setRep(SS.repId, {status:'done', action:label+(SS.hide?' · 숨김':''), hidden:SS.hide}); }
+  log(`${SS.user} · ${SS.type==='warn'?'경고':'이용 정지 '+dayLabel(days)}${SS.repId&&SS.hide?' · 신고 내용 숨김':''}${SS.memo?' · '+SS.memo:''}`);
+  closeOv(); draw(); toast(SS.type==='warn'?'경고를 보냈어요':`${dayLabel(days)} 정지했어요`, ()=>{ LS.set('petograph_admin_sanctions', JSON.parse(prevS)); if(undoRep) undoRep(); });
+}
+/* ---------- 처리 대기 / 처리 완료 탭 공통 ---------- */
+function stTabs(cur, setter, list, isDone){ return `<div class="tb"><div class="l chips">${[['open','처리 대기'],['done','처리 완료'],['all','전체']].map(([k,n])=>`<button class="chip ${cur===k?'on':''}" onclick="${setter}='${k}';draw()">${n} ${list.filter(x=>k==='all'||(k==='done')===isDone(x)).length}</button>`).join('')}</div></div>`; }
+const byTab=(cur,list,isDone)=>list.filter(x=>cur==='all'||(cur==='done')===isDone(x));
+
 /* ---------- 신고 처리 ---------- */
 let RF='open';
 VIEWS.reports=()=>{
-  const all=reports(), list=all.filter(r=>RF==='all'||r.status===RF);
-  return `<div class="tb"><div class="l chips">${[['open','처리 대기'],['done','처리 완료'],['all','전체']].map(([k,n])=>`<button class="chip ${RF===k?'on':''}" onclick="RF='${k}';draw()">${n} ${all.filter(r=>k==='all'||r.status===k).length}</button>`).join('')}</div></div>
+  const all=reports(), dn=r=>r.status==='done', list=byTab(RF,all,dn);
+  return stTabs(RF,'RF',all,dn)+`<div class="note" style="background:#EFE6D8;color:#3B2A20">경고·정지를 하면 <b>신고된 내용도 함께 숨겨요</b> (제재 창에서 끌 수 있어요). 정지 기간은 제재 창에서 고르거나 직접 적어요.</div>
   ${list.length?`<div class="list">${list.map(r=>`<div class="li"><div class="th">${r.img?`<img class="c" src="${esc(src(r.img,120))}" alt="">`:`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#7A6352">${KIND[r.kind][0]}</div>`}</div>
-    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${r.n>=3||r.kind==='user'?'p-urg':'p-warn'}">${KIND[r.kind]}</span><b class="one" style="min-width:0">${esc(r.target)}</b></div><div class="sm one">${esc(r.reason)} · 누적 ${r.n}회 · ${ago(r.ts)}${r.status==='done'?' · <b style="color:#1F5C38">'+(ACT[r.action]||'처리됨')+'</b>':''}</div></div>
-    <div class="ac">${r.status==='open'?`<button class="btn b-no b-sm" onclick="rep('${r.id}','hide')">숨기기</button>${r.user?`<button class="btn b-no b-sm" onclick="rep('${r.id}','warn')">경고</button><button class="btn b-urg b-sm" onclick="rep('${r.id}','ban7')">7일 정지</button>`:''}<button class="btn b-no b-sm" onclick="rep('${r.id}','ok')">문제없음</button>`:`<button class="btn b-no b-sm" onclick="rep('${r.id}','reopen')">다시 열기</button>`}</div></div>`).join('')}</div>`:`<div class="empty">${RF==='open'?'처리할 신고가 없어요':'해당하는 신고가 없어요'}</div>`}`;
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${r.n>=3||r.kind==='user'?'p-urg':'p-warn'}">${KIND[r.kind]}</span><b class="one" style="min-width:0">${esc(r.target)}</b></div><div class="sm one">${esc(r.reason)} · 누적 ${r.n}회 · ${ago(r.ts)}</div><div class="sm one">${esc(r.user||'')}${r.status==='done'?' · <b style="color:#1F5C38">'+esc(r.action||'처리됨')+'</b>':''}</div></div>
+    <div class="ac">${r.status==='open'?`<button class="btn b-no b-sm" onclick="rep('${r.id}','hide')">숨기기</button>${r.user?`<button class="btn b-urg b-sm" onclick="sanctionSheet('${esc(r.user)}','${r.id}','ban')">경고 · 정지</button>`:''}<button class="btn b-no b-sm" onclick="rep('${r.id}','ok')">문제없음</button>`:`<button class="btn b-no b-sm" onclick="rep('${r.id}','reopen')">다시 열기</button>`}</div></div>`).join('')}</div>`:`<div class="empty">${RF==='open'?'처리할 신고가 없어요':'해당하는 신고가 없어요'}</div>`}`;
 };
-function rep(id,a){ const u=actReport(id,a); draw(); toast(ACT[a]+' 처리했어요', a==='reopen'?null:u); }
+function rep(id,a){ const u = a==='reopen' ? setRep(id,null) : setRep(id,{status:'done', action:ACT[a], hidden:a==='hide'}); const r=reports().find(x=>x.id===id); log(`신고 처리 · ${r?r.target:id} · ${ACT[a]}`); draw(); toast(ACT[a]+' 처리했어요', a==='reopen'?null:u); }
 
 /* ---------- 실종 · 목격 제보 ---------- */
+let LF='open';
 VIEWS.lost=()=>{
-  const list=losts(); const ST={live:['p-urg','진행 중'],ok:['p-g','확인됨'],found:['p-ok','찾음'],hidden:['p-g','숨김']};
-  return `<div class="list">${list.map(x=>`<div class="li"><div class="th">${x.img?`<img class="c" src="${esc(src(x.img,120))}" alt="">`:''}</div>
+  const all=losts(), dn=x=>x.status!=='live', list=byTab(LF,all,dn); const ST={live:['p-urg','확인 필요'],ok:['p-ok','정상 확인 · 게시 중'],found:['p-ok','찾음'],hidden:['p-g','허위 · 숨김']};
+  return stTabs(LF,'LF',all,dn)+(list.length?`<div class="list">${list.map(x=>`<div class="li"><div class="th">${x.img?`<img class="c" src="${esc(src(x.img,120))}" alt="">`:''}</div>
     <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${ST[x.status][0]}">${ST[x.status][1]}</span><b class="one" style="min-width:0">${esc(x.name)} · ${esc(x.breed)}</b></div><div class="sm one">${esc(x.place)}</div><div class="sm one">${ago(x.ts)} · 목격 제보 ${x.sights}건</div>${x.flag&&x.status==='live'?`<div class="sm one" style="color:#8F2D07">⚠ ${esc(x.flag)}</div>`:''}</div>
-    <div class="ac">${x.lat?`<a class="btn b-no b-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${x.lat},${x.lng}">지도</a>`:''}${x.status==='live'?`<button class="btn b-no b-sm" onclick="lostAct('${x.id}','ok')">정상 확인</button><button class="btn b-ok b-sm" onclick="lostAct('${x.id}','found')">찾음 처리</button><button class="btn b-urg b-sm" onclick="lostAct('${x.id}','hidden')">허위 · 숨기기</button>`:`<button class="btn b-no b-sm" onclick="lostAct('${x.id}','live')">다시 진행 중으로</button>`}</div></div>`).join('')}</div>
-  <div class="note" style="background:#EFE6D8;color:#3B2A20">위치는 다른 사용자에게 동 단위까지만 보여요. 관리자는 정확한 핀을 볼 수 있어요.</div>`;
+    <div class="ac">${x.lat?`<a class="btn b-no b-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${x.lat},${x.lng}">지도</a>`:''}${x.status==='live'?`<button class="btn b-no b-sm" onclick="lostAct('${x.id}','ok')">정상 확인</button><button class="btn b-ok b-sm" onclick="lostAct('${x.id}','found')">찾음 처리</button><button class="btn b-urg b-sm" onclick="lostAct('${x.id}','hidden')">허위 · 숨기기</button>`:`<button class="btn b-no b-sm" onclick="lostAct('${x.id}','live')">처리 대기로</button>`}</div></div>`).join('')}</div>`:`<div class="empty">${LF==='open'?'확인할 실종 신고가 없어요':'해당하는 실종 신고가 없어요'}</div>`)+
+  `<div class="note" style="background:#EFE6D8;color:#3B2A20">'정상 확인'한 신고는 처리 완료로 옮겨지고 앱에는 계속 보여요. 위치는 다른 사용자에게 동 단위까지만 보여요.</div>`;
 };
-function lostAct(id, st){ const s=LS.get('petograph_admin_lost',{}); const prev=s[id]||'live'; s[id]=st; LS.set('petograph_admin_lost',s); log(`실종 · ${id} → ${st}`); draw(); toast('처리했어요', ()=>{ const s2=LS.get('petograph_admin_lost',{}); s2[id]=prev; LS.set('petograph_admin_lost',s2); }); }
+function lostAct(id, st){ const s=LS.get('petograph_admin_lost',{}); const prev=s[id]||'live'; s[id]=st; LS.set('petograph_admin_lost',s); log(`실종 · ${id} → ${({ok:'정상 확인',found:'찾음',hidden:'허위 · 숨김',live:'처리 대기로'})[st]}`); draw(); toast('처리했어요', ()=>{ const s2=LS.get('petograph_admin_lost',{}); s2[id]=prev; LS.set('petograph_admin_lost',s2); }); }
 
 /* ---------- 회원 ---------- */
 let UQ='';
 VIEWS.users=()=>{ const s=sanctions(); const list=DEMO_USERS.filter(u=>!UQ||(u.id+u.name).toLowerCase().includes(UQ.toLowerCase()));
   return `<input class="inp" placeholder="아이디나 이름으로 찾기" value="${esc(UQ)}" oninput="UQ=this.value;clearTimeout(window._uq);window._uq=setTimeout(()=>{draw();const i=document.querySelector('#v .inp');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
-  <div class="list">${list.map(u=>{ const x=s[u.id]||{warn:0,ban:''}; return `<div class="li"><div class="th" style="display:flex;align-items:center;justify-content:center;font-weight:900">${esc(u.name[0])}</div>
-    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(u.id)}</b>${x.ban?`<span class="pill p-urg">${esc(x.ban.split(' · ')[0])}</span>`:x.warn?`<span class="pill p-warn">경고 ${x.warn}회</span>`:''}</div><div class="sm one">${esc(u.name)} · 가입 ${u.since}</div><div class="sm one">사진 ${u.photos}장 · 신고 받음 ${u.reports}회</div></div>
-    <div class="ac">${x.ban||x.warn?`<button class="btn b-no b-sm" onclick="usr('${u.id}','unban')">제재 해제</button>`:''}<button class="btn b-no b-sm" onclick="usr('${u.id}','warn')">경고</button><button class="btn b-urg b-sm" onclick="usr('${u.id}','ban7')">7일 정지</button></div></div>`; }).join('')}</div>`; };
-function usr(id,a){ const prev=JSON.stringify(sanctions()); sanction(id,a); log(`회원 ${id} · ${ACT[a]}`); draw(); toast(ACT[a]+' 했어요', ()=>LS.set('petograph_admin_sanctions', JSON.parse(prev))); }
+  <div class="list">${list.map(u=>{ const x=s[u.id]||{}; const bt=banText(x); return `<div class="li"><div class="th" style="display:flex;align-items:center;justify-content:center;font-weight:900">${esc(u.name[0])}</div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(u.id)}</b>${bt?`<span class="pill p-urg">${esc(bt)}</span>`:''}${x.warn?`<span class="pill p-warn">경고 ${x.warn}</span>`:''}</div><div class="sm one">${esc(u.name)} · 가입 ${u.since}</div><div class="sm one">사진 ${u.photos}장 · 신고 받음 ${u.reports}회</div></div>
+    <div class="ac">${bt||x.warn?`<button class="btn b-no b-sm" onclick="usr('${u.id}')">제재 해제</button>`:''}<button class="btn b-no b-sm" onclick="sanctionSheet('${u.id}',null,'warn')">경고</button><button class="btn b-urg b-sm" onclick="sanctionSheet('${u.id}',null,'ban')">정지</button></div></div>`; }).join('')}</div>`; };
+function usr(id){ const prev=JSON.stringify(sanctions()); sanction(id,'unban'); log(`회원 ${id} · 제재 해제`); draw(); toast('제재를 풀었어요', ()=>LS.set('petograph_admin_sanctions', JSON.parse(prev))); }
 
 /* ---------- 사진 교환 ---------- */
 VIEWS.swap=()=>{ const cfg=LS.get('petograph_swapcfg',{wait:10, max:'all'});
@@ -402,40 +468,106 @@ VIEWS.swap=()=>{ const cfg=LS.get('petograph_swapcfg',{wait:10, max:'all'});
 function swapCfg(k,v){ const c=LS.get('petograph_swapcfg',{wait:10,max:'all'}); c[k]=v; LS.set('petograph_swapcfg',c); log(`사진 교환 설정 · ${k}=${v}`); toast('저장했어요'); }
 
 /* ---------- 고객 문의 ---------- */
-VIEWS.cs=()=>{ const ds=LS.get('petograph_admin_cs',{});
-  return `<div class="list">${DEMO_CS.map(q=>`<div class="cardx" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="one" style="min-width:0">${esc(q.title)}</b><span class="pill ${ds[q.id]?'p-ok':'p-warn'}">${ds[q.id]?'답변 완료':'답변 대기'}</span></div><div style="font-size:12px;color:#7A6352">${esc(q.user)} · ${ago(q.ts)}</div><div style="font-size:13.5px">${esc(q.body)}</div>
-    ${ds[q.id]?`<div style="background:#F2EEE8;border-radius:10px;padding:10px;font-size:13px">↳ ${esc(ds[q.id])}</div>`:`<textarea class="inp" id="ans-${q.id}" placeholder="답변을 적어 주세요"></textarea><div style="display:flex;justify-content:flex-end"><button class="btn b-ink" onclick="answer('${q.id}')">답변 보내기</button></div>`}</div>`).join('')}</div>`; };
-function answer(id){ const t=(document.getElementById('ans-'+id)||{}).value||''; if(!t.trim()){ toast('답변을 적어 주세요'); return; } const ds=LS.get('petograph_admin_cs',{}); ds[id]=t.trim().slice(0,500); LS.set('petograph_admin_cs',ds); log('고객 문의 답변 · '+id); draw(); toast('답변을 보냈어요'); }
+let CF='open';
+VIEWS.cs=()=>{ const ds=csDone(), dn=q=>!!ds[q.id], list=byTab(CF,DEMO_CS,dn);
+  return stTabs(CF,'CF',DEMO_CS,dn)+(list.length?`<div class="list">${list.map(q=>`<div class="cardx" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="one" style="min-width:0">${esc(q.title)}</b><span class="pill ${ds[q.id]?'p-ok':'p-warn'}">${ds[q.id]?'처리 완료':'처리 대기'}</span></div><div style="font-size:12px;color:#7A6352">${esc(q.user)} · ${ago(q.ts)}</div><div style="font-size:13.5px">${esc(q.body)}</div>
+    ${ds[q.id]?`<div style="background:#F2EEE8;border-radius:10px;padding:10px;font-size:13px">↳ ${esc(ds[q.id])}</div><div style="display:flex;justify-content:flex-end"><button class="btn b-no b-sm" onclick="reopenCs('${q.id}')">처리 대기로</button></div>`:`<textarea class="inp" id="ans-${q.id}" placeholder="답변을 적어 주세요"></textarea><div style="display:flex;justify-content:flex-end"><button class="btn b-ink" onclick="answer('${q.id}')">답변 보내기</button></div>`}</div>`).join('')}</div>`:`<div class="empty">${CF==='open'?'답변할 문의가 없어요':'해당하는 문의가 없어요'}</div>`); };
+function answer(id){ const t=(document.getElementById('ans-'+id)||{}).value||''; if(!t.trim()){ toast('답변을 적어 주세요'); return; } const ds=csDone(); ds[id]=t.trim().slice(0,500); LS.set('petograph_admin_cs',ds); log('고객 문의 답변 · '+id); draw(); toast('답변을 보내고 처리 완료로 옮겼어요'); }
+function reopenCs(id){ const ds=csDone(); delete ds[id]; LS.set('petograph_admin_cs',ds); log('고객 문의 다시 열기 · '+id); draw(); }
 
-/* ---------- 미션 관리 (앱의 미션 목록을 그대로 읽어요) ---------- */
-let MIS=null, MQ='', MC='all';
+/* ---------- 미션 관리 (앱의 미션 목록 + 관리자가 추가한 미션) ---------- */
+let MIS=null, MQ='', MC='all', MADD=false;
 const CATK={face:'얼굴',body:'몸',daily:'일상',play:'놀이',out:'바깥',together:'함께',art:'감성',special:'특별'};
 async function loadMissions(){ try{ const t=await (await fetch('features.js',{cache:'no-store'})).text(); const m=t.match(/const MISSIONS = `([^`]+)`/); const dog=(t.match(/DOG_ONLY = new Set\(\[([^\]]*)\]/)||[])[1]||'', cat=(t.match(/CAT_ONLY = new Set\(\[([^\]]*)\]/)||[])[1]||'';
   MIS=m[1].split(';').map(x=>{ const [c,id,ko]=x.split('|'); return {c,id,ko,for: dog.includes(`'${id}'`)?'강아지':cat.includes(`'${id}'`)?'고양이':'전체'}; }); }catch(e){ MIS=[]; } if(V==='missions') draw(); }
+const misExtra=()=>LS.get('petograph_missions_extra',[]);
 VIEWS.missions=()=>{ if(!MIS) return `<div class="empty">미션 목록을 불러오는 중…</div>`;
   const off=LS.get('petograph_mission_off',[]); const use={}; mine().forEach(e=>{ if(e.mission) use[e.mission]=(use[e.mission]||0)+1; });
-  const list=MIS.filter(m=>(MC==='all'||m.c===MC)&&(!MQ||m.ko.includes(MQ)));
-  return `<div class="tb"><div class="l chips">${[['all','전체']].concat(Object.entries(CATK)).map(([k,n])=>`<button class="chip ${MC===k?'on':''}" onclick="MC='${k}';draw()">${n}</button>`).join('')}</div><span style="font-size:12px;color:#7A6352;flex:none">${MIS.length-off.length}/${MIS.length}개 사용 중</span></div>
-  <input class="inp" placeholder="미션 이름으로 찾기" value="${esc(MQ)}" onchange="MQ=this.value;draw()">
-  <div class="list">${list.map(m=>`<div class="li" style="padding:10px 14px"><div class="tx"><b class="one">${esc(m.ko)}</b><div class="sm one">${CATK[m.c]||m.c} · ${m.for} · 이 브라우저 참여 ${use[m.id]||0}회</div></div><button class="tog ${off.includes(m.id)?'':'on'}" aria-label="${esc(m.ko)} 사용" aria-pressed="${!off.includes(m.id)}" onclick="misTog('${m.id}')"></button></div>`).join('')}</div>`; };
-function misTog(id){ let off=LS.get('petograph_mission_off',[]); const was=off.includes(id); off=was?off.filter(x=>x!==id):off.concat(id); LS.set('petograph_mission_off',off); const m=MIS.find(x=>x.id===id); log(`미션 ${was?'켜기':'끄기'} · ${m?m.ko:id}`); draw(); toast(was?'다시 켰어요':'껐어요 · 오늘 이후 미션에서 빠져요'); }
+  const ex=misExtra().map(m=>({c:m.c,id:m.id,ko:m.ko,for:{all:'전체',dog:'강아지',cat:'고양이'}[m.for]||'전체',custom:true}));
+  const all=ex.concat(MIS); const list=all.filter(m=>(MC==='all'||m.c===MC)&&(!MQ||m.ko.includes(MQ)));
+  return `<div class="tb"><div class="l chips">${[['all','전체']].concat(Object.entries(CATK)).map(([k,n])=>`<button class="chip ${MC===k?'on':''}" onclick="MC='${k}';draw()">${n}</button>`).join('')}</div><button class="btn b-ink" onclick="MADD=!MADD;draw()">${MADD?'닫기':'+ 미션 추가'}</button></div>
+  ${MADD?`<div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>새 미션</h3>
+    <label class="f">미션 이름 (한국어)<input class="inp" id="mk" maxlength="16" placeholder="예) 눈 맞으며 산책"></label>
+    <label class="f">영어 이름 (선택)<input class="inp" id="me" maxlength="30" placeholder="Walk in the snow"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">분류<select class="inp" id="mc">${Object.entries(CATK).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label class="f">대상<select class="inp" id="mf"><option value="all">전체</option><option value="dog">강아지</option><option value="cat">고양이</option></select></label></div>
+    <span style="font-size:12px;color:#7A6352">이름은 16자까지 · 앱 미션 카드에서 한 줄로 보여요</span><button class="btn b-ink" onclick="addMission()">추가</button></div>`:''}
+  <div class="tb"><input class="inp" style="flex:1;min-width:0" placeholder="미션 이름으로 찾기" value="${esc(MQ)}" onchange="MQ=this.value;draw()"><span style="font-size:12px;color:#7A6352;flex:none">${all.length-off.length}/${all.length}개 사용 중</span></div>
+  <div class="list">${list.map(m=>`<div class="li" style="padding:10px 14px"><div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(m.ko)}</b>${m.custom?'<span class="pill p-ok">추가함</span>':''}</div><div class="sm one">${CATK[m.c]||m.c} · ${m.for} · 이 브라우저 참여 ${use[m.id]||0}회</div></div>${m.custom?`<button class="btn b-no b-sm" onclick="delMission('${m.id}')">삭제</button>`:''}<button class="tog ${off.includes(m.id)?'':'on'}" aria-label="${esc(m.ko)} 사용" aria-pressed="${!off.includes(m.id)}" onclick="misTog('${m.id}')"></button></div>`).join('')}</div>`; };
+function addMission(){ const ko=document.getElementById('mk').value.trim().slice(0,16); if(!ko){ toast('미션 이름을 적어 주세요'); return; }
+  const all=misExtra(); if(all.some(m=>m.ko===ko)||(MIS||[]).some(m=>m.ko===ko)){ toast('같은 이름의 미션이 있어요'); return; }
+  const m={id:'x'+Date.now().toString(36), ko, en:document.getElementById('me').value.trim().slice(0,30)||ko, c:document.getElementById('mc').value, for:document.getElementById('mf').value};
+  all.unshift(m); LS.set('petograph_missions_extra', all); MADD=false; log('미션 추가 · '+ko); draw(); toast('추가했어요 · 앱 미션에 섞여 나와요'); }
+function delMission(id){ const m=misExtra().find(x=>x.id===id); if(!m || !confirmInline(id)) return; LS.set('petograph_missions_extra', misExtra().filter(x=>x.id!==id)); log('미션 삭제 · '+m.ko); draw(); toast('삭제했어요'); }
+let DELARM=null; function confirmInline(id){ if(DELARM===id){ DELARM=null; return true; } DELARM=id; toast('한 번 더 누르면 삭제돼요'); setTimeout(()=>{ if(DELARM===id) DELARM=null; },3000); return false; }
+function misTog(id){ let off=LS.get('petograph_mission_off',[]); const was=off.includes(id); off=was?off.filter(x=>x!==id):off.concat(id); LS.set('petograph_mission_off',off); const m=(MIS||[]).concat(misExtra()).find(x=>x.id===id); log(`미션 ${was?'켜기':'끄기'} · ${m?m.ko:id}`); draw(); toast(was?'다시 켰어요':'껐어요 · 오늘 이후 미션에서 빠져요'); }
 
 /* ---------- 공지 · 푸시 ---------- */
-VIEWS.notice=()=>{ const l=LS.get('petograph_notices',[]);
-  return `<div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>새 공지</h3><label class="f">제목<input class="inp" id="nt" maxlength="40"></label><label class="f">내용<textarea class="inp" id="nb" maxlength="300"></textarea></label>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select class="inp" id="na" style="width:auto"><option>전체</option><option>강아지 가족</option><option>고양이 가족</option></select><label style="display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" id="np" style="width:20px;height:20px;accent-color:#B4532E"> 푸시 알림도 보내기</label><button class="btn b-ink" style="margin-left:auto" onclick="addNotice()">등록</button></div></div>
-  ${l.length?`<div class="list">${l.slice().reverse().map(n=>`<div class="li"><div class="tx"><b class="one">${esc(n.t)}</b><div class="sm one">${esc(n.a)} · ${n.p?'푸시 포함 · ':''}${ago(n.ts)}</div></div></div>`).join('')}</div>`:''}
-  <span style="font-size:12px;color:#7A6352">앱 화면 표시와 푸시 발송은 서버를 연결한 뒤에 동작해요.</span>`; };
-function addNotice(){ const t=document.getElementById('nt').value.trim(); if(!t){ toast('제목을 적어 주세요'); return; } const l=LS.get('petograph_notices',[]); l.push({t, b:document.getElementById('nb').value.trim(), a:document.getElementById('na').value, p:document.getElementById('np').checked, ts:Date.now()}); LS.set('petograph_notices',l); log('공지 등록 · '+t); draw(); toast('등록했어요'); }
+let NF={t:'',b:'',a:'전체',p:true,k:'notice'};
+const notices=()=>LS.get('petograph_notices',[]);
+VIEWS.notice=()=>{ const l=notices();
+  return `<div class="g2" style="align-items:start"><div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>새 공지</h3>
+   <div class="seg" style="align-self:flex-start"><button class="${NF.k==='notice'?'on':''}" onclick="NF.k='notice';draw()">공지</button><button class="${NF.k==='event'?'on':''}" onclick="NF.k='event';draw()">이벤트</button><button class="${NF.k==='update'?'on':''}" onclick="NF.k='update';draw()">업데이트</button></div>
+   <label class="f">제목 <span style="font-weight:400;color:#7A6352">푸시에 한 줄로 보여요 · 24자</span><input class="inp" maxlength="24" value="${esc(NF.t)}" oninput="NF.t=this.value;nPrev()"></label>
+   <label class="f">내용<textarea class="inp" maxlength="500" style="min-height:120px" oninput="NF.b=this.value;nPrev()">${esc(NF.b)}</textarea></label>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select class="inp" style="width:auto" onchange="NF.a=this.value">${['전체','강아지 가족','고양이 가족'].map(a=>`<option ${NF.a===a?'selected':''}>${a}</option>`).join('')}</select><label style="display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" ${NF.p?'checked':''} onchange="NF.p=this.checked" style="width:20px;height:20px;accent-color:#B4532E"> 푸시 알림도 보내기</label><button class="btn b-ink" style="margin-left:auto" onclick="addNotice()">등록</button></div></div>
+   <div class="cardx"><h3>사용자에게 이렇게 보여요</h3><div id="nprev"></div><a class="btn b-no b-sm" style="text-decoration:none;margin-top:10px" href="notice-concepts.html" target="_blank" rel="noopener">보이는 방식 시안 전체 보기</a></div></div>
+  <h3 style="margin:4px 0 0;font-size:15px">등록한 공지 ${l.length}</h3>
+  ${l.length?`<div class="list">${l.slice().reverse().map(n=>`<button class="li" style="text-align:left;width:100%" onclick="openNotice('${n.id}')"><div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${n.k==='event'?'p-urg':n.k==='update'?'p-ok':'p-g'}">${({notice:'공지',event:'이벤트',update:'업데이트'})[n.k||'notice']}</span><b class="one" style="min-width:0">${esc(n.t)}</b></div><div class="sm one">${esc(n.a)} · ${n.p?'푸시 포함 · ':''}${ago(n.ts)} · ${esc(n.by||'')}</div></div><span style="color:#7A6352;flex:none">새 창 ↗</span></button>`).join('')}</div>`:`<div class="empty">아직 등록한 공지가 없어요</div>`}
+  <span style="font-size:12px;color:#7A6352">실제 푸시 발송은 서버를 연결한 뒤에 동작해요. 앱 안에서 보이는 방식은 시안에서 고르시면 바로 넣을게요.</span>`; };
+function nPrev(){ const el=document.getElementById('nprev'); if(!el) return; const t=NF.t||'제목을 적어 주세요', b=NF.b||'내용이 여기에 보여요';
+  el.innerHTML=`<div style="background:linear-gradient(160deg,#3B2A20,#7A5A44);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px">
+   <div style="color:#fff;text-align:center;font:300 34px 'Noto Sans KR'">9:41</div>
+   <div style="background:rgba(255,251,245,.92);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start"><span style="width:30px;height:30px;border-radius:8px;background:#B4532E;color:#fff;font:900 10px 'Noto Sans KR';display:flex;align-items:center;justify-content:center;flex:none">PG</span><span style="min-width:0;flex:1"><span style="display:flex;justify-content:space-between;font-size:11px;color:#7A6352"><span>PETOGRAPH</span><span>지금</span></span><b class="one" style="display:block;font-size:13px">${esc(t)}</b><span class="one" style="display:block;font-size:12px;color:#3B2A20">${esc(b.split('\n')[0])}</span></span></div></div>
+   <div style="font-size:12px;color:#7A6352;margin-top:8px">잠금화면 푸시 · 누르면 앱의 공지 상세가 열려요</div>`; }
+function addNotice(){ const t=NF.t.trim(); if(!t){ toast('제목을 적어 주세요'); return; } const l=notices(); const n={id:'n'+Date.now().toString(36), t, b:NF.b.trim(), a:NF.a, p:NF.p, k:NF.k, ts:Date.now(), by:me().name}; l.push(n); LS.set('petograph_notices',l); log('공지 등록 · '+t); NF={t:'',b:'',a:'전체',p:true,k:'notice'}; draw(); toast('등록했어요'); }
+function openNotice(id){ const w=window.open('notice.html?id='+encodeURIComponent(id)+'&admin=1','pg_notice_'+id,'width=430,height=820'); if(!w) location.href='notice.html?id='+encodeURIComponent(id)+'&admin=1'; }
 
 /* ---------- 광고 배너 ---------- */
-VIEWS.ads=()=>{ const l=ads(); const PL={pc:'PC 오른쪽',app:'앱 피드 (예정)'}; const dd=x=>String(x||'-').slice(5).replace('-','.')||'-';
-  return `<div class="note" style="background:#EFE6D8;color:#3B2A20">모바일 앱에는 아직 광고를 보여 주지 않아요. 지금은 <b>PC 오른쪽 자리</b>만 켤 수 있어요.</div>
-  <div class="list">${l.map(a=>`<div class="li"><div class="tx"><b class="one">${esc(a.title)}</b><div class="sm one">${PL[a.place]} · ${dd(a.start)} ~ ${dd(a.end)}</div><div class="sm one">노출 ${a.views.toLocaleString()} · 클릭 ${a.clicks.toLocaleString()}</div></div><span class="pill ${a.on?'p-ok':'p-g'}">${a.on?'노출 중':'꺼짐'}</span><button class="tog ${a.on?'on':''}" aria-label="${esc(a.title)} 노출" ${a.place!=='pc'?'disabled style="opacity:.4"':''} onclick="adTog('${a.id}')"></button></div>`).join('')}</div>
-  <div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>새 배너</h3><label class="f">문구<input class="inp" id="at" maxlength="30" placeholder="예) 펫보험 A — 첫 달 무료"></label><label class="f">링크<input class="inp" id="au" placeholder="https://"></label>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">시작<input class="inp" type="date" id="as"></label><label class="f">끝<input class="inp" type="date" id="ae"></label></div><button class="btn b-ink" onclick="addAd()">추가 (PC 오른쪽)</button></div>`; };
-function adTog(id){ const l=ads(); l.forEach(a=>{ if(a.id===id) a.on=!a.on; else if(a.place==='pc') a.on=false; }); LS.set('petograph_ads',l); const a=l.find(x=>x.id===id); log(`광고 ${a.on?'켜기':'끄기'} · ${a.title}`); draw(); toast(a.on?'PC 오른쪽에 보여요':'껐어요'); }
-function addAd(){ const t=document.getElementById('at').value.trim(); if(!t){ toast('문구를 적어 주세요'); return; } const l=ads(); l.push({id:'a'+Date.now(), title:t, url:document.getElementById('au').value.trim(), place:'pc', start:document.getElementById('as').value||'-', end:document.getElementById('ae').value||'-', on:false, views:0, clicks:0}); LS.set('petograph_ads',l); log('광고 추가 · '+t); draw(); toast('추가했어요'); }
+let AF=null; // 추가·수정 중인 배너
+const AD_PL={pc:'PC 오른쪽',app:'앱 피드 (예정)'}; const dd=x=>String(x||'-').slice(5).replace('-','.')||'-';
+const ymd=t=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }; const todayStr=()=>ymd(Date.now());
+function adLive(a){ const t=todayStr(); return a.on && (!a.start||a.start<=t) && (!a.end||a.end>=t); }
+VIEWS.ads=()=>{ const l=ads();
+  return `<div class="note" style="background:#EFE6D8;color:#3B2A20">모바일 앱에는 아직 광고를 보여 주지 않아요. 지금은 <b>PC 오른쪽 자리(320×100)</b>만 켤 수 있고, 한 번에 하나만 보여요.</div>
+  <div class="tb"><b style="font-size:15px">배너 ${l.length}</b><button class="btn b-ink" onclick="adEdit()">+ 새 배너</button></div>
+  ${AF?adForm():''}
+  <div class="list">${l.map(a=>`<div class="li"><div class="th" style="width:96px;height:30px;border-radius:6px">${a.img?`<img class="c" src="${esc(a.img)}" alt="">`:`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#7A6352;background:#F7F1E8">글자 배너</div>`}</div>
+    <div class="tx"><b class="one">${esc(a.title)}</b><div class="sm one">${AD_PL[a.place]} · ${dd(a.start)} ~ ${dd(a.end)}</div><div class="sm one">노출 ${(a.views||0).toLocaleString()} · 클릭 ${(a.clicks||0).toLocaleString()}</div></div>
+    <span class="pill ${adLive(a)?'p-ok':a.on?'p-warn':'p-g'}">${adLive(a)?'노출 중':a.on?'기간 밖':'꺼짐'}</span>
+    <div class="ac"><button class="btn b-no b-sm" onclick="adPreview('${a.id}')">미리 보기</button><button class="btn b-no b-sm" onclick="adEdit('${a.id}')">수정</button><button class="tog ${a.on?'on':''}" aria-label="${esc(a.title)} 노출" ${a.place!=='pc'?'disabled style="opacity:.4"':''} onclick="adTog('${a.id}')"></button></div></div>`).join('')}</div>`; };
+function adForm(){ return `<div class="cardx g2" style="align-items:start">
+  <div style="display:flex;flex-direction:column;gap:10px"><h3>${AF.id?'배너 수정':'새 배너'}</h3>
+   <label class="f">배너 이미지 <span style="font-weight:400;color:#7A6352">권장 640×200 (3.2:1) · 없으면 글자 배너</span>
+    <div style="display:flex;gap:8px;align-items:center"><label class="btn b-no" style="cursor:pointer">이미지 고르기<input type="file" accept="image/*" style="display:none" onchange="adImg(this)"></label>${AF.img?`<button class="btn b-no b-sm" onclick="AF.img='';draw()">이미지 빼기</button>`:''}</div></label>
+   <label class="f">문구 <span style="font-weight:400;color:#7A6352">이미지가 없을 때 보여요 · 20자</span><input class="inp" maxlength="20" value="${esc(AF.title)}" placeholder="예) 펫보험 A — 첫 달 무료" oninput="AF.title=this.value;adPrevBox()"></label>
+   <label class="f">눌렀을 때 열 주소<input class="inp" value="${esc(AF.url)}" placeholder="https://" oninput="AF.url=this.value"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">시작<input class="inp" type="date" value="${esc(AF.start)}" onchange="AF.start=this.value"></label><label class="f">끝<input class="inp" type="date" value="${esc(AF.end)}" onchange="AF.end=this.value"></label></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">${[['오늘부터 1주',7],['2주',14],['한 달',30]].map(([l,n])=>`<button class="chip" onclick="adRange(${n})">${l}</button>`).join('')}</div>
+   <label style="display:flex;gap:10px;align-items:center;font-size:13.5px"><input type="checkbox" ${AF.on?'checked':''} onchange="AF.on=this.checked" style="width:22px;height:22px;accent-color:#B4532E">저장하면 바로 노출하기</label>
+   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">${AF.id?`<button class="btn b-no" onclick="adDel()">삭제</button>`:''}<button class="btn b-no" onclick="AF=null;draw()">취소</button><button class="btn b-ink" onclick="adSave()">저장</button></div></div>
+  <div><h3>PC 화면에서 이렇게 보여요</h3><div id="adprev"></div></div></div>`; }
+function adPrevBox(){ const el=document.getElementById('adprev'); if(!el||!AF) return; el.innerHTML=deskMock(AF); }
+function deskMock(a){ return `<div style="background:#F7F1E8;border:1px solid var(--line);border-radius:14px;padding:12px;width:100%;max-width:344px;display:flex;flex-direction:column;gap:10px">
+  <div style="background:#FFFBF5;border:1px solid var(--line);border-radius:14px;padding:12px"><span class="pill" style="background:#3B2A20;color:#fff">콩이의 오늘 미션</span><div style="font:700 17px 'Noto Sans KR';margin:6px 0 0">하품하는 순간</div></div>
+  <div style="background:#FFFBF5;border:1px solid var(--line);border-radius:14px;padding:12px"><b style="font-size:13px">근처 실종 소식</b><div style="height:38px;margin-top:8px;border-radius:10px;background:#FBE3D6"></div></div>
+  <div style="height:100px;border-radius:16px;overflow:hidden;position:relative;${a.img?'':'border:1.5px dashed #D8CBB8;background:rgba(255,251,245,.6);display:flex;flex-direction:column;align-items:center;justify-content:center'}">${a.img?`<img class="c" src="${esc(a.img)}" alt=""><span style="position:absolute;left:8px;top:6px;font-size:10px;background:rgba(0,0,0,.45);color:#fff;border-radius:6px;padding:1px 5px">광고</span>`:`<small style="font-size:10px;color:#7A6352">광고</small><b class="one" style="max-width:280px">${esc(a.title||'문구를 적어 주세요')}</b>`}</div></div>
+  <span style="font-size:12px;color:#7A6352;display:block;margin-top:6px">실제 크기 320×100 · 오른쪽 패널 맨 아래</span>`; }
+function adEdit(id){ const a=id?ads().find(x=>x.id===id):null; AF=a?Object.assign({},a):{id:'', title:'', url:'', img:'', place:'pc', start:todayStr(), end:'', on:false}; if(!AF.end){ AF.end=ymd(Date.now()+7*DAY); } draw(); adPrevBox(); window.scrollTo({top:0,behavior:'smooth'}); }
+function adRange(n){ AF.start=todayStr(); AF.end=ymd(Date.now()+n*DAY); draw(); adPrevBox(); }
+function adImg(inp){ const f=inp.files&&inp.files[0]; if(!f) return; if(!/^image\//.test(f.type)){ toast('이미지 파일만 넣을 수 있어요'); return; }
+  const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const W=640, H=200, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+    const s=Math.max(W/im.width, H/im.height), w=im.width*s, h=im.height*s; x.drawImage(im,(W-w)/2,(H-h)/2,w,h); AF.img=c.toDataURL('image/jpeg',.82); draw(); adPrevBox(); }; im.onerror=()=>toast('이미지를 읽지 못했어요'); im.src=r.result; }; r.readAsDataURL(f); }
+function adSave(){ if(!AF.title.trim() && !AF.img){ toast('이미지나 문구 중 하나는 있어야 해요'); return; } if(AF.end && AF.start && AF.end<AF.start){ toast('끝 날짜가 시작보다 빨라요'); return; }
+  const l=ads(); const isNew=!AF.id; if(isNew){ AF.id='a'+Date.now().toString(36); AF.views=0; AF.clicks=0; }
+  if(AF.on) l.forEach(a=>{ if(a.place==='pc' && a.id!==AF.id) a.on=false; });
+  const i=l.findIndex(a=>a.id===AF.id); if(i>=0) l[i]=AF; else l.unshift(AF);
+  try{ localStorage.setItem('petograph_ads', JSON.stringify(l)); }catch(e){ toast('저장 공간이 부족해요 · 이미지를 줄여 주세요'); return; }
+  log(`광고 ${isNew?'추가':'수정'} · ${AF.title||'이미지 배너'}${AF.on?' · 노출':''}`); AF=null; draw(); toast('저장했어요'); }
+function adDel(){ if(!confirmInline('ad'+AF.id)) return; LS.set('petograph_ads', ads().filter(a=>a.id!==AF.id)); log('광고 삭제 · '+(AF.title||'이미지 배너')); AF=null; draw(); toast('삭제했어요'); }
+function adTog(id){ const l=ads(); l.forEach(a=>{ if(a.id===id) a.on=!a.on; else if(a.place==='pc') a.on=false; }); LS.set('petograph_ads',l); const a=l.find(x=>x.id===id); log(`광고 ${a.on?'켜기':'끄기'} · ${a.title}`); draw(); toast(a.on?(adLive(a)?'PC 오른쪽에 보여요':'켰어요 · 기간이 되면 보여요'):'껐어요'); }
+function adPreview(id){ const a=ads().find(x=>x.id===id); if(!a) return;
+  document.getElementById('ov').innerHTML=`<div class="sheet-w" onclick="if(event.target===this)closeOv()"><div class="sheet" style="width:min(420px,100%)"><div class="sh-h"><b>미리 보기</b><button class="btn b-no b-sm" onclick="closeOv()">닫기</button></div>${deskMock(a)}
+   <a class="btn b-ink" style="text-decoration:none" href="./?adpreview=${encodeURIComponent(id)}" target="_blank" rel="noopener">실제 PC 화면으로 보기 ↗</a><span style="font-size:12px;color:#7A6352">PC(가로 1100px 이상)에서 열면 꺼진 배너도 미리 보기로 보여요</span></div></div>`; }
 
 /* ---------- 품종 목록 ---------- */
 let BRD=null, BT='dog', BQ='';
@@ -459,10 +591,27 @@ function aiSet(k,v){ const c=LS.get('petograph_aicfg',{}); const old=AIC()[k]; c
 function aiReset(){ LS.set('petograph_aicfg',{}); log('AI 기준값 · 기본값으로 되돌림'); draw(); toast('기본값으로 되돌렸어요'); }
 
 /* ---------- 관리자 · 권한 ---------- */
-VIEWS.admins=()=>{ const P=['사진 검수','신고 · 제재','실종 관리','회원 정보 보기','미션 · 공지','광고','AI 기준값','관리자 추가'];
-  const R=[['운영팀 (최고 관리자)','운영팀',[1,1,1,1,1,1,1,1]],['검수 담당','검수팀 2명',[1,0,0,0,0,0,0,0]],['신고 · 실종 담당','안전팀 1명',[1,1,1,1,0,0,0,0]],['콘텐츠 · 광고','마케팅 1명',[0,0,0,0,1,1,0,0]]];
-  return `<div class="list">${R.map(([n,w,p])=>`<div class="cardx"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="one">${n}</b><span class="pill p-g">${w}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${P.map((x,i)=>`<span class="pill ${p[i]?'p-ok':'p-g'}" style="${p[i]?'':'opacity:.5;text-decoration:line-through'}">${x}</span>`).join('')}</div></div>`).join('')}</div>
-  <span style="font-size:12px;color:#7A6352">로그인 연결 후 관리자 계정마다 역할을 정할 수 있어요. 모든 관리자 행동은 활동 기록에 남아요.</span>`; };
+let AADD=false;
+VIEWS.admins=()=>{ touchMe(); const R=roles(), A=admins(), sup=isSuper();
+  const onl=A.filter(a=>Date.now()-a.seen<5*MIN).length;
+  return `<div class="kp">${[['전체 관리자',A.length],['최고 관리자',A.filter(a=>a.role==='super').length],['지금 접속 중',onl]].map(([l,v])=>`<div class="k"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
+  ${sup?'':`<div class="note">권한 설정과 운영자 추가는 <b>최고 관리자</b>만 할 수 있어요. 지금은 보기만 가능해요.</div>`}
+  <div class="tb"><b style="font-size:15px">관리자 목록</b>${sup?`<button class="btn b-ink" onclick="AADD=!AADD;draw()">${AADD?'닫기':'+ 운영자 추가'}</button>`:''}</div>
+  ${AADD&&sup?`<div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>운영자 추가</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">이름<input class="inp" id="an" maxlength="10"></label><label class="f">이메일<input class="inp" id="ae2" type="email" placeholder="name@petograph.app"></label></div>
+    <label class="f">역할<select class="inp" id="ar">${R.map(r=>`<option value="${r.id}" ${r.id==='review'?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label><span style="font-size:12px;color:#7A6352">추가하면 이메일로 초대 링크가 가요 (서버 연결 후)</span><button class="btn b-ink" onclick="addAdmin()">추가</button></div>`:''}
+  <div class="list">${A.map(a=>{ const [oc,ot]=onlineText(a); const r=R.find(x=>x.id===a.role)||R[0]; const self=a.id===meId(); return `<div class="li"><div class="th" style="display:flex;align-items:center;justify-content:center;font-weight:900;position:relative">${esc(a.name[0])}<span style="position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-radius:5px;border:2px solid #fff;background:${oc==='p-ok'?'#2F7D4F':'#C9BBA8'}"></span></div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(a.name)}${self?' (나)':''}</b><span class="pill ${a.role==='super'?'p-urg':'p-g'}">${esc(r.name)}</span></div><div class="sm one">${esc(a.email)}</div><div class="sm one"><span class="pill ${oc}" style="font-size:10px">${ot}</span></div></div>
+    <div class="ac">${sup&&!self?`<select class="inp" style="width:auto;height:36px" aria-label="${esc(a.name)} 역할" onchange="setRole('${a.id}',this.value)">${R.map(x=>`<option value="${x.id}" ${x.id===a.role?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn b-no b-sm" onclick="delAdmin('${a.id}')">내보내기</button>`:''}<button class="btn b-no b-sm" onclick="switchMe('${a.id}')" title="시안 확인용">${self?'접속 중':'이 계정으로 보기'}</button></div></div>`; }).join('')}</div>
+  <b style="font-size:15px">역할별 권한</b>
+  <div class="list">${R.map(r=>`<div class="cardx"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="one">${esc(r.name)}</b><span class="pill p-g">${A.filter(a=>a.role===r.id).length}명</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${PERMS.map(([k,n])=>{ const on=r.perms.includes(k); return sup&&!r.fixed?`<button class="chip ${on?'on':''}" onclick="togPerm('${r.id}','${k}')">${on?'✓ ':''}${n}</button>`:`<span class="pill ${on?'p-ok':'p-g'}" style="${on?'':'opacity:.5;text-decoration:line-through'}">${n}</span>`; }).join('')}${r.fixed?'<span class="pill p-urg">관리자 관리 · 활동 기록</span>':''}</div></div>`).join('')}</div>
+  <span style="font-size:12px;color:#7A6352">'이 계정으로 보기'는 시안 확인용이에요. 권한이 없는 메뉴는 🔒로 잠겨요. 모든 관리자 행동은 활동 기록에 남아요.</span>`; };
+function addAdmin(){ if(!isSuper()) return; const n=document.getElementById('an').value.trim(), e=document.getElementById('ae2').value.trim(); if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ toast('이름과 이메일을 확인해 주세요'); return; }
+  const l=admins(); if(l.some(a=>a.email===e)){ toast('이미 있는 이메일이에요'); return; } const r=document.getElementById('ar').value; l.push({id:'u'+Date.now().toString(36), name:n.slice(0,10), email:e, role:r, seen:0}); LS.set('petograph_admin_users', l); AADD=false; log(`운영자 추가 · ${n} (${roles().find(x=>x.id===r).name})`); draw(); toast('추가했어요'); }
+function setRole(id, r){ if(!isSuper()) return; const l=admins(); const a=l.find(x=>x.id===id); if(a.role==='super' && r!=='super' && l.filter(x=>x.role==='super').length<2){ toast('최고 관리자는 한 명 이상 있어야 해요'); draw(); return; } a.role=r; LS.set('petograph_admin_users', l); log(`역할 변경 · ${a.name} → ${roles().find(x=>x.id===r).name}`); draw(); toast('바꿨어요'); }
+function delAdmin(id){ if(!isSuper()) return; const l=admins(); const a=l.find(x=>x.id===id); if(a.role==='super' && l.filter(x=>x.role==='super').length<2){ toast('최고 관리자는 한 명 이상 있어야 해요'); return; } if(!confirmInline('adm'+id)) return; LS.set('petograph_admin_users', l.filter(x=>x.id!==id)); log('운영자 내보내기 · '+a.name); draw(); toast('내보냈어요'); }
+function togPerm(rid, k){ if(!isSuper()) return; const R=roles(); const r=R.find(x=>x.id===rid); if(r.fixed) return; r.perms=r.perms.includes(k)?r.perms.filter(x=>x!==k):r.perms.concat(k); LS.set('petograph_admin_roles', R); log(`권한 ${r.perms.includes(k)?'주기':'빼기'} · ${r.name} · ${PERMS.find(p=>p[0]===k)[1]}`); draw(); }
+function switchMe(id){ LS.set('petograph_admin_me', id); touchMe(); draw(); toast(me().name+' 계정으로 보는 중'); }
 
 /* ---------- 활동 기록 ---------- */
 VIEWS.log=()=>{ const l=LS.get('petograph_admin_log',[]).slice().reverse();

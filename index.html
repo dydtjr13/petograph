@@ -268,6 +268,39 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .mcue b{color:#F2B27A}
 .mcue .nm{font:700 17px 'Gowun Batang',serif;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcue.ok{background:#1F5C38}.mcue.ok b{color:#CDEBD7}
+.kbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:48px;border-radius:24px;background:#FEE500;color:#191919;font:700 15px 'Noto Sans KR',sans-serif;text-decoration:none;white-space:nowrap;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.kbtn:active{filter:brightness(.95)}
+.kbtn.dark{background:#3B2A20;color:#FFFBF5;box-shadow:none}
+/* v15: PC 달력 B안 */
+@media (min-width:1100px){
+ body.calwide #dl,body.calwide #dr{display:none!important}
+ body.calwide #view{flex:1 1 auto;max-width:1280px;border-left:0;border-right:0}
+}
+.bcal{display:flex;gap:24px;padding:22px 28px 30px;align-items:flex-start}
+.bmain{flex:1;min-width:0}
+.bnav{width:40px;height:40px;border-radius:20px;border:1.5px solid #D8CBB8;background:var(--card);font-size:22px;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.btool{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.bsub{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.bwk,.bgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bwk{font-size:12px;color:var(--muted);text-align:center;margin-bottom:6px}
+.bc{aspect-ratio:1/1;border-radius:12px;position:relative;overflow:hidden;background:#EFE6D8;border:0;padding:0;font-family:inherit;cursor:default}
+.bc.has{cursor:pointer}.bc.has:hover img{transform:scale(1.04)}.bc img{transition:transform .2s}
+.bc.blank{background:none}.bc.future{background:transparent;border:1px dashed #E3D6C3}
+.bc .d{position:absolute;left:8px;top:6px;font-size:12px;font-weight:700;color:var(--muted);z-index:2}
+.bc.has .d{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.bc .n{position:absolute;right:6px;top:6px;min-width:20px;height:20px;border-radius:10px;background:var(--terra);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;z-index:2;padding:0 5px}
+.bc .pend{left:6px;right:6px;bottom:6px;font-size:10px}
+.bc.today{box-shadow:0 0 0 2.5px var(--ink)}
+.bc.mis::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 4px rgba(194,65,12,.45);pointer-events:none;z-index:1}
+.bc.sel{outline:3px solid var(--terra);outline-offset:2px}
+.bside{width:360px;flex:none;display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
+.bside-card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.bphoto{aspect-ratio:4/5;position:relative;overflow:hidden;max-height:400px;width:100%}
+.bphoto img{width:100%;height:100%;object-fit:cover}
+.bthumbs{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto}
+.bthumbs button{width:52px;height:52px;border-radius:10px;overflow:hidden;border:0;padding:0;flex:none;opacity:.6}
+.bthumbs button.on{opacity:1;outline:2px solid var(--terra);outline-offset:1px}
+.bthumbs img{width:100%;height:100%;object-fit:cover}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -300,6 +333,6 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 </div>
 
 <script src="app.js?v=13"></script>
-<script src="features.js?v=14"></script>
+<script src="features.js?v=15"></script>
 </body>
 </html>
