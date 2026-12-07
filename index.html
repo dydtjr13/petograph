@@ -201,6 +201,15 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 @keyframes pulse{50%{opacity:.4}}
 .pend{position:absolute;left:2px;right:2px;bottom:2px;background:rgba(201,138,0,.92);color:#fff;font-size:9px;font-weight:700;border-radius:6px;text-align:center;z-index:2;white-space:nowrap;overflow:hidden}
 .dsel{padding:0 8px;height:46px;font-size:14px;appearance:auto}
+.lostcar{margin:0 0 10px}
+.lc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.lc-track::-webkit-scrollbar{display:none}
+.lc-slide{flex:0 0 100%;scroll-snap-align:center}
+.lc-slide .lostbar{margin-bottom:0}
+.lc-dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.lc-dots span{width:6px;height:6px;border-radius:3px;background:#D8CBB8;transition:width .2s}
+.lc-dots span.on{width:16px;background:#C2410C}
+.one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -214,6 +223,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
         <span class="wm">PET</span><svg width="24" height="24" viewBox="0 0 40 40" aria-hidden="true" style="margin:0 2px"><rect x="2" y="8" width="36" height="28" rx="8" fill="#B4532E"/><rect x="12" y="3" width="14" height="8" rx="3" fill="#B4532E"/><circle cx="20" cy="22" r="9" fill="#FFFBF5"/><g fill="#B4532E" transform="translate(13.6 15.2) scale(.53)"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="5.8" cy="9.5" r="2"/><circle cx="9.6" cy="6.4" r="2"/><circle cx="14.4" cy="6.4" r="2"/><circle cx="18.2" cy="9.5" r="2"/></g></svg><span class="wm">GRAPH</span>
       </div>
       <div style="display:flex">
+        <button class="ic" id="hb-lang" onclick="setLang(LANG==='ko'?'en':'ko')" style="font:700 13px 'Noto Sans KR',sans-serif;color:#3B2A20">EN</button>
         <button class="ic" id="hb-kkuk" onclick="toast(t('soonKkuk'))"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.1a4.3 4.3 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg></button>
         <button class="ic" id="hb-share" onclick="shareLink()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
       </div>
@@ -231,7 +241,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
   </div>
 </div>
 
-<script src="app.js?v=8"></script>
-<script src="features.js?v=8"></script>
+<script src="app.js?v=9"></script>
+<script src="features.js?v=9"></script>
 </body>
 </html>

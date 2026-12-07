@@ -463,7 +463,7 @@ window.openCam = function(mode, lostId){
   S.camMode = mode==='sight' ? 'sight' : 'post'; S.sightFor = lostId || null;
   if(S.camMode==='post' && !S.camMission) S.camMission = null;
   const sight = S.camMode==='sight';
-  const target = sight ? (lostId==='ex' ? {n:tr(EX_LOST.name), ph:EX_LOST.photo} : {n:pName(PETS[LOST.pet]), ph:avatarOf(LOST.pet)}) : null;
+  const target = sight ? (lostId && lostId!=='mine' ? (()=>{ const X=((typeof EX_LOSTS!=='undefined')&&EX_LOSTS.find(e=>e.id===lostId))||EX_LOST; return {n:tr(X.name), ph:X.photo}; })() : {n:pName(PETS[LOST.pet]), ph:avatarOf(LOST.pet)}) : null;
   loadAI().catch(()=>{});
   layer(`<div class="cam" role="dialog" aria-label="${sight?t('sightTitle'):t('shoot')}">
     <div class="bar"><button class="ic" aria-label="${t('close')}" onclick="S.camMission=null;closeCam()" style="background:#2B211B;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFBF5" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
@@ -484,7 +484,7 @@ window.takeShot = function(){
   shot = c.toDataURL('image/jpeg',0.82); S.shotAt = Date.now(); stopStream(); S.camMode==='sight' ? sightReview(false) : review(false);
 };
 window.demoShot = function(){
-  const p=PETS[camPet]; shot = S.camMode==='sight' ? 'k2' : ((p.pics&&p.pics.length) ? p.pics[p.pics.length-1] : (p.type==='cat'?'n3':'k5'));
+  const p=PETS[camPet]; const n=mine.filter(e=>e.pet===camPet).length; const pics=(p.pics&&p.pics.length)?p.pics:(p.type==='cat'?['n3','n2','n4','n1']:['k1','k3','k2','k4']); shot = S.camMode==='sight' ? 'k2' : pics[n % pics.length];
   S.shotAt = Date.now(); stopStream(); S.camMode==='sight' ? sightReview(true) : review(true);
 };
 
@@ -511,7 +511,9 @@ async function runChecks(src){
     await withTimeout(loadAI(), 60000); if(note) note.textContent='';
     if(!im) throw new Error('img');
     const det = await AI.coco.detect(im, 10, 0.15);
-    const pet = det.filter(d=>d.class==='dog'||d.class==='cat').reduce((m,d)=>Math.max(m,d.score),0);
+    let pet = det.filter(d=>d.class==='dog'||d.class==='cat').reduce((m,d)=>Math.max(m,d.score),0);
+    const teddy = det.filter(d=>d.class==='teddy bear').reduce((m,d)=>Math.max(m,d.score),0);
+    if(pet<0.5 && teddy>=0.5) pet = Math.max(pet, 0.45); // 털이 복슬한 강아지를 곰인형으로 보는 경우 → 관리자 확인
     CK.scores.pet = pet; CK.pet = pet>=0.5 ? 'ok' : pet>=0.2 ? 'warn' : 'fail';
     setCk('pet', CK.pet, (pet*100).toFixed(0)+'%');
     const cls = await AI.nsfw.classify(im); const P = n=>(cls.find(c=>c.className===n)||{}).probability||0;
@@ -601,6 +603,225 @@ function sendSight(force){
   clearInterval(ckTimer); const which=S.sightFor; closeLayer(); toast(t('sightSent')); openLostDetail(which==='ex'?'ex':'mine');
 }
 
+
+/* =========================================================
+   v9 — 미션 1일 1개(유저별 랜덤), 실종 알림 슬라이드, 전단 3종, 언어 즉시 전환
+   ========================================================= */
+Object.assign(D.ko, {
+  myMission:n=>`오늘 ${n}의 미션`, missionReroll:'다른 미션으로 바꾸기 (하루 1번)', missionRerolled:'오늘은 이미 한 번 바꿨어요', missionLog:'지난 미션 기록', missionLogDesc:'미션은 매일 사람마다 다르게 하나씩 정해져요. 반려동물 종류에 맞는 미션만 나와요.', missionNone:'아직 참여한 미션이 없어요',
+  posterStyle:'전단 디자인', posterStyles:['또렷하게','인쇄용 고대비','필름 감성'], pLastPlace:'마지막으로 본 곳', pLastTime:'잃어버린 때', pFooter:'보셨다면 PETOGRAPH 앱 \'찾아요\'에서 알려 주세요',
+  posterPreview:'전단 시안 미리보기', langToggle:'English'
+});
+Object.assign(D.en, {
+  myMission:n=>`${n}'s mission today`, missionReroll:'Swap for another mission (once a day)', missionRerolled:'You already swapped today', missionLog:'Mission history', missionLogDesc:'Each person gets one random mission a day, matched to their pet type.', missionNone:'No missions completed yet',
+  posterStyle:'Poster style', posterStyles:['Clear','High contrast','Film'], pLastPlace:'Last seen at', pLastTime:'Went missing', pFooter:'Seen this pet? Let us know in the PETOGRAPH app',
+  posterPreview:'Poster preview', langToggle:'한국어'
+});
+
+/* ---------- 미션: 유저별 · 날짜별 랜덤 1개 ---------- */
+const DOG_ONLY = new Set(['walk','sniff','shake','tug','ball','trick','drive','cafe']);
+const CAT_ONLY = new Set(['whiskers','box','hunt','groom']);
+let UID = lsGet('petograph_uid', null); if(!UID){ UID = Math.random().toString(36).slice(2,10); lsSet('petograph_uid', UID); }
+let REROLL = lsGet('petograph_reroll', {});
+function hstr(s){ let h=2166136261; for(const c of String(s)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function dayKey(d){ return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+function missionPool(petKey){
+  const p = PETS[petKey] || {type:'dog'}; const bd = parseD(p.birth);
+  return MISSIONS.filter(m => !(p.type==='cat' && DOG_ONLY.has(m.id)) && !(p.type!=='cat' && CAT_ONLY.has(m.id)) && m.id!=='holiday' && (m.id!=='cake' || (bd && bd.getMonth()===T0.getMonth() && bd.getDate()===T0.getDate())));
+}
+function missionPick(petKey, date, salt){
+  const pool = missionPool(petKey); let i = hstr(UID+'|'+petKey+'|'+dayKey(date)+'|'+(salt||'')) % pool.length;
+  const y = new Date(date); y.setDate(y.getDate()-1); const yi = hstr(UID+'|'+petKey+'|'+dayKey(y)+'|') % pool.length;
+  if(!salt && i===yi) i=(i+1)%pool.length;
+  return pool[i];
+}
+function missionFor(date, petKey){
+  petKey = petKey || S.pet; const key = petKey+'|'+dayKey(date);
+  const m = REROLL[key] ? MISSION_BY_ID[REROLL[key]] : missionPick(petKey, date);
+  return { main:m, bonus:m };
+}
+function rerollMission(){
+  const key = S.pet+'|'+dayKey(T0);
+  if(REROLL[key]){ toast(t('missionRerolled')); return; }
+  const cur = missionFor(T0).main; let m = missionPick(S.pet, T0, 'r'); let n=0; while(m.id===cur.id && n<5){ m = missionPick(S.pet, T0, 'r'+(++n)); }
+  REROLL[key] = m.id; lsSet('petograph_reroll', REROLL); render();
+}
+function missionDoneToday(){ const id=missionFor(T0).main.id; return mine.some(e=>e.pet===S.pet&&e.y===TODAY.y&&e.m===TODAY.m&&e.d===TODAY.d&&e.mission===id); }
+function missionCard(){
+  const m = missionFor(T0).main, done = missionDoneToday(), rer = !!REROLL[S.pet+'|'+dayKey(T0)];
+  return `<div class="mcard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px"><span class="pill" style="background:#3B2A20;color:#FFFBF5;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(t('myMission',pName(PETS[S.pet])))}</span>${done?`<span class="pill" style="background:#DDEFE3;color:#1F5C38;flex:none">✓ ${t('missionDoneToday')}</span>`:''}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="serif" style="flex:1;min-width:0;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tr(m.name))}</div>
+      <button class="btn pri" style="height:42px;flex:none;padding:0 14px" onclick="S.camMission=${jsArg(m.id)};openCam()">${t('missionShoot')}</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:6px">${rer?'':`<button style="border:0;background:none;padding:0;font-size:12px;color:#7A6352;text-decoration:underline;min-height:32px" onclick="rerollMission()">${t('missionReroll')}</button>`}<button style="border:0;background:none;padding:0;font-size:12px;color:#7A6352;text-decoration:underline;min-height:32px" onclick="openMissions()">${t('missionLog')}</button></div>
+  </div>`;
+}
+function openMissions(){
+  const done = mine.filter(e=>e.mission && e.status!=='rejected').slice().reverse();
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('missionLog')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('missionLog')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <p class="sub" style="margin:6px 0 12px;line-height:1.5">${t('missionLogDesc')}</p>
+    ${done.length?`<div class="picks">${done.map(e=>`<button type="button" onclick="zoom(${jsArg(e.src)})" style="position:relative">${img(e.src,'',200)}<span style="position:absolute;left:3px;right:3px;bottom:3px;background:rgba(59,42,32,.85);color:#fff;font-size:9px;border-radius:6px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(missionName(e.mission))}</span></button>`).join('')}</div>`:`<p class="sub">${t('missionNone')}</p>`}
+  </div></div>`);
+}
+
+/* ---------- 실종 알림: 여러 개면 5초마다 자동 넘김 + 손으로 밀기 ---------- */
+const EX_LOSTS = [EX_LOST, { id:'ex2', name:{ko:'레오',en:'Leo'}, type:'cat', breed:{ko:'치즈태비',en:'Orange tabby'}, photo:'n2', km:2.4, mins:210,
+  place:{ko:'연남동 경의선숲길',en:'Gyeongui Line Forest Park, Yeonnam-dong'}, feats:{ko:['치즈 털','방울 목걸이','사람을 좋아해요'],en:['Orange fur','Bell collar','Friendly with people']}, sightings:[] }];
+let EX_SIGHTS = lsGet('petograph_exsights', {});
+function homeTop(){
+  const slides = [];
+  if(LOST && PETS[LOST.pet]){ const p=PETS[LOST.pet];
+    slides.push(`<button class="lostbar" onclick="openLostDetail('mine')"><div class="lav">${img(avatarOf(LOST.pet),'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostBanner',pName(p),t('lostSince',minsSince(LOST.since))))}</b><span class="one" style="opacity:.9;font-size:12px">${esc(LOST.place)}</span></span><span style="font-size:18px">›</span></button>`); }
+  EX_LOSTS.forEach(x=>slides.push(`<button class="lostbar soft" onclick="openLostDetail(${jsArg(x.id)})"><div class="lav">${img(x.photo,'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostNear',tr(x.name),x.km))}</b><span class="one" style="font-size:12px">${t('exampleTag')} · ${esc(tr(x.place))} · ${t('lostSince',x.mins)}</span></span><span style="font-size:18px">›</span></button>`));
+  const car = `<div class="lostcar"><div class="lc-track" id="lctrack">${slides.map(s=>`<div class="lc-slide">${s}</div>`).join('')}</div>${slides.length>1?`<div class="lc-dots" id="lcdots">${slides.map((_,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div>`:''}</div>`;
+  return car + missionCard();
+}
+let LC = {timer:null, pauseUntil:0};
+function initCarousel(){
+  clearInterval(LC.timer); const tr_=document.getElementById('lctrack'); if(!tr_) return;
+  const n = tr_.children.length; if(n<2) return;
+  const idx = ()=>Math.round(tr_.scrollLeft / tr_.clientWidth);
+  const dots = ()=>{ const d=document.getElementById('lcdots'); if(d) [...d.children].forEach((s,i)=>s.classList.toggle('on', i===idx())); };
+  tr_.addEventListener('scroll', ()=>{ clearTimeout(tr_._t); tr_._t=setTimeout(dots,80); }, {passive:true});
+  ['pointerdown','touchstart','wheel'].forEach(ev=>tr_.addEventListener(ev, ()=>{ LC.pauseUntil = Date.now()+8000; }, {passive:true}));
+  LC.timer = setInterval(()=>{ if(!document.body.contains(tr_)){ clearInterval(LC.timer); return; } if(Date.now()<LC.pauseUntil || document.hidden) return;
+    const next = (idx()+1)%n; tr_.scrollTo({left: next*tr_.clientWidth, behavior:'smooth'}); }, 5000);
+}
+const __render = render;
+window.render = function(){ __render(); initCarousel(); };
+function openLostDetail(which){
+  const ex = which!=='mine'; const X = ex ? (EX_LOSTS.find(e=>e.id===which)||EX_LOST) : null;
+  if(!ex && !LOST) return;
+  const name = ex ? tr(X.name) : pName(PETS[LOST.pet]);
+  const photo = ex ? X.photo : avatarOf(LOST.pet);
+  const place = ex ? tr(X.place) : LOST.place;
+  const feats = ex ? tr(X.feats) : LOST.feats;
+  const mins = ex ? X.mins : minsSince(LOST.since);
+  const sights = ex ? (EX_SIGHTS[X.id]||[]).concat((X.sightings||[]).map(s=>({kind:s.kind, place:tr(s.place), note:tr(s.note), mins:s.mins, photo:s.photo}))) : LOST.sightings;
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('lostDetail')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="pill" style="background:#C2410C;color:#fff;font-size:12px;padding:6px 10px">${t('lostDetail')} · ${t('lostSince',mins)}${ex?' · '+t('exampleTag'):''}</span><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px"><div class="zin" style="width:96px;height:96px;border-radius:16px;overflow:hidden;flex:none" onclick="zoom(${jsArg(photo)})">${img(photo,'',300)}</div>
+      <div style="min-width:0"><b class="serif" style="font-size:22px">${esc(name)}</b><div class="sub">${esc(place)}</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${(feats||[]).map(f=>`<span class="pill" style="background:#FBE3D6;color:#8F2D07">${esc(f)}</span>`).join('')}</div></div></div>
+    <h4 style="margin:16px 0 8px;font-size:15px" class="serif">${t('sightings')} (${sights.length})</h4>
+    ${sights.length?sights.map((s,i)=>`<div class="sight"><span class="pill" style="background:#9A6700;color:#fff">${sights.length-i}</span>${s.photo?`<div class="zin" style="width:48px;height:48px;border-radius:10px;overflow:hidden;flex:none" onclick="zoom(${jsArg(s.photo)})">${img(s.photo,'',120)}</div>`:''}<div style="min-width:0;flex:1"><b style="font-size:13px">${esc(s.place)}</b><div class="sub one">${t('lostSince',s.mins||minsSince(s.ts))} · ${esc(t('sightKinds')[s.kind]||'')}${s.note?' · '+esc(s.note):''}</div></div></div>`).join(''):`<p class="sub">${t('noSightings')}</p>`}
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1;background:#C2410C;color:#fff" onclick="openCam('sight',${jsArg(which)})">${t('iSaw')}</button>
+      ${ex?'':`<button class="btn sec" style="flex:1" onclick="LOST=null;saveLost();closeLayer();render();toast(${jsArg(t('foundMsg'))})">${t('found')}</button>`}</div>
+    ${ex?'':`<button class="btn sec" style="width:100%;margin-top:8px" onclick="showPoster()">${t('posterAgain')}</button>`}
+  </div></div>`);
+}
+
+function sendSight(force){
+  if(!CK || CK.level==='run') return; if(!force && (CK.level==='block'||CK.level==='nopet')) return;
+  const place=((document.getElementById('sp')||{}).value||'').trim(); if(!place){ toast(t('lostNeedPlace')); return; }
+  const s={kind:S.sightKind||0, place, note:((document.getElementById('sn')||{}).value||'').trim(), ts:Date.now(), photo:shot};
+  const which=S.sightFor;
+  if(which && which!=='mine'){ const id = which; (EX_SIGHTS[id]=EX_SIGHTS[id]||[]).unshift({...s, mins:1}); lsSet('petograph_exsights', Object.fromEntries(Object.entries(EX_SIGHTS).map(([k,v])=>[k, v.map(x=>({...x, photo: x.photo && x.photo.startsWith('data:') ? null : x.photo}))]))); }
+  else if(LOST){ LOST.sightings.unshift(s); try{ saveLost(); }catch(e){} }
+  clearInterval(ckTimer); closeLayer(); toast(t('sightSent')); openLostDetail(which && which!=='mine' ? which : 'mine');
+}
+
+/* ---------- 프로필: 안심 인식표는 숨김(코드는 보관) ---------- */
+function meExtras(k){
+  return `<div class="box"><h3>${t('family')}</h3>
+    <div style="display:flex;align-items:center;gap:8px">${FAMILY.map(f=>`<div class="famav" title="${esc(tr(f.name))}" style="${f.pending?'opacity:.45':''}">${esc(tr(f.name)).slice(0,1)}</div>`).join('')}<span class="sub" style="flex:1;margin-left:4px">${t('familyDesc')}</span></div>
+    <button class="btn sec" style="width:100%;margin-top:12px;height:44px" onclick="openFamily()">${t('family')}</button></div>
+  <div class="box" style="border-color:#F2C6AE"><h3 style="color:#8F2D07">${t('lostDetail')}</h3>
+    <button class="btn" style="width:100%;background:#C2410C;color:#fff" onclick="${LOST&&LOST.pet===k?`openLostDetail('mine')`:`openLostForm(${jsArg(k)})`}">${LOST&&LOST.pet===k?esc(t('lostBanner',pName(PETS[k]),t('lostSince',minsSince(LOST.since)))):t('lostBtn')}</button></div>`;
+}
+
+/* ---------- 전단: 글자가 또렷하게 · 디자인 3종 ---------- */
+async function ensureFonts(pairs){
+  try{ await Promise.all(pairs.map(([f,txt])=>document.fonts.load(f, txt||'가'))); await document.fonts.ready; }catch(e){}
+}
+function chip(x, text, cx, cy, h, fg, bg, border){
+  x.font = `700 ${Math.round(h*0.48)}px 'Noto Sans KR', sans-serif`; const w = x.measureText(text).width + h*0.9;
+  x.fillStyle=bg; x.beginPath(); x.roundRect(cx,cy,w,h,h/2); x.fill(); if(border){ x.strokeStyle=border; x.lineWidth=3; x.stroke(); }
+  x.fillStyle=fg; x.textBaseline='middle'; x.fillText(text, cx+h*0.45, cy+h/2+1); x.textBaseline='alphabetic'; return w;
+}
+function fitText(x, text, maxW, font, size, min){ let s=size; x.font=font.replace('{s}',s); while(x.measureText(text).width>maxW && s>min){ s-=2; x.font=font.replace('{s}',s); } let tx=text; if(x.measureText(tx).width>maxW){ while(tx.length && x.measureText(tx+'…').width>maxW) tx=tx.slice(0,-1); tx+='…'; } return tx; }
+async function buildPosterCanvas(L, tpl){
+  tpl = tpl||0; const p = PETS[L.pet]; const nm = pName(p); const head = t('posterHead',p.type);
+  const feats = (L.feats||[]).slice(0,3); const when = `${fmtDate(L.date)} · ${L.when}`;
+  const allText = [head, nm, kindText(p), L.place, when, feats.join(''), t('pLastPlace'), t('pLastTime'), t('pFooter'), 'PETGRAPH'].join('');
+  await ensureFonts([["900 100px 'Noto Sans KR'", allText],["700 60px 'Noto Sans KR'", allText],["500 40px 'Noto Sans KR'", allText],["700 90px 'Gowun Batang'", allText]]);
+  const W=1080, H=1500; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const photo = await loadImg(avatarOf(L.pet) || L.photo); const M=70;
+  const infoRows = (y, labelC, valC)=>{ [[t('pLastPlace'),L.place],[t('pLastTime'),when]].forEach(([l,v],i)=>{ const yy=y+i*118;
+      x.fillStyle=labelC; x.font="500 32px 'Noto Sans KR', sans-serif"; x.fillText(l, M, yy);
+      x.fillStyle=valC; const tv = fitText(x, v, W-M*2, "700 {s}px 'Noto Sans KR', sans-serif", 54, 40); x.fillText(tv, M, yy+62); }); };
+  if(tpl===0){ // 또렷하게
+    x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+    x.fillStyle='#C2410C'; x.fillRect(0,0,W,210); x.fillStyle='#fff'; x.textAlign='center'; x.font="900 108px 'Noto Sans KR', sans-serif"; x.fillText(head, W/2, 145); x.textAlign='left';
+    cover(x, photo, 0, 210, W, 640, 0);
+    x.fillStyle='#1E1611'; const tn = fitText(x, nm, 560, "900 {s}px 'Noto Sans KR', sans-serif", 104, 60); x.fillText(tn, M, 965);
+    x.fillStyle='#6B5444'; x.font="500 38px 'Noto Sans KR', sans-serif"; x.textAlign='right'; x.fillText(fitText(x, kindText(p), 380, "500 {s}px 'Noto Sans KR', sans-serif", 38, 28), W-M, 955); x.textAlign='left';
+    let cx=M; feats.forEach(f=>{ cx += chip(x, f, cx, 1000, 64, '#8F2D07', '#FBE3D6') + 14; });
+    infoRows(feats.length?1130:1060, '#6B5444', '#1E1611');
+    x.fillStyle='#F3ECE3'; x.fillRect(0,H-130,W,130); x.fillStyle='#3B2A20'; x.font="700 34px 'Noto Sans KR', sans-serif"; x.fillText(fitText(x,t('pFooter'),W-M*2-330,"700 {s}px 'Noto Sans KR', sans-serif",34,24), M, H-52);
+    drawWordmark(x, W-M, H-50, 40);
+  } else if(tpl===1){ // 인쇄용 고대비
+    x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+    x.fillStyle='#FFD400'; x.fillRect(0,0,W,230); x.fillStyle='#000'; x.textAlign='center'; x.font="900 116px 'Noto Sans KR', sans-serif"; x.fillText(head, W/2, 158); x.textAlign='left';
+    x.fillStyle='#000'; x.fillRect(0,230,W,8); cover(x, photo, 0, 238, W, 620, 0); x.fillRect(0,858,W,8);
+    x.fillStyle='#000'; x.font="900 110px 'Noto Sans KR', sans-serif"; x.fillText(fitText(x,nm,600,"900 {s}px 'Noto Sans KR', sans-serif",110,60), M, 990);
+    x.font="700 40px 'Noto Sans KR', sans-serif"; x.textAlign='right'; x.fillText(fitText(x,kindText(p),360,"700 {s}px 'Noto Sans KR', sans-serif",40,28), W-M, 975); x.textAlign='left';
+    let cx=M; feats.forEach(f=>{ cx += chip(x, f, cx, 1025, 64, '#000', '#fff', '#000') + 14; });
+    infoRows(feats.length?1150:1080, '#333', '#000');
+    x.fillStyle='#000'; x.fillRect(0,H-130,W,130); x.fillStyle='#FFD400'; x.font="700 34px 'Noto Sans KR', sans-serif"; x.fillText(fitText(x,t('pFooter'),W-M*2-330,"700 {s}px 'Noto Sans KR', sans-serif",34,24), M, H-52);
+    drawWordmark(x, W-M, H-50, 40, '#fff');
+  } else { // 필름 감성 (읽기 쉬운 굵은 글씨 유지)
+    x.fillStyle='#F7F1E8'; x.fillRect(0,0,W,H);
+    x.fillStyle='#C2410C'; x.textAlign='center'; x.font="900 96px 'Noto Sans KR', sans-serif"; x.fillText(head, W/2, 140); x.textAlign='left';
+    x.save(); x.translate(W/2, 560); x.rotate(-0.025); x.fillStyle='#fff'; x.shadowColor='rgba(59,42,32,.25)'; x.shadowBlur=30; x.fillRect(-420,-350,840,780); x.shadowBlur=0; cover(x, photo, -390, -320, 780, 640, 0);
+    x.fillStyle='#3B2A20'; x.font="700 72px 'Gowun Batang', serif"; x.textAlign='center'; x.fillText(fitText(x,nm,700,"700 {s}px 'Gowun Batang', serif",72,48), 0, 400); x.restore(); x.textAlign='left';
+    x.fillStyle='#6B5444'; x.font="500 38px 'Noto Sans KR', sans-serif"; x.textAlign='center'; x.fillText(fitText(x,kindText(p),W-M*2,"500 {s}px 'Noto Sans KR', sans-serif",38,28), W/2, 1050); x.textAlign='left';
+    if(feats.length){ x.font="700 31px 'Noto Sans KR'"; const ws=feats.map(f=>x.measureText(f).width+58+14); let cx=(W-ws.reduce((a,b)=>a+b,0)+14)/2; feats.forEach((f,i)=>{ chip(x, f, cx, 1080, 64, '#fff', '#B4532E'); cx+=ws[i]; }); }
+    infoRows(1215, '#7A6352', '#3B2A20');
+    x.fillStyle='#E8DCCB'; x.fillRect(M, H-120, W-M*2, 3); x.fillStyle='#7A6352'; x.font="500 30px 'Noto Sans KR', sans-serif"; x.fillText(fitText(x,t('pFooter'),W-M*2-330,"500 {s}px 'Noto Sans KR', sans-serif",30,22), M, H-55);
+    drawWordmark(x, W-M, H-52, 40);
+  }
+  return c;
+}
+let POSTER_TPL = 0, POSTER_L = null;
+async function showPoster(L){
+  POSTER_L = L || POSTER_L || LOST; if(!POSTER_L) return;
+  try{
+    const c = await buildPosterCanvas(POSTER_L, POSTER_TPL); const url=c.toDataURL('image/png');
+    let blob=null; try{ blob=await new Promise(r=>c.toBlob(r,'image/png')); }catch(e){}
+    const file = blob ? new File([blob],'petograph-lost.png',{type:'image/png'}) : null; window.__lastImg={file,url,name:'petograph-lost.png'};
+    const canShare = !!(file && navigator.canShare && navigator.canShare({files:[file]}));
+    layer(`<div class="dim" style="z-index:40" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('poster')}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>${t('poster')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px">${t('posterStyles').map((s,i)=>`<button class="chip ${POSTER_TPL===i?'on':''}" onclick="POSTER_TPL=${i};showPoster()">${s}</button>`).join('')}</div>
+      <img src="${url}" alt="" class="zin" onclick="zoom(${jsArg('')}||window.__lastImg.url)" style="width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(59,42,32,.15);display:block">
+      <div style="display:flex;gap:8px;margin-top:12px">${canShare?`<button class="btn pri" style="flex:1" onclick="shareLastImg()">${t('shareImg')}</button>`:''}<a class="btn ${canShare?'sec':'pri'}" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;${canShare?'color:#3B2A20':''}" href="${url}" download="petograph-lost.png">${t('saveImg')}</a></div>
+      <p class="sub" style="font-size:11px;text-align:center;margin:8px 0 0">${t('longPress')}</p>
+    </div></div>`);
+  }catch(e){ toast(t('imgFail')); }
+}
+async function submitLost(){
+  const place=(document.getElementById('lf-place')||{}).value||''; if(!place.trim()){ toast(t('lostNeedPlace')); return; }
+  LOST = {pet:LF.pet, feats:LF.feats.slice(), place:place.trim(), when:t('lostWhens')[LF.when], since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`, sightings:[]};
+  saveLost(); LF=null; S.tab='feed'; render(); toast(t('lostSent')); showPoster(LOST);
+}
+const __zoom = zoom;
+window.zoom = function(src){ if(!src && window.__lastImg) src = window.__lastImg.url; return __zoom(src); };
+
+/* ---------- 언어: 누르면 바로 다시 그려서 전부 바뀌게 ---------- */
+function setLang(l){
+  try{ localStorage.setItem('petograph_lang', l); sessionStorage.setItem('petograph_tab', S.tab); }catch(e){}
+  const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString());
+}
+const __applyStatic = applyStatic;
+window.applyStatic = function(){ __applyStatic(); const b=document.getElementById('hb-lang'); if(b){ b.textContent = LANG==='ko'?'EN':'한'; b.setAttribute('aria-label', t('langToggle')); } };
+
 /* ---------- 시작 ---------- */
-try{ if(new URLSearchParams(location.search).get('family')) setTimeout(()=>toast(t('inviteOpened')), 600); }catch(e){}
+try{ const tb=sessionStorage.getItem('petograph_tab'); if(tb){ S.tab=tb; sessionStorage.removeItem('petograph_tab'); } }catch(e){}
+try{ const q=new URLSearchParams(location.search);
+  if(q.get('family')) setTimeout(()=>toast(t('inviteOpened')), 600);
+  if(q.get('poster')) setTimeout(()=>showPoster({pet:'kongi', feats:t('lostFeats').filter((_,i)=>[0,3,6].includes(i)), place:LANG==='ko'?'망원한강공원 2번 출입구':'Gate 2, Mangwon Hangang Park', when:t('lostWhens')[2], since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`, sightings:[]}), 300);
+}catch(e){}
 applyStatic(); render();

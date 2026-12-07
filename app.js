@@ -407,6 +407,9 @@ function vMe(){
     <div class="fld"><label>${LANG==='ko'?'언어 · Language':'Language · 언어'}</label><div class="seg">${[['ko','한국어'],['en','English']].map(([v,l])=>`<button type="button" class="${LANG===v?'on':''}" onclick="setLang('${v}')">${l}</button>`).join('')}</div></div>
     <button class="btn sec" style="width:100%;margin-bottom:8px" onclick="toast(${jsArg(t('inviteSoon'))})">${t('invite')}</button>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="finder.html">${t('finder')}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-cal.html">${LANG==='ko'?'달력 미션 표시 시안 보기':'Mission marker concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="pc.html">${LANG==='ko'?'PC 화면 시안 보기':'Desktop concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="./?poster=1">${LANG==='ko'?'실종 전단 디자인 3종 보기':'Lost poster styles'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">${t('logos')}</a></div>
   <p class="credit">${t('localNote')}</p>`;
 }
