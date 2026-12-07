@@ -949,8 +949,8 @@ async function showPoster(L){
 /* =========================================================
    v11 — 미션 중복 없음, 실종 위치 지도(핀) + 카카오맵 열기, PC 실종 슬라이드 + 광고 자리
    ========================================================= */
-Object.assign(D.ko, { mapPick:'지도를 눌러 핀을 옮겨 주세요', myLoc:'내 위치', mapLoading:'지도를 불러오는 중…', mapFail:'지도를 불러오지 못했어요', openKakao:'카카오맵에서 보기', routeKakao:'카카오맵 길찾기', mapTitle:'마지막으로 본 곳', mapTap:'지도를 누르면 크게 볼 수 있어요', pinNote:'집 주소가 아닌, 마지막으로 본 곳에 핀을 꽂아 주세요', adSlot:'광고 배너 자리 (예정)' });
-Object.assign(D.en, { mapPick:'Tap the map to move the pin', myLoc:'My location', mapLoading:'Loading map…', mapFail:"Couldn't load the map", openKakao:'Open in Kakao Map', routeKakao:'Directions in Kakao Map', mapTitle:'Last seen here', mapTap:'Tap the map to enlarge', pinNote:'Pin where your pet was last seen, not your home address', adSlot:'Ad banner (planned)' });
+Object.assign(D.ko, { mapPick:'지도를 눌러 마지막으로 본 곳을 찍어 주세요', myLoc:'내 위치', mapLoading:'지도를 불러오는 중…', mapFail:'지도를 불러오지 못했어요', openKakao:'카카오맵에서 보기', routeKakao:'카카오맵 길찾기', mapTitle:'마지막으로 본 곳', mapTap:'지도를 누르면 크게 볼 수 있어요', pinNote:'집 주소가 아닌, 마지막으로 본 곳에 핀을 꽂아 주세요', adSlot:'광고 배너 자리 (예정)' });
+Object.assign(D.en, { mapPick:'Tap the map where you last saw your pet', myLoc:'My location', mapLoading:'Loading map…', mapFail:"Couldn't load the map", openKakao:'Open in Kakao Map', routeKakao:'Directions in Kakao Map', mapTitle:'Last seen here', mapTap:'Tap the map to enlarge', pinNote:'Pin where your pet was last seen, not your home address', adSlot:'Ad banner (planned)' });
 
 /* ---------- 미션: 한 바퀴 돌 때까지 같은 미션이 다시 나오지 않게 ---------- */
 let MHIST = lsGet('petograph_mhist', {});
@@ -1040,11 +1040,11 @@ function openLostForm(k){
     <div class="fld"><label>${t('lostPlace')}</label>
       <div style="position:relative"><div id="lf-map" class="mapbox" style="height:220px"><span class="sub">${t('mapLoading')}</span></div>
         <button type="button" class="btn sec" style="position:absolute;right:8px;top:8px;height:36px;font-size:12px;z-index:500" onclick="lfMyLoc()">${t('myLoc')}</button></div>
-      <span class="sub" style="font-size:11px">${t('mapPick')} · ${t('pinNote')}</span>
+      <span class="sub one" style="font-size:11px">${t('mapPick')}</span>
       <input id="lf-place" class="inp" maxlength="40" value="${esc(LF.place)}" placeholder="${esc(t('lostPlacePh'))}" oninput="LF.place=this.value;this.dataset.auto='0'"></div>
     <div class="fld"><label>${t('lostWhen')}</label><div class="tagwrap" id="lf-when">${t('lostWhens').map((w,i)=>`<button type="button" class="tg ${LF.when===i?'on':''}" onclick="LF.when=${i};document.querySelectorAll('#lf-when .tg').forEach((b,n)=>b.classList.toggle('on',n===${i}))">${w}</button>`).join('')}</div></div>
     <div class="fact" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><b style="font-size:13px">${t('lostContact')}</b><small>${t('lostContactDesc')}</small></span><span class="pill" style="background:#DDEFE3;color:#1F5C38">ON</span></div>
-    <div class="fact" style="background:#FCEFC7;color:#6B4A00;font-size:12px;line-height:1.5">${t('lostScam')}</div>
+    <div class="fact" style="background:#FCEFC7;color:#6B4A00;font-size:12px;line-height:1.5">${t('pinNote')}<br>${t('lostScam')}</div>
     <button class="btn" style="width:100%;margin-top:14px;background:#C2410C;color:#fff" onclick="submitLost()">${t('lostSend',2140)}</button>
     <p class="sub" style="text-align:center;font-size:11px;margin:6px 0 0">${t('lostSendSub')}</p>
   </div></div>`);
