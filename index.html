@@ -243,6 +243,14 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
  #dr .mcard .serif{white-space:normal;overflow:visible}
  #dr .mcard .btn{width:100%}
 }
+.mapbox{border-radius:14px;overflow:hidden;background:#EFE6D8;display:flex;align-items:center;justify-content:center;position:relative;z-index:0}
+.mapbox .leaflet-container{width:100%;height:100%}
+.mpin{width:30px;height:40px;position:relative}
+.mpin::before{content:"";position:absolute;left:3px;top:0;width:24px;height:24px;border-radius:50% 50% 50% 0;background:#C2410C;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35);border:3px solid #fff}
+.mpin span{position:absolute;left:11px;top:8px;width:8px;height:8px;border-radius:4px;background:#fff;z-index:1}
+.adslot{border:1.5px dashed #D8CBB8;border-radius:16px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7A6352;font-size:13px;background:rgba(255,251,245,.6)}
+.adslot small{font-size:11px;opacity:.7}
+#dr .lostcar .lostbar{width:calc(100% - 32px)}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -274,7 +282,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
   </div>
 </div>
 
-<script src="app.js?v=10"></script>
-<script src="features.js?v=10"></script>
+<script src="app.js?v=11"></script>
+<script src="features.js?v=11"></script>
 </body>
 </html>

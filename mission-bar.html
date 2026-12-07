@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PETOGRAPH 미션 바 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--urg:#C2410C}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE6D8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header.h{max-width:1400px;margin:0 auto;padding:30px 24px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header.h h1{margin:0;font:700 28px 'Gowun Batang',serif}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:860px}
+a.back{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+section{max-width:1400px;margin:0 auto;padding:24px 24px 6px}
+.ch{display:flex;align-items:baseline;gap:10px}.ch b{font:900 13px 'Noto Sans KR';background:var(--terra);color:#fff;padding:4px 10px;border-radius:10px}.ch h2{margin:0;font:700 22px 'Gowun Batang',serif}
+.cd{margin:6px 0 14px;color:var(--muted);font-size:14px;line-height:1.6}
+.row{display:flex;gap:28px;align-items:flex-start;overflow-x:auto;padding-bottom:10px}
+.phone{flex:none;width:360px;height:700px;border-radius:36px;background:var(--paper);box-shadow:0 12px 36px rgba(59,42,32,.18),0 0 0 7px #2B211B;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.pcw{flex:1;min-width:640px;max-width:900px}
+.pc{width:100%;aspect-ratio:1280/720;border-radius:12px;overflow:hidden;background:#2B211B;position:relative;box-shadow:0 12px 36px rgba(59,42,32,.2)}
+.pcs{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--paper)}
+.lab{font-size:12px;color:var(--muted);margin:8px 0 0;text-align:center}
+img.c{width:100%;height:100%;object-fit:cover;display:block}
+.wm{display:inline-flex;align-items:center;font:900 19px 'Noto Sans KR';letter-spacing:-.04em}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px}
+.st{display:flex;gap:12px;padding:4px 14px 10px;overflow:hidden}
+.sti{flex:none;width:56px;text-align:center;font-size:10.5px;line-height:1.6;white-space:nowrap}
+.sti .ring{margin-bottom:3px}
+.ring{width:56px;height:56px;border-radius:28px;padding:3px;background:var(--terra)}
+.ring>div{width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid var(--paper)}
+.post .ph{height:360px}
+.ph-h{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px}
+.av{width:32px;height:32px;border-radius:16px;overflow:hidden}
+.nav{margin-top:auto;display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:8px 6px 14px;font-size:10px;color:var(--muted);position:relative}
+.shoot{width:50px;height:50px;border-radius:16px;background:var(--terra);display:flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px;white-space:nowrap}
+.go{height:32px;border-radius:16px;border:0;background:var(--terra);color:#fff;font:700 12px 'Noto Sans KR';padding:0 12px;white-space:nowrap}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* PC */
+.pt{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:10px}
+.pnav{display:flex;gap:4px;margin:0 auto}.pnav span{padding:9px 14px;border-radius:12px;font-size:14px}.pnav .on{background:#EFE6D8;font-weight:700}.pnav .sh{background:var(--terra);color:#fff;border-radius:22px;font-weight:700}
+.pb{display:flex;gap:24px;justify-content:center;padding:18px 24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cl{aspect-ratio:1/1;border-radius:7px;overflow:hidden;background:#EFE6D8}
+footer{max-width:1400px;margin:0 auto;padding:6px 24px 44px;color:var(--muted);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<header class="h"><div><h1>오늘의 미션 — 더 간단하게, 시안 4가지</h1><p>지금은 미션 카드가 홈 위쪽을 크게 차지해서 첫 사진이 늦게 보여요. 아래 4가지는 모두 <b>사진이 첫 화면에 바로 보이도록</b> 미션을 작게 줄인 방식이에요. 각각 휴대폰과 PC 화면을 함께 보여 드려요. (예시 사진 · Unsplash)</p></div><a class="back" href="./">← 앱으로</a></header>
+<div id="root"></div>
+<footer><b>추천</b> · 휴대폰은 <b>B(스토리 줄 첫 칸)</b> 또는 <b>A(한 줄 바)</b>를 추천해요. B는 화면을 전혀 더 쓰지 않고, A는 미션 이름이 항상 보여서 참여율이 더 높을 거예요. PC는 오른쪽 위 <b>A 한 줄 카드</b>가 가장 깔끔해요.</footer>
+<script>
+const PH=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w||400}&q=65&auto=format&fit=crop`;
+const K=['1736102764192-14a41c66301d','1562176546-95420556c872','1737472461913-8c5daa91942d','1577175825592-199971058239'];
+const O={bori:'1681541017501-d7c06092f3bb',seolgi:'1757617941756-8ff50cdc2ee1',mong:'1735956841141-476e898e8a14',cheese:'1767740667991-6f707b1db78f',n2:'1583120513418-c078286682f4'};
+const CAM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg>';
+const STAR='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"/></svg>';
+const WM=s=>`<span class="wm" style="font-size:${s}px">PET<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" style="margin:0 1px"><rect x="2" y="8" width="36" height="28" rx="8" fill="#B4532E"/><rect x="12" y="3" width="14" height="8" rx="3" fill="#B4532E"/><circle cx="20" cy="22" r="9" fill="#FFFBF5"/></svg>GRAPH</span>`;
+const M='하품하는 순간';
+const stories=(missionFirst)=>`<div class="st">${missionFirst?`<div class="sti"><div style="width:56px;height:56px;border-radius:28px;border:2.5px dashed #B4532E;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#B4532E;background:#FBEFE7">${STAR}<span style="font-size:9px;font-weight:900;margin-top:1px">미션</span></div><span style="color:#B4532E;font-weight:700">하품 순간</span></div>`:''}${[['내 콩이',K[0]],['보리',O.bori],['설기',O.seolgi],['몽이',O.mong],['치즈',O.cheese]].slice(0,missionFirst?4:5).map(([n,s])=>`<div class="sti"><div class="ring"><div><img class="c" src="${PH(s,140)}" alt=""></div></div>${n}</div>`).join('')}</div>`;
+const lost=`<div style="margin:0 14px 8px;background:#FBE3D6;color:#8F2D07;border-radius:14px;padding:8px 10px;display:flex;gap:8px;align-items:center;font-size:12px"><div class="av" style="border:2px solid #fff"><img class="c" src="${PH(K[3],80)}" alt=""></div><b class="one" style="flex:1">근처 1.2km에서 호두를 찾고 있어요</b>›</div>`;
+const post=`<div class="post"><div class="ph-h"><div class="av"><img class="c" src="${PH(O.bori,80)}" alt=""></div><b>보리와 콩떡</b><span style="color:#7A6352;font-size:11px">· 14분 전</span></div><div class="ph"><img class="c" src="${PH(O.bori,700)}" alt=""></div></div>`;
+const nav=(bubble)=>`<div class="nav">${bubble?`<div style="position:absolute;left:50%;bottom:74px;transform:translateX(-50%);background:#3B2A20;color:#fff;font-size:11.5px;font-weight:700;padding:7px 11px;border-radius:12px;white-space:nowrap;display:flex;gap:5px;align-items:center"><span style="color:#F2B27A">${STAR}</span>오늘 미션 · ${M}<span style="position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#3B2A20;transform:translateX(-50%) rotate(45deg)"></span></div>`:''}<span>홈</span><span>달력</span><span class="shoot">${CAM}</span><span>교환</span><span>프로필</span></div>`;
+const phone=(between, opts={})=>`<div class="phone"><div class="top">${WM(19)}<span style="font-size:12px;color:#7A6352">EN ♡ ⇪</span></div>${opts.strip||''}${stories(opts.storyMission)}${between||''}${lost}${post}${nav(opts.bubble)}</div>`;
+const pcCal=(head)=>{ let g=''; for(let d=1; d<=31; d++){ g+= d<7?`<div class="cl" style="${d===4?'box-shadow:inset 0 0 0 2.5px rgba(194,65,12,.45)':''}"><img class="c" src="${PH(K[d%4],80)}" alt=""></div>`:`<div class="cl" style="background:none;border:1px dashed #E3D6C3"></div>`; } return `<div class="box" style="width:290px">${head||''}<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="av" style="width:44px;height:44px;border-radius:22px"><img class="c" src="${PH(K[1],100)}" alt=""></div><div><b class="serif" style="font-family:'Gowun Batang';font-size:16px">콩이</b><div style="font-size:11px;color:#7A6352">함께한 지 414일</div></div></div><div class="g7">${g}</div></div>`; };
+const pcRight=(missionHTML)=>`<div style="width:300px;display:flex;flex-direction:column;gap:12px">${missionHTML||''}<div class="box" style="padding:12px"><b style="font-family:'Gowun Batang';font-size:15px">근처 실종 소식</b><div style="margin-top:8px;background:#FBE3D6;color:#8F2D07;border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:8px;align-items:center"><div class="av"><img class="c" src="${PH(K[3],80)}" alt=""></div><b class="one">근처 1.2km에서 호두를…</b></div><div style="display:flex;justify-content:center;gap:5px;margin-top:8px"><span style="width:14px;height:6px;border-radius:3px;background:#C2410C"></span><span style="width:6px;height:6px;border-radius:3px;background:#D8CBB8"></span></div></div><div style="border:1.5px dashed #D8CBB8;border-radius:14px;height:90px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#7A6352">광고 배너 자리</div></div>`;
+const pcFeed=(top)=>`<div style="width:520px;border-left:1px solid #E8DCCB;border-right:1px solid #E8DCCB">${top||''}<div style="display:flex;gap:12px;padding:12px">${[K[0],O.bori,O.seolgi,O.mong,O.cheese,O.n2].map(s=>`<div class="ring" style="width:54px;height:54px"><div><img class="c" src="${PH(s,120)}" alt=""></div></div>`).join('')}</div><div class="ph-h"><div class="av"><img class="c" src="${PH(O.bori,80)}" alt=""></div><b>보리와 콩떡</b></div><div style="height:520px"><img class="c" src="${PH(O.bori,900)}" alt=""></div></div>`;
+const pc=(inner, bar)=>`<div class="pc"><div class="pcs"><div class="pt">${WM(22)}<div class="pnav"><span class="on">홈</span><span>달력</span><span class="sh">지금 찍기</span><span>교환</span><span>프로필</span></div><span style="font-size:13px;color:#7A6352">EN ♡ ⇪</span></div>${bar||''}<div class="pb">${inner}</div></div></div>`;
+const V=[
+ {n:'한 줄 바', d:'스토리 아래에 높이 44px짜리 한 줄만 둬요. 미션 이름과 "찍기" 버튼만 보이고, 완료하면 ✓로 바뀌어요. 미션 이름이 항상 보여서 참여하기 쉬워요.',
+  m: phone(`<div style="margin:0 14px 8px;height:44px;background:#FFFBF5;border:1px solid #E8DCCB;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px"><span style="color:#B4532E;display:flex">${STAR}</span><span style="font-size:12px;color:#7A6352;flex:none">오늘 미션</span><b class="one" style="flex:1;font-size:13px">${M}</b><button class="go">찍기</button></div>`),
+  p: pc(pcCal()+pcFeed()+pcRight(`<div class="box" style="padding:10px 10px 10px 14px;display:flex;align-items:center;gap:8px"><span style="color:#B4532E;display:flex">${STAR}</span><div style="flex:1;min-width:0"><div style="font-size:11px;color:#7A6352">오늘 콩이의 미션</div><b class="one" style="font-size:14px;display:block">${M}</b></div><button class="go">찍기</button></div>`))},
+ {n:'스토리 줄 첫 칸', d:'스토리 동그라미 맨 앞에 점선 "미션" 칸을 하나 넣어요. 화면을 전혀 더 쓰지 않아요. 누르면 미션 설명과 찍기 버튼이 아래에서 올라와요.',
+  m: phone('', {storyMission:true}),
+  p: pc(pcCal()+pcFeed(`<div style="display:flex;gap:12px;padding:12px 12px 0"><div style="width:54px;height:54px;border-radius:27px;border:2.5px dashed #B4532E;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#B4532E;background:#FBEFE7">${STAR}<span style="font-size:9px;font-weight:900">미션</span></div></div>`)+pcRight())},
+ {n:'헤더 아래 얇은 띠', d:'로고 바로 아래에 28px짜리 얇은 띠로 알려 줘요. 오늘 미션을 마치면 띠가 사라져서, 매일 처음 들어왔을 때만 눈에 띄어요.',
+  m: phone('', {strip:`<div style="margin:0 14px 6px;height:30px;border-radius:15px;background:#F1D9CC;color:#8F3F22;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px"><span style="display:flex">${STAR}</span><b class="one" style="flex:1">오늘 미션 · ${M}</b><span>찍으러 가기 ›</span></div>`}),
+  p: pc(pcCal()+pcFeed()+pcRight(), `<div style="height:34px;background:#F1D9CC;color:#8F3F22;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px"><span style="display:flex">${STAR}</span><b>오늘 콩이의 미션 · ${M}</b><span style="text-decoration:underline">찍으러 가기</span></div>`)},
+ {n:'찍기 버튼 말풍선', d:'피드에는 아무것도 두지 않고, 가운데 찍기 버튼 위에 작은 말풍선으로만 알려 줘요. 찍기 버튼을 누르면 미션이 자동으로 선택돼 있어요. 가장 깔끔하지만 눈에 덜 띄어요.',
+  m: phone('', {bubble:true}),
+  p: pc(pcCal()+pcFeed()+pcRight(), `<div style="position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#3B2A20;color:#fff;font-size:13px;font-weight:700;padding:8px 14px;border-radius:12px;white-space:nowrap;z-index:3"><span style="color:#F2B27A">★</span> 오늘 미션 · ${M}</div>`)}
+];
+document.getElementById('root').innerHTML = V.map((v,i)=>`<section><div class="ch"><b>${String.fromCharCode(65+i)}</b><h2>${v.n}</h2></div><p class="cd">${v.d}</p><div class="row"><div>${v.m}<p class="lab">휴대폰</p></div><div class="pcw">${v.p}<p class="lab">PC</p></div></div></section>`).join('');
+function fit(){ document.querySelectorAll('.pc').forEach(f=>{ f.querySelector('.pcs').style.transform=`scale(${f.clientWidth/1280})`; }); }
+window.addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>

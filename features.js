@@ -824,7 +824,6 @@ try{ const q=new URLSearchParams(location.search);
   if(q.get('family')) setTimeout(()=>toast(t('inviteOpened')), 600);
   if(q.get('poster')) setTimeout(()=>showPoster({pet:'kongi', feats:t('lostFeats').filter((_,i)=>[0,3,6].includes(i)), place:LANG==='ko'?'망원한강공원 2번 출입구':'Gate 2, Mangwon Hangang Park', when:t('lostWhens')[2], since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`, sightings:[]}), 300);
 }catch(e){}
-applyStatic(); render();
 
 /* =========================================================
    v10 — PC 3단 화면, 전단 1종 정리, 휴대폰으로 찍기 QR
@@ -946,4 +945,171 @@ async function showPoster(L){
     </div></div>`);
   }catch(e){ toast(t('imgFail')); }
 }
+
+/* =========================================================
+   v11 — 미션 중복 없음, 실종 위치 지도(핀) + 카카오맵 열기, PC 실종 슬라이드 + 광고 자리
+   ========================================================= */
+Object.assign(D.ko, { mapPick:'지도를 눌러 핀을 옮겨 주세요', myLoc:'내 위치', mapLoading:'지도를 불러오는 중…', mapFail:'지도를 불러오지 못했어요', openKakao:'카카오맵에서 보기', routeKakao:'카카오맵 길찾기', mapTitle:'마지막으로 본 곳', mapTap:'지도를 누르면 크게 볼 수 있어요', pinNote:'집 주소가 아닌, 마지막으로 본 곳에 핀을 꽂아 주세요', adSlot:'광고 배너 자리 (예정)' });
+Object.assign(D.en, { mapPick:'Tap the map to move the pin', myLoc:'My location', mapLoading:'Loading map…', mapFail:"Couldn't load the map", openKakao:'Open in Kakao Map', routeKakao:'Directions in Kakao Map', mapTitle:'Last seen here', mapTap:'Tap the map to enlarge', pinNote:'Pin where your pet was last seen, not your home address', adSlot:'Ad banner (planned)' });
+
+/* ---------- 미션: 한 바퀴 돌 때까지 같은 미션이 다시 나오지 않게 ---------- */
+let MHIST = lsGet('petograph_mhist', {});
+function saveMHist(){ lsSet('petograph_mhist', MHIST); }
+function rng(seed){ let a = hstr(seed); return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t2=Math.imul(a^a>>>15,1|a); t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2; return ((t2^t2>>>14)>>>0)/4294967296; }; }
+function missionOrder(petKey, cycle){
+  const pool = missionPool(petKey).filter(m=>m.id!=='cake' && m.id!=='holiday').map(m=>m.id);
+  const r = rng(UID+'|'+petKey+'|cycle'+cycle); for(let i=pool.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  return pool;
+}
+function mh(petKey){ return MHIST[petKey] || (MHIST[petKey] = {cycle:0, used:[], days:{}, rer:{}}); }
+function nextUnused(petKey, avoid){
+  const h = mh(petKey);
+  let order = missionOrder(petKey, h.cycle).filter(id=>!h.used.includes(id) && id!==avoid);
+  if(!order.length){ h.cycle++; h.used=[]; order = missionOrder(petKey, h.cycle).filter(id=>id!==avoid); }
+  return order[0];
+}
+function todayMissionId(petKey){
+  const h = mh(petKey), key = dayKey(T0);
+  if(h.days[key]) return h.days[key];
+  const id = nextUnused(petKey); h.days[key]=id; h.used.push(id); saveMHist(); return id;
+}
+function missionFor(date, petKey){
+  petKey = petKey || S.pet; const key = dayKey(date);
+  if(key===dayKey(T0)) return {main:MISSION_BY_ID[todayMissionId(petKey)], bonus:null};
+  const h = MHIST[petKey]; if(h && h.days[key]) return {main:MISSION_BY_ID[h.days[key]], bonus:null};
+  const ord = missionOrder(petKey, 9999); const n = Math.floor(date.getTime()/86400000);
+  return {main:MISSION_BY_ID[ord[((n%ord.length)+ord.length)%ord.length]], bonus:null};
+}
+function rerollMission(){
+  const h = mh(S.pet), key = dayKey(T0);
+  if(h.rer[key]){ toast(t('missionRerolled')); return; }
+  const cur = todayMissionId(S.pet); const id = nextUnused(S.pet, cur);
+  h.days[key]=id; h.used.push(id); h.rer[key]=1; saveMHist(); render();
+}
+function missionDoneToday(){ const id=missionFor(T0).main.id; return mine.some(e=>e.pet===S.pet&&e.y===TODAY.y&&e.m===TODAY.m&&e.d===TODAY.d&&e.mission===id); }
+function missionCard(){
+  const m = missionFor(T0).main, done = missionDoneToday(), rer = !!mh(S.pet).rer[dayKey(T0)];
+  return `<div class="mcard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px"><span class="pill" style="background:#3B2A20;color:#FFFBF5;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(t('myMission',pName(PETS[S.pet])))}</span>${done?`<span class="pill" style="background:#DDEFE3;color:#1F5C38;flex:none">✓ ${t('missionDoneToday')}</span>`:''}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="serif" style="flex:1;min-width:0;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tr(m.name))}</div>
+      <button class="btn pri" style="height:42px;flex:none;padding:0 14px" onclick="S.camMission=${jsArg(m.id)};openCam()">${t('missionShoot')}</button>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:6px">${rer?'':`<button style="border:0;background:none;padding:0;font-size:12px;color:#7A6352;text-decoration:underline;min-height:32px" onclick="rerollMission()">${t('missionReroll')}</button>`}<button style="border:0;background:none;padding:0;font-size:12px;color:#7A6352;text-decoration:underline;min-height:32px" onclick="openMissions()">${t('missionLog')}</button></div>
+  </div>`;
+}
+
+/* ---------- 지도 (지금은 OpenStreetMap, 카카오맵 키를 받으면 교체) ---------- */
+const MAP_DEFAULT = {lat:37.5560, lng:126.9100};
+let LEAF = null;
+function loadLeaflet(){
+  if(LEAF) return LEAF;
+  LEAF = new Promise((res,rej)=>{ if(window.L){ res(); return; }
+    const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l);
+    loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js').then(res, rej); }).catch(e=>{ LEAF=null; throw e; });
+  return LEAF;
+}
+function pinIcon(){ return L.divIcon({className:'', html:'<div class="mpin"><span></span></div>', iconSize:[30,40], iconAnchor:[15,38]}); }
+async function makeMap(el, lat, lng, opt){
+  await loadLeaflet(); if(!document.body.contains(el)) return null;
+  el.innerHTML=''; const m = L.map(el, {zoomControl: !!opt.zoom, attributionControl:true, dragging: opt.interactive!==false, scrollWheelZoom:false, doubleClickZoom: opt.interactive!==false, touchZoom: opt.interactive!==false, tap:false}).setView([lat,lng], opt.z||16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(m);
+  const mk = L.marker([lat,lng], {icon:pinIcon(), draggable: !!opt.drag}).addTo(m);
+  setTimeout(()=>m.invalidateSize(), 120);
+  return {m, mk};
+}
+function kakaoLink(name, lat, lng, route){ const n = encodeURIComponent(String(name||'위치').replace(/,/g,' ')); return `https://map.kakao.com/link/${route?'to':'map'}/${n},${lat},${lng}`; }
+let geoT=null;
+function reverseGeo(lat, lng){
+  clearTimeout(geoT); geoT=setTimeout(async()=>{
+    try{ const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${lat}&lon=${lng}&accept-language=${LANG}`); const j = await r.json(); const a=j.address||{};
+      const label = LANG==='ko' ? [a.suburb||a.quarter||a.neighbourhood||a.city_district, a.road, a.amenity||a.leisure||a.building].filter(Boolean).join(' ') : (j.display_name||'').split(',').slice(0,3).join(',');
+      const inp=document.getElementById('lf-place'); if(inp && label && (!inp.value || inp.dataset.auto==='1')){ inp.value=label.slice(0,40); inp.dataset.auto='1'; LF.place=inp.value; }
+    }catch(e){} }, 700);
+}
+
+/* ---------- 실종 신고: 지도 핀으로 마지막 본 곳 ---------- */
+function openLostForm(k){
+  const p=PETS[k]; LF = LF && LF.pet===k ? LF : {pet:k, feats:[], when:0, place:'', lat:null, lng:null};
+  const latest = entriesFor(k,TODAY.y,TODAY.m,TODAY.d)[0] || null;
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('lostTitle')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('lostTitle')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <div class="box" style="margin:12px 0 0;display:flex;gap:12px;align-items:center;padding:12px"><div style="width:76px;height:76px;border-radius:14px;overflow:hidden;flex:none">${img(avatarOf(k),'',200)}</div>
+      <div style="min-width:0"><b class="serif" style="font-size:19px">${esc(pName(p))}</b><div class="sub">${esc(kindText(p))}</div><span class="pill" style="background:#FBE3D6;color:#8F2D07;margin-top:6px">${esc(t('lostRecent',latest?latest.time:''))}</span></div></div>
+    <div class="fld" style="margin-top:12px"><label>${t('lostFeat')}</label><div class="tagwrap" id="lf-feats">${t('lostFeats').map((f,i)=>`<button type="button" class="tg ${LF.feats.includes(f)?'on':''}" onclick="lfToggle(${i})">${esc(f)}</button>`).join('')}</div></div>
+    <div class="fld"><label>${t('lostPlace')}</label>
+      <div style="position:relative"><div id="lf-map" class="mapbox" style="height:220px"><span class="sub">${t('mapLoading')}</span></div>
+        <button type="button" class="btn sec" style="position:absolute;right:8px;top:8px;height:36px;font-size:12px;z-index:500" onclick="lfMyLoc()">${t('myLoc')}</button></div>
+      <span class="sub" style="font-size:11px">${t('mapPick')} · ${t('pinNote')}</span>
+      <input id="lf-place" class="inp" maxlength="40" value="${esc(LF.place)}" placeholder="${esc(t('lostPlacePh'))}" oninput="LF.place=this.value;this.dataset.auto='0'"></div>
+    <div class="fld"><label>${t('lostWhen')}</label><div class="tagwrap" id="lf-when">${t('lostWhens').map((w,i)=>`<button type="button" class="tg ${LF.when===i?'on':''}" onclick="LF.when=${i};document.querySelectorAll('#lf-when .tg').forEach((b,n)=>b.classList.toggle('on',n===${i}))">${w}</button>`).join('')}</div></div>
+    <div class="fact" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span><b style="font-size:13px">${t('lostContact')}</b><small>${t('lostContactDesc')}</small></span><span class="pill" style="background:#DDEFE3;color:#1F5C38">ON</span></div>
+    <div class="fact" style="background:#FCEFC7;color:#6B4A00;font-size:12px;line-height:1.5">${t('lostScam')}</div>
+    <button class="btn" style="width:100%;margin-top:14px;background:#C2410C;color:#fff" onclick="submitLost()">${t('lostSend',2140)}</button>
+    <p class="sub" style="text-align:center;font-size:11px;margin:6px 0 0">${t('lostSendSub')}</p>
+  </div></div>`);
+  const start = (lat,lng)=>{ LF.lat=lat; LF.lng=lng; const el=document.getElementById('lf-map'); if(!el) return;
+    makeMap(el, lat, lng, {zoom:true, drag:true}).then(r=>{ if(!r) return; LF._map=r;
+      const set=(ll)=>{ r.mk.setLatLng(ll); LF.lat=+ll.lat.toFixed(5); LF.lng=+ll.lng.toFixed(5); reverseGeo(LF.lat, LF.lng); };
+      r.m.on('click', e=>set(e.latlng)); r.mk.on('dragend', ()=>set(r.mk.getLatLng()));
+      if(!LF.place) reverseGeo(lat,lng);
+    }).catch(()=>{ el.innerHTML=`<span class="sub">${t('mapFail')}</span>`; }); };
+  if(LF.lat!=null) start(LF.lat, LF.lng); else start(MAP_DEFAULT.lat, MAP_DEFAULT.lng);
+}
+function lfMyLoc(){
+  if(!navigator.geolocation){ toast(t('mapFail')); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{ const lat=+pos.coords.latitude.toFixed(5), lng=+pos.coords.longitude.toFixed(5); LF.lat=lat; LF.lng=lng;
+    if(LF._map){ LF._map.m.setView([lat,lng],17); LF._map.mk.setLatLng([lat,lng]); } reverseGeo(lat,lng); }, ()=>toast(t('mapFail')), {enableHighAccuracy:true, timeout:8000});
+}
+async function submitLost(){
+  const place=(document.getElementById('lf-place')||{}).value||''; if(!place.trim()){ toast(t('lostNeedPlace')); return; }
+  LOST = {pet:LF.pet, feats:LF.feats.slice(), place:place.trim(), lat:LF.lat, lng:LF.lng, when:t('lostWhens')[LF.when], since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`, sightings:[]};
+  saveLost(); LF=null; S.tab='feed'; render(); toast(t('lostSent')); showPoster(LOST);
+}
+
+/* ---------- 실종 상세: 지도 + 카카오맵 ---------- */
+EX_LOSTS[0].lat=37.5676; EX_LOSTS[0].lng=126.9103;
+EX_LOSTS[1].lat=37.5618; EX_LOSTS[1].lng=126.9236;
+const __openLostDetail = openLostDetail;
+window.openLostDetail = function(which){
+  __openLostDetail(which);
+  const X = which==='mine' ? LOST : EX_LOSTS.find(e=>e.id===which);
+  if(!X || X.lat==null) return;
+  const name = which==='mine' ? pName(PETS[LOST.pet]) : tr(X.name);
+  const place = which==='mine' ? LOST.place : tr(X.place);
+  const sheet = document.querySelector('.sheet'); if(!sheet) return;
+  const box = document.createElement('div');
+  box.innerHTML = `<h4 class="serif" style="margin:14px 0 8px;font-size:15px">${t('mapTitle')}</h4>
+    <div id="ld-map" class="mapbox zin" style="height:170px" onclick="openMapModal(${jsArg(name)},${jsArg(place)},${X.lat},${X.lng})"><span class="sub">${t('mapLoading')}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px"><span class="sub one" style="font-size:11px">${t('mapTap')}</span><a class="btn sec" style="height:36px;font-size:12px;text-decoration:none;color:#3B2A20;flex:none" href="${kakaoLink(name+' '+place, X.lat, X.lng)}" target="_blank" rel="noopener">${t('openKakao')}</a></div>`;
+  const anchor = sheet.querySelector('h4'); sheet.insertBefore(box, anchor);
+  makeMap(document.getElementById('ld-map'), X.lat, X.lng, {interactive:false, z:16}).catch(()=>{ const el=document.getElementById('ld-map'); if(el) el.innerHTML=`<span class="sub">${t('mapFail')}</span>`; });
+};
+function openMapModal(name, place, lat, lng){
+  const el = document.createElement('div'); el.className='dim'; el.style.zIndex='55';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(t('mapTitle'))}"><div style="display:flex;justify-content:space-between;align-items:center"><h3 class="one" style="min-width:0">${esc(name)} · ${esc(t('mapTitle'))}</h3><button class="btn sec" style="height:40px;flex:none" onclick="this.closest('.dim').remove()">${t('close')}</button></div>
+    <p class="sub" style="margin:6px 0 10px">${esc(place)}</p><div id="mm-map" class="mapbox" style="height:min(58vh,460px)"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><a class="btn pri" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none" href="${kakaoLink(name+' '+place,lat,lng)}" target="_blank" rel="noopener">${t('openKakao')}</a><a class="btn sec" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="${kakaoLink(name+' '+place,lat,lng,true)}" target="_blank" rel="noopener">${t('routeKakao')}</a></div></div>`;
+  el.addEventListener('click', e=>{ if(e.target===el) el.remove(); });
+  document.getElementById('phone').appendChild(el);
+  makeMap(document.getElementById('mm-map'), lat, lng, {zoom:true, z:17}).catch(()=>{});
+}
+
+/* ---------- 홈 실종 슬라이드 분리 · PC 오른쪽에도 같은 슬라이드 + 광고 자리 ---------- */
+function lostCarousel(){
+  const slides = [];
+  if(LOST && PETS[LOST.pet]){ const p=PETS[LOST.pet];
+    slides.push(`<button class="lostbar" onclick="openLostDetail('mine')"><div class="lav">${img(avatarOf(LOST.pet),'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostBanner',pName(p),t('lostSince',minsSince(LOST.since))))}</b><span class="one" style="opacity:.9;font-size:12px">${esc(LOST.place)}</span></span><span style="font-size:18px">›</span></button>`); }
+  EX_LOSTS.forEach(x=>slides.push(`<button class="lostbar soft" onclick="openLostDetail(${jsArg(x.id)})"><div class="lav">${img(x.photo,'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostNear',tr(x.name),x.km))}</b><span class="one" style="font-size:12px">${t('exampleTag')} · ${esc(tr(x.place))} · ${t('lostSince',x.mins)}</span></span><span style="font-size:18px">›</span></button>`));
+  return `<div class="lostcar"><div class="lc-track" id="lctrack">${slides.map(s=>`<div class="lc-slide">${s}</div>`).join('')}</div>${slides.length>1?`<div class="lc-dots" id="lcdots">${slides.map((_,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div>`:''}</div>`;
+}
+function deskRight(){
+  return `<div style="margin:0 -16px">${missionCard()}</div>
+    <div class="box" style="margin:0 0 14px;padding:14px 0 12px"><h3 style="margin:0 16px 10px;font:700 16px 'Gowun Batang',serif">${t('nearLost')}</h3>${lostCarousel()}</div>
+    <div class="adslot" role="complementary" aria-label="${t('adSlot')}">${t('adSlot')}<small>320 × 100</small></div>`;
+}
+const __render3 = window.render;
+window.render = function(){ __render3(); initCarousel(); };
+
+/* ---------- 시작 ---------- */
 applyStatic(); render();

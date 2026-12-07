@@ -105,11 +105,12 @@ const IMG = {
   bori:'1681541017501-d7c06092f3bb', mong:'1735956841141-476e898e8a14', seolgi:'1757617941756-8ff50cdc2ee1', cheese:'1767740667991-6f707b1db78f', mango:'1718133461272-2a13c58db912'
 };
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function imgErr(el){ if(!el.dataset.r && !el.src.startsWith('data:')){ el.dataset.r='1'; setTimeout(()=>{ el.src = el.src + (el.src.includes('?')?'&':'?') + 'retry=1'; }, 600); } else { el.outerHTML='<div class="ph-fb">PHOTO</div>'; } }
 function jsArg(s){ return esc(JSON.stringify(String(s))); }
 function img(src, alt, w, extra){
   if(!src) return `<div class="ph-fb">PHOTO</div>`;
   const url = src.startsWith('data:') ? src : PH(IMG[src] || src, w || 600);
-  return `<img class="ph" src="${url}" alt="${esc(alt||'')}" loading="lazy" draggable="false" ${extra||''} onerror="this.outerHTML='<div class=&quot;ph-fb&quot;>PHOTO</div>'">`;
+  return `<img class="ph" src="${url}" alt="${esc(alt||'')}" decoding="async" draggable="false" ${extra||''} onerror="imgErr(this)">`;
 }
 
 /* ---------- 글자 수 제한 (영어는 글자 폭이 좁아 더 길게) ---------- */
@@ -410,6 +411,7 @@ function vMe(){
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="finder.html">${t('finder')}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-cal.html">${LANG==='ko'?'달력 미션 표시 시안 보기':'Mission marker concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="pc.html">${LANG==='ko'?'PC 화면 시안 보기':'Desktop concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-bar.html">${LANG==='ko'?'미션 바 시안 보기':'Mission bar concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="./?poster=1">${LANG==='ko'?'실종 전단 디자인 3종 보기':'Lost poster styles'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">${t('logos')}</a></div>
   <p class="credit">${t('localNote')}</p>`;
