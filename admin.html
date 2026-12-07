@@ -2,85 +2,476 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>PETOGRAPH 관리자 — 사진 승인</title>
+<meta name="theme-color" content="#2B211B">
+<title>PETOGRAPH 관리자</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--urg:#C2410C}
+:root{--bg:#F2EEE8;--card:#fff;--ink:#2B211B;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--urg:#C2410C;--ok:#2F7D4F;--warn:#C98A00;--side:#2B211B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#F2EEE8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
-header{background:var(--ink);color:#FFFBF5;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header b{font:900 20px 'Noto Sans KR';letter-spacing:-.03em}
-header a{color:#E8DCCB;font-size:13px}
-main{max-width:1200px;margin:0 auto;padding:20px 20px 48px}
-.note{background:#FCEFC7;color:#6B4A00;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
-.kpi small{display:block;color:var(--muted);font-size:12px}.kpi b{font-size:26px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #D8CBB8;background:#fff;font:700 13px 'Noto Sans KR';cursor:pointer;color:var(--ink)}
-.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.item{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.item .ph{aspect-ratio:4/5;background:#E8D3B8;position:relative}
-.item img{width:100%;height:100%;object-fit:cover;display:block}
-.st{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:9px}
-.st.pending{background:#C98A00;color:#fff}.st.ok{background:#2F7D4F;color:#fff}.st.rejected{background:var(--urg);color:#fff}
-.info{padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 'Noto Sans KR',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app{display:flex;min-height:100%}
+/* 사이드 메뉴 */
+.sb{width:232px;flex:none;background:var(--side);color:#E8DCCB;padding:18px 12px 24px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none}
+.sb::-webkit-scrollbar{display:none}
+.sb .lg{font:900 18px 'Noto Sans KR';color:#fff;padding:2px 10px 14px;letter-spacing:-.03em;display:flex;justify-content:space-between;align-items:center}
+.sb .grp{font-size:11px;color:#9C8B7C;padding:12px 12px 4px}
+.sb a{display:flex;justify-content:space-between;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;font-size:13.5px;color:#E8DCCB;text-decoration:none;white-space:nowrap}
+.sb a:hover{background:#3A2D25}
+.sb a.on{background:#4A3A30;color:#fff;font-weight:700}
+.n{background:var(--urg);color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;line-height:16px}
+.n:empty{display:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 26px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid transparent}
+.top h1{margin:0;font:900 22px 'Noto Sans KR';white-space:nowrap}
+.top .r{display:flex;gap:8px;align-items:center;flex:none}
+.btn.menu-b{display:none}
+#v{padding:4px 26px 40px;display:flex;flex-direction:column;gap:16px}
+.note{background:#FCEFC7;color:#6B4A00;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.6}
+.cardx{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.cardx h3{margin:0 0 10px;font:700 15px 'Noto Sans KR'}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;border-width:1px}
+.k small{color:var(--muted);font-size:12px;display:block}.k b{font-size:26px}.k i{font-style:normal;font-size:12px;margin-left:6px;color:var(--muted)}
+button.k:hover{border-color:#D8CBB8}
+.g2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.p-urg{background:#FBE3D6;color:#8F2D07}.p-warn{background:#FCEFC7;color:#6B4A00}.p-ok{background:#DDEFE3;color:#1F5C38}.p-g{background:#EFE6D8;color:var(--ink)}
+.btn{height:38px;border-radius:19px;border:0;font:700 13px 'Noto Sans KR';padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}
+.btn:disabled{opacity:.4;cursor:default}
+.b-ok{background:var(--ok);color:#fff}.b-no{background:#fff;border:1.5px solid #D8CBB8;color:var(--ink)}.b-ink{background:var(--ink);color:#fff}.b-urg{background:var(--urg);color:#fff}
+.b-sm{height:32px;font-size:12px;padding:0 11px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:36px;padding:0 13px;border-radius:18px;border:1.5px solid #D8CBB8;background:#fff;font:700 12.5px 'Noto Sans KR';white-space:nowrap;flex:none}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex;background:#E6DDD1;border-radius:20px;padding:3px;flex:none}
+.seg button{height:32px;border:0;background:none;border-radius:16px;padding:0 12px;font:700 12.5px 'Noto Sans KR';white-space:nowrap}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tb{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tb .l,.tb .rr{display:flex;gap:8px;align-items:center;min-width:0}
+img.c{width:100%;height:100%;object-fit:cover;display:block}
 .bar{height:8px;border-radius:4px;background:#EFE6D8;overflow:hidden}.bar i{display:block;height:100%}
-.row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
-.reason{background:#FBE3D6;color:#8F2D07;border-radius:8px;padding:6px 8px;font-size:12px}
-.acts{display:flex;gap:6px;padding:0 12px 12px}
-.acts button{flex:1;height:42px;border-radius:21px;border:0;font:700 14px 'Noto Sans KR';cursor:pointer}
-.ok-b{background:#2F7D4F;color:#fff}.no-b{background:#fff;border:1.5px solid #D8CBB8 !important;color:var(--ink)}
-.empty{background:#fff;border:1px dashed #D8CBB8;border-radius:16px;padding:40px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
-select{height:36px;border-radius:10px;border:1.5px solid #D8CBB8;font:13px 'Noto Sans KR';padding:0 8px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.empty{background:#fff;border:1px dashed #D8CBB8;border-radius:14px;padding:40px 20px;text-align:center;color:var(--muted);line-height:1.7}
+.inp{height:42px;border-radius:12px;border:1.5px solid #D8CBB8;background:#fff;padding:0 12px;width:100%}
+textarea.inp{height:auto;min-height:84px;padding:10px 12px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700}
+.tog{width:44px;height:26px;border-radius:13px;background:#D8CBB8;position:relative;border:0;padding:0;flex:none;transition:background .15s}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s}
+.tog.on{background:var(--ok)}.tog.on::after{left:21px}
+/* 목록(표 대신 줄 카드: PC·모바일 모두 읽기 좋게) */
+.list{display:flex;flex-direction:column;gap:8px}
+.li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.li .th{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;background:#EFE6D8}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block}
+.li .sm{font-size:12px;color:var(--muted)}
+.li .ac{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+/* 사진 검수: 모아 보기 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.it{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.it.sel{box-shadow:0 0 0 3px var(--ok)}
+.it .ph{aspect-ratio:4/5;position:relative;background:#EFE6D8;cursor:zoom-in}
+.it .ck{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.25);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;padding:0}
+.it.sel .ck{background:var(--ok)}
+.it .tag{position:absolute;left:8px;top:8px}
+.it .in{padding:10px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.it .acts{display:flex;gap:6px;margin-top:4px}.it .acts .btn{flex:1}
+/* 사진 검수: 한 장씩 보기 */
+.one-w{display:grid;grid-template-columns:120px 1fr 340px;gap:16px;min-height:calc(100vh - 170px)}
+.strip{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:calc(100vh - 170px);scrollbar-width:none}
+.strip button{height:96px;flex:none;border-radius:10px;overflow:hidden;border:0;padding:0;opacity:.6}
+.strip button.on{opacity:1;box-shadow:0 0 0 3px #F2B27A}
+.stage{background:#1C1714;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;min-width:0}
+.stage .meta{color:#E8DCCB;font-size:13px;max-width:100%}
+.pic{width:min(100%,460px);aspect-ratio:4/5;background:#2B211B;border-radius:14px;overflow:hidden;position:relative;touch-action:pan-y;user-select:none;transition:transform .2s}
+.pic .stampok,.pic .stampno{position:absolute;top:18px;font:900 22px 'Noto Sans KR';padding:4px 12px;border:3px solid;border-radius:10px;opacity:0;transform:rotate(-10deg)}
+.pic .stampok{left:18px;color:#7BE0A3;border-color:#7BE0A3}.pic .stampno{right:18px;color:#FF8A65;border-color:#FF8A65;transform:rotate(10deg)}
+.kbd{display:inline-flex;min-width:22px;height:22px;border-radius:6px;border:1.5px solid currentColor;font-size:11px;font-weight:700;align-items:center;justify-content:center;padding:0 5px;opacity:.85}
+.big{height:48px;padding:0 20px;font-size:15px;border-radius:24px}
+.side{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.rs{display:flex;flex-wrap:wrap;gap:6px}
+.rs button{height:34px;border-radius:17px;border:1.5px solid #D8CBB8;background:#fff;font-size:12px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rs button.on{border-color:var(--urg);background:#FBE3D6;color:#8F2D07}
+.mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mini4 div{aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#EFE6D8}
+/* 슬라이더 */
+.sl{display:flex;flex-direction:column;gap:6px}
+.sl input[type=range]{width:100%;accent-color:var(--terra);height:28px}
+/* 모바일 하단 탭 · 서랍 메뉴 */
+.mtab{display:none}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+.drawer.open{display:block}
+.drawer .sb{position:absolute;left:0;top:0;bottom:0;height:auto;padding-top:calc(18px + env(safe-area-inset-top))}
+.zv{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.zv img{max-width:100%;max-height:100%;border-radius:10px}
+.sheet-w{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:min(520px,100%);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.sheet .btn{height:48px;width:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:22px;padding:0 6px 0 16px;height:44px;display:none;align-items:center;gap:10px;z-index:70;font-size:13px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.toast.show{display:flex}
+.toast button{height:32px;border:0;border-radius:16px;background:#4A3A30;color:#F2B27A;font-weight:700;padding:0 12px}
+@media (max-width:1100px){ .one-w{grid-template-columns:1fr 300px} .strip{display:none} .g2{grid-template-columns:1fr} }
+@media (max-width:899px){
+ .app>.sb{display:none}
+ .btn.menu-b{display:inline-flex}
+ .top{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--side);color:#fff}
+ .top h1{font-size:17px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .top .hide-m{display:none}
+ #v{padding:12px 12px calc(92px + env(safe-area-inset-bottom));gap:12px}
+ .kp{grid-template-columns:repeat(2,1fr);gap:8px}.k{padding:12px}.k b{font-size:22px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .it .in{padding:8px}
+ .one-w{display:flex;flex-direction:column;min-height:0}
+ .stage{background:none;padding:0;gap:10px}
+ .stage .meta{color:var(--muted)}
+ .pic{width:100%;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+ .stage .acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .stage .acts .skip{grid-column:1 / -1}
+ .kbd{display:none}
+ .li{flex-wrap:wrap}.li .ac{width:100%;justify-content:stretch}.li .ac .btn{flex:1;height:40px}
+ .mtab{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .mtab button{flex:1;border:0;background:none;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);position:relative}
+ .mtab button.on{color:var(--ink);font-weight:700}
+ .mtab .n{position:absolute;top:2px;left:calc(50% + 6px)}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
-<header><b>PETOGRAPH 관리자 · 사진 승인</b><span><a href="./">앱으로 돌아가기</a> · <a href="docs/BACKEND.md">서버 설계 문서</a></span></header>
-<main>
-  <div class="note"><b>시안 안내</b> · 지금은 서버가 없어서, <b>이 브라우저에서 올린 사진</b>만 여기에 보여요. 앱에서 AI 검사가 애매하다고 판단했거나 "반려동물이 맞아요, 확인 요청하기"를 누른 사진이 '대기'에 쌓여요. 승인하면 앱 달력에 보이고, 반려하면 사라져요. 서버를 연결하면 모든 사용자의 사진이 여기로 모여요.</div>
-  <div class="kpis" id="kpis"></div>
-  <div class="tabs" id="tabs"></div>
-  <div class="grid" id="list"></div>
-</main>
-<script>
-const PH=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=70&auto=format&fit=crop`;
-const IMG={k1:'1736102764192-14a41c66301d',k2:'1562176546-95420556c872',k3:'1737472461913-8c5daa91942d',k4:'1577175825592-199971058239',k5:'1576457664307-dcb8e6216616',n1:'1659627486747-cd6d95bca782',n2:'1583120513418-c078286682f4',n3:'1557162368-e650b8e267ea',n4:'1534262822984-60dc28435e56'};
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TAB='pending';
-const load=()=>{ try{ return JSON.parse(localStorage.getItem('petograph_mine')||'[]'); }catch(e){ return []; } };
-const pets=()=>{ try{ return JSON.parse(localStorage.getItem('petograph_pets2')||'null')||{}; }catch(e){ return {}; } };
-function petName(k){ const p=pets()[k]; if(!p) return k==='kongi'?'콩이':k==='nabi'?'나비':k; return typeof p.name==='object'?p.name.ko:p.name; }
-function setStatus(ts, st){ const all=load(); const e=all.find(x=>x.ts===ts); if(!e) return; e.status=st; e.reviewedAt=Date.now(); try{ localStorage.setItem('petograph_mine', JSON.stringify(all)); }catch(err){} draw(); }
-function bar(v,color){ return `<div class="bar"><i style="width:${Math.round((v||0)*100)}%;background:${color}"></i></div>`; }
-function draw(){
-  const all=load(); const c={pending:0,ok:0,rejected:0}; all.forEach(e=>c[e.status||'ok']++);
-  document.getElementById('kpis').innerHTML=[['승인 대기',c.pending],['자동 통과·승인',c.ok],['반려',c.rejected],['전체 사진',all.length]].map(([l,v])=>`<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join('');
-  document.getElementById('tabs').innerHTML=[['pending','승인 대기'],['ok','통과·승인'],['rejected','반려'],['all','전체']].map(([k,l])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';draw()">${l} ${k==='all'?all.length:c[k]}</button>`).join('');
-  const list=all.filter(e=>TAB==='all'||(e.status||'ok')===TAB).slice().reverse();
-  if(!list.length){ document.getElementById('list').innerHTML=`<div class="empty">${TAB==='pending'?'확인할 사진이 없어요.<br>앱에서 반려동물이 잘 안 보이는 사진을 찍고 "확인 요청하기"를 누르면 여기에 쌓여요.':'해당하는 사진이 없어요.'}</div>`; return; }
-  document.getElementById('list').innerHTML=list.map(e=>{
-    const st=e.status||'ok', ck=e.check||{}, sc=ck.scores||{};
-    const src=String(e.src||'').startsWith('data:')?e.src:PH(IMG[e.src]||e.src,500);
-    const when=new Date(e.ts||Date.now()).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
-    return `<div class="item"><div class="ph"><img src="${src}" alt=""><span class="st ${st}">${st==='pending'?'승인 대기':st==='ok'?'통과':'반려'}</span></div>
-      <div class="info"><b>${esc(petName(e.pet))} <span style="font-weight:400;color:#7A6352;font-size:12px">· ${when}</span></b>
-        ${e.memo?`<span>“${esc(e.memo)}”</span>`:''}
-        <div class="row"><span>반려동물 인식</span><span>${sc.pet!=null?Math.round(sc.pet*100)+'%':'—'}</span></div>${bar(sc.pet,'#2F7D4F')}
-        <div class="row"><span>부적절 가능성</span><span>${sc.nsfw!=null?Math.round(sc.nsfw*100)+'%':'—'}</span></div>${bar(sc.nsfw,'#C2410C')}
-        ${(ck.reasons||[]).length?`<div class="reason">${ck.reasons.map(esc).join('<br>')}</div>`:''}
+<div class="app">
+  <aside class="sb" id="sb"></aside>
+  <div class="main">
+    <header class="top">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <button class="btn b-ink menu-b" style="width:40px;padding:0;background:#4A3A30" aria-label="전체 메뉴" onclick="drawer(true)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <h1 id="title">대시보드</h1>
       </div>
-      ${st==='pending'?`<div class="acts"><button class="ok-b" onclick="setStatus(${e.ts},'ok')">승인</button><button class="no-b" onclick="setStatus(${e.ts},'rejected')">반려</button></div>`
-        :`<div class="acts"><button class="no-b" onclick="setStatus(${e.ts},'pending')">다시 대기로</button></div>`}</div>`;
-  }).join('');
+      <div class="r"><span class="pill p-g hide-m">관리자 · 운영팀</span><a class="btn b-no b-sm hide-m" href="./" style="text-decoration:none">앱으로</a></div>
+    </header>
+    <div id="v"></div>
+  </div>
+</div>
+<nav class="mtab" id="mtab"></nav>
+<div class="drawer" id="drawer" onclick="if(event.target===this)drawer(false)"><aside class="sb" id="sb2"></aside></div>
+<div class="toast" id="toast"><span id="toast-t"></span><button id="toast-u" onclick="undo()">되돌리기</button></div>
+<div id="ov"></div>
+<script>
+/* ============ 기본 ============ */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }};
+const PHU=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=70&auto=format&fit=crop`;
+const IMG={k1:'1736102764192-14a41c66301d',k2:'1562176546-95420556c872',k3:'1737472461913-8c5daa91942d',k4:'1577175825592-199971058239',k5:'1576457664307-dcb8e6216616',n1:'1659627486747-cd6d95bca782',n2:'1583120513418-c078286682f4',n3:'1557162368-e650b8e267ea',n4:'1534262822984-60dc28435e56',bori:'1681541017501-d7c06092f3bb',mong:'1735956841141-476e898e8a14',seolgi:'1757617941756-8ff50cdc2ee1',cheese:'1767740667991-6f707b1db78f',mango:'1718133461272-2a13c58db912'};
+const src=(s,w)=>{ s=String(s||''); return s.startsWith('data:')||s.startsWith('http') ? s : PHU(IMG[s]||s, w||500); };
+const isM=()=>matchMedia('(max-width:899px)').matches;
+const now=Date.now(), MIN=60000, HR=3600000, DAY=86400000;
+const ago=ts=>{ const d=Date.now()-ts; return d<MIN?'방금':d<HR?Math.floor(d/MIN)+'분 전':d<DAY?Math.floor(d/HR)+'시간 전':Math.floor(d/DAY)+'일 전'; };
+const ADMIN='운영팀';
+function log(what){ const l=LS.get('petograph_admin_log',[]); l.push({ts:Date.now(), who:ADMIN, what}); LS.set('petograph_admin_log', l.slice(-300)); }
+let UNDO=null, toastT=null;
+function toast(msg, undoFn){ const el=document.getElementById('toast'); document.getElementById('toast-t').textContent=msg; UNDO=undoFn||null; document.getElementById('toast-u').style.display=undoFn?'':'none'; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'), undoFn?5000:2200); }
+function undo(){ if(UNDO){ UNDO(); UNDO=null; document.getElementById('toast').classList.remove('show'); draw(); } }
+function zoom(u){ document.getElementById('ov').innerHTML=`<div class="zv" onclick="this.remove()"><img src="${esc(u)}" alt=""></div>`; }
+
+/* ============ 데이터 (지금은 이 브라우저의 앱 기록 + 예시 데이터) ============ */
+const pets=()=>LS.get('petograph_pets2',{});
+function petName(k){ const p=pets()[k]; if(!p) return k==='kongi'?'콩이':k==='nabi'?'나비':(k||'—'); return typeof p.name==='object'?(p.name.ko||p.name.en):p.name; }
+const mine=()=>LS.get('petograph_mine',[]);
+const DEMO_Q=[
+ {id:'d1',src:'1576457664307-dcb8e6216616',pet:'몽실',user:'@mongsil_bichon',ts:now-18*MIN,scores:{pet:.45,nsfw:.01},reasons:['곰인형으로 인식했어요 (95%)'],days:168,rej:0},
+ {id:'d2',src:'1577175825592-199971058239',pet:'두부',user:'@dubu_poodle',ts:now-14*MIN,scores:{pet:.38,nsfw:.02},reasons:['반려동물이 작게 보여요'],days:42,rej:0},
+ {id:'d3',src:'1557162368-e650b8e267ea',pet:'나나',user:'@nana_cat',ts:now-11*MIN,scores:{pet:.62,nsfw:.66},reasons:['부적절 가능성 66%'],days:9,rej:1},
+ {id:'d4',src:'1534262822984-60dc28435e56',pet:'호떡',user:'@hotteok',ts:now-9*MIN,scores:{pet:.12,nsfw:.03},reasons:['사용자가 확인을 요청했어요'],ask:true,days:301,rej:0},
+ {id:'d5',src:'1659627486747-cd6d95bca782',pet:'보리',user:'@bori_pome',ts:now-6*MIN,scores:{pet:.41,nsfw:.01},reasons:['얼굴이 반쯤 가려졌어요'],days:77,rej:0},
+ {id:'d6',src:'1737472461913-8c5daa91942d',pet:'콩떡',user:'@kongddeok',ts:now-3*MIN,scores:{pet:.22,nsfw:.04},reasons:['사용자가 확인을 요청했어요'],ask:true,days:3,rej:0}
+];
+const REASONS=['반려동물이 안 보여요','사람 얼굴이 크게 나와요','부적절한 사진','다른 곳에서 가져온 사진','중복 사진'];
+const demoSt=()=>LS.get('petograph_admin_demo',{});
+function catOf(q){ return (q.scores.nsfw||0)>=AIC().nsfwReview/100 ? 'nsfw' : q.ask ? 'ask' : 'pet'; }
+function queue(all){
+  const ds=demoSt(), out=[];
+  mine().forEach(e=>{ if(all || e.status==='pending'){ const ck=e.check||{}; out.push({id:'m'+e.ts, ts:e.ts, local:true, src:e.src, pet:petName(e.pet), user:'이 브라우저', scores:ck.scores||{}, reasons:ck.reasons||[], ask:ck.level==='nopet', status:e.status||'ok', memo:e.memo, petKey:e.pet}); } });
+  DEMO_Q.forEach(d=>{ const st=(ds[d.id]||{}).status||'pending'; if(all || st==='pending') out.push(Object.assign({}, d, {status:st, ex:true})); });
+  return out.sort((a,b)=>a.ts-b.ts);
 }
+function setQ(q, status, reason){
+  const prev=q.status;
+  if(q.local){ const all=mine(); const e=all.find(x=>'m'+x.ts===q.id); if(e){ e.status=status; e.reviewedAt=Date.now(); if(reason) e.rejectReason=reason; LS.set('petograph_mine', all); } }
+  else { const ds=demoSt(); ds[q.id]={status, reason:reason||''}; LS.set('petograph_admin_demo', ds); }
+  log(`사진 ${status==='ok'?'승인':status==='rejected'?'반려':'대기로 되돌림'} · ${q.pet}${reason?' · '+reason:''}`);
+  return ()=>setQ(Object.assign({},q,{status}), prev);
+}
+const DEMO_REPORTS=[
+ {id:'x1',kind:'photo',target:'@momo_house 의 사진',img:'1577175825592-199971058239',reason:'반려동물 아님 (사람 얼굴)',n:2,ts:now-8*MIN},
+ {id:'x2',kind:'comment',target:'"이런 거 왜 올림"',reason:'욕설·비방',n:3,ts:now-21*MIN,user:'@dog_lover22'},
+ {id:'x3',kind:'user',target:'@dog_lover22',reason:'스팸 · 광고 링크',n:3,ts:now-40*MIN,user:'@dog_lover22'},
+ {id:'x4',kind:'sight',target:'호두 실종 · 성산초 앞 제보',img:'1562176546-95420556c872',reason:'장난 제보 의심',n:1,ts:now-HR},
+ {id:'x5',kind:'swap',target:'사진 교환 · 스티커 반복 발송',img:'1583120513418-c078286682f4',reason:'괴롭힘',n:1,ts:now-2*HR,user:'@sticker_bomb'}
+];
+const KIND={photo:'사진',comment:'댓글',user:'사용자',sight:'목격 제보',swap:'사진 교환'};
+function reports(){
+  const st=LS.get('petograph_admin_rep',{});
+  const local=LS.get('petograph_reports',[]).map(r=>({id:r.id,kind:r.kind||'photo',target:(r.kind==='swap'?'사진 교환 · ':'사진 · ')+(({bori:'보리와 콩떡',seolgi:'설기',mong:'몽이',cheese:'치즈',mango:'망고'})[r.target]||r.target||'앱에서 신고'),reason:r.reason||'앱에서 신고',n:1,ts:r.ts,img:IMG[r.target]||null,local:true}));
+  return local.concat(DEMO_REPORTS).map(r=>Object.assign({},r,{status:(st[r.id]||{}).status||'open', action:(st[r.id]||{}).action||''})).sort((a,b)=>b.ts-a.ts);
+}
+function actReport(id, action){
+  const st=LS.get('petograph_admin_rep',{}); const prev=st[id]; st[id]={status: action==='reopen'?'open':'done', action}; LS.set('petograph_admin_rep', st);
+  const r=reports().find(x=>x.id===id);
+  if(r && r.user && (action==='warn'||action==='ban7')) sanction(r.user, action);
+  log(`신고 처리 · ${r?r.target:id} · ${ACT[action]||action}`);
+  return ()=>{ const s2=LS.get('petograph_admin_rep',{}); if(prev) s2[id]=prev; else delete s2[id]; LS.set('petograph_admin_rep', s2); };
+}
+const ACT={hide:'숨기기',warn:'경고',ban7:'7일 정지',ban:'영구 정지',ok:'문제없음',reopen:'다시 열기',unban:'제재 해제'};
+const DEMO_USERS=[
+ {id:'@kongi_maltipoo',name:'콩이네',since:'2026.06.21',photos:168,reports:0},
+ {id:'@dog_lover22',name:'도그러버',since:'2026.11.30',photos:4,reports:3},
+ {id:'@mongsil_bichon',name:'몽실맘',since:'2026.06.21',photos:152,reports:0},
+ {id:'@nana_cat',name:'나나집사',since:'2026.11.27',photos:9,reports:1},
+ {id:'@sticker_bomb',name:'스티커왕',since:'2026.12.01',photos:2,reports:1},
+ {id:'@hotteok',name:'호떡이네',since:'2026.02.08',photos:301,reports:0}
+];
+function sanctions(){ return LS.get('petograph_admin_sanctions',{}); }
+function sanction(uid, action){ const s=sanctions(); const cur=s[uid]||{warn:0,ban:''};
+  if(action==='warn') cur.warn++; else if(action==='ban7') cur.ban='7일 정지 · '+new Date(Date.now()+7*DAY).toLocaleDateString('ko-KR')+'까지'; else if(action==='ban') cur.ban='영구 정지'; else if(action==='unban'){ cur.ban=''; cur.warn=0; }
+  s[uid]=cur; LS.set('petograph_admin_sanctions', s); }
+const DEMO_LOST=[
+ {id:'ex',name:'호두',breed:'코카푸',img:'1562176546-95420556c872',place:'마포구 성산동 · 성미산 입구',ts:now-62*MIN,sights:2,flag:'같은 사진으로 다른 계정에서 신고 2회'},
+ {id:'ex2',name:'레오',breed:'치즈태비',img:'1583120513418-c078286682f4',place:'마포구 연남동 · 경의선숲길',ts:now-210*MIN,sights:0}
+];
+function losts(){
+  const st=LS.get('petograph_admin_lost',{}); const out=[];
+  const L=LS.get('petograph_lost',null);
+  if(L && L.pet){ out.push({id:'mine',name:petName(L.pet),breed:'이 브라우저에서 신고',img:null,place:L.place||'—',ts:L.since||now,sights:(L.sightings||[]).length,lat:L.lat,lng:L.lng}); }
+  return out.concat(DEMO_LOST).map(x=>Object.assign({},x,{status:(st[x.id]||'live')}));
+}
+const DEMO_CS=[
+ {id:'q1',user:'@hotteok',title:'사진이 계속 확인 중이에요',body:'어제 올린 사진이 아직 확인 중으로 떠요. 언제 보이나요?',ts:now-50*MIN},
+ {id:'q2',user:'@kongi_maltipoo',title:'가족 초대가 안 돼요',body:'초대 링크를 눌렀는데 만료됐다고 나와요.',ts:now-3*HR}
+];
+function AIC(){ return Object.assign({petOk:50, petReview:20, nsfwBlock:85, nsfwReview:60, dup:6, mins:5}, LS.get('petograph_aicfg',{})); }
+function ads(){ return LS.get('petograph_ads', null) || [
+ {id:'a1',title:'펫보험 A — 첫 달 무료',url:'https://example.com',place:'pc',start:'2026-12-01',end:'2026-12-07',on:false,views:48210,clicks:612},
+ {id:'a2',title:'사료 브랜드 B',url:'https://example.com',place:'app',start:'2026-12-08',end:'2026-12-31',on:false,views:0,clicks:0}]; }
+
+/* ============ 메뉴 ============ */
+const MENU=[['운영',[['dash','대시보드'],['review','사진 검수'],['reports','신고 처리'],['lost','실종 · 목격 제보']]],['사용자',[['users','회원 관리'],['swap','사진 교환 모니터링'],['cs','고객 문의']]],['콘텐츠',[['missions','미션 관리'],['notice','공지 · 푸시 알림'],['ads','광고 배너'],['breeds','품종 목록']]],['설정',[['ai','AI 검사 기준값'],['admins','관리자 · 권한'],['log','활동 기록']]],['나중에',[['print','인쇄 주문 (예정)'],['tag','안심 인식표 (예정)']]]];
+const TITLE=Object.fromEntries(MENU.flatMap(g=>g[1]));
+let V=(location.hash||'#dash').slice(1); if(!TITLE[V]) V='dash';
+function counts(){ const ds=LS.get('petograph_admin_cs',{}); return {review:queue().length, reports:reports().filter(r=>r.status==='open').length, lost:losts().filter(x=>x.status==='live').length, cs:DEMO_CS.filter(q=>!ds[q.id]).length}; }
+function side(){ const c=counts(); return `<div class="lg"><span>PETOGRAPH 관리자</span></div>${MENU.map(([g,items])=>`<div class="grp">${g}</div>${items.map(([k,n])=>`<a href="#${k}" class="${k===V?'on':''}" onclick="drawer(false)"><span class="one">${n}</span><span class="n">${c[k]||''}</span></a>`).join('')}`).join('')}<div class="grp">바로가기</div><a href="./">앱으로 돌아가기</a><a href="docs/BACKEND.md">서버 설계 문서</a>`; }
+const TABS=[['dash','홈','<path d="M3 11l9-7 9 7v9H3z"/>'],['review','검수','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'],['lost','실종','<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],['reports','신고','<path d="M5 21V4h11l-1.5 4L16 12H5"/>'],['more','메뉴','<path d="M4 7h16M4 12h16M4 17h16"/>']];
+function mtab(){ const c=counts(); return TABS.map(([k,n,p])=>`<button class="${k===V||(k==='more'&&!['dash','review','lost','reports'].includes(V))?'on':''}" onclick="${k==='more'?'drawer(true)':`go('${k}')`}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>${n}<span class="n">${c[k]||''}</span></button>`).join(''); }
+function drawer(o){ document.getElementById('drawer').classList.toggle('open', !!o); }
+function go(k){ location.hash=k; }
+window.addEventListener('hashchange', ()=>{ V=location.hash.slice(1)||'dash'; if(!TITLE[V]) V='dash'; RV.i=0; draw(); window.scrollTo(0,0); });
+window.addEventListener('storage', ()=>draw());
+
+/* ============ 화면 그리기 ============ */
+function draw(){
+  document.getElementById('sb').innerHTML=side(); document.getElementById('sb2').innerHTML=side(); document.getElementById('mtab').innerHTML=mtab();
+  document.getElementById('title').textContent=TITLE[V]; document.title='PETOGRAPH 관리자 · '+TITLE[V];
+  document.getElementById('v').innerHTML=(VIEWS[V]||VIEWS.dash)();
+  if(V==='review' && RV.mode==='one') bindSwipe();
+  if(V==='missions' && !MIS) loadMissions();
+  if(V==='breeds' && !BRD) loadBreeds();
+}
+const NOTE=`<div class="note"><b>시안 안내</b> · 서버를 연결하기 전이라 <b>이 브라우저의 앱 기록</b>과 <b>예시 데이터</b>로 동작해요. 여기서 바꾼 AI 기준값 · 미션 켜기/끄기 · 광고 · 품종은 같은 브라우저의 앱에 바로 적용돼요.</div>`;
+const VIEWS={};
+
+VIEWS.dash=()=>{
+  const c=counts(), m=mine(), td=new Date(); const today=m.filter(e=>{ const d=new Date(e.ts||0); return d.toDateString()===td.toDateString(); });
+  const auto=m.length?Math.round(m.filter(e=>(e.check||{}).level==='pass'||((e.status||'ok')==='ok'&&!(e.reviewedAt))).length/m.length*100):96;
+  const mis=today.filter(e=>e.mission).length;
+  const days=[...Array(7)].map((_,i)=>{ const d=new Date(Date.now()-(6-i)*DAY); return {l:'일월화수목금토'[d.getDay()], n:m.filter(e=>new Date(e.ts||0).toDateString()===d.toDateString()).length}; });
+  const mx=Math.max(1,...days.map(d=>d.n));
+  const todo=[];
+  if(c.lost) todo.push(['p-urg','실종',`진행 중인 실종 ${c.lost}건 · 허위 여부 확인`,'lost']);
+  if(c.reports) todo.push(['p-urg','신고',`처리 대기 신고 ${c.reports}건`,'reports']);
+  if(c.review){ const old=queue()[0]; todo.push(['p-warn','검수',`확인 필요 사진 ${c.review}장 · 가장 오래된 것 ${ago(old.ts)}`,'review']); }
+  if(c.cs) todo.push(['p-warn','문의',`답변 안 한 문의 ${c.cs}건`,'cs']);
+  const pcAd=ads().find(a=>a.on); todo.push(['p-ok','광고', pcAd?`"${pcAd.title}" 노출 중`:'켜진 광고 배너가 없어요','ads']);
+  return NOTE+`<div class="kp">${[['검수 대기',c.review,'review'],['신고 대기',c.reports,'reports'],['진행 중 실종',c.lost,'lost'],['오늘 올라온 사진',today.length,'review'],['오늘 미션 참여',mis+'장','missions'],['AI 자동 통과율',auto+'%','ai']].map(([l,v,k])=>`<button class="k" onclick="go('${k}')"><small>${l}</small><b>${v}</b></button>`).join('')}</div>
+  <div class="g2"><div class="cardx" style="display:flex;flex-direction:column;gap:4px"><h3>지금 처리할 일</h3>${todo.map(([cl,a,b,k])=>`<button onclick="go('${k}')" style="display:flex;gap:10px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid #F1EBE3;background:none;text-align:left;min-height:48px"><span class="pill ${cl}">${a}</span><span class="one" style="flex:1;min-width:0">${esc(b)}</span><span style="color:#7A6352">›</span></button>`).join('')}</div>
+  <div class="cardx"><h3>최근 7일 업로드 <span style="font-weight:400;color:#7A6352;font-size:12px">이 브라우저 기준</span></h3><div style="display:flex;align-items:flex-end;gap:10px;height:150px">${days.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><span style="font-size:11px;color:#7A6352">${d.n}</span><div style="width:100%;height:${Math.max(3,d.n/mx*110)}px;background:#B4532E;border-radius:6px 6px 0 0"></div><span style="font-size:11px;color:#7A6352">${d.l}</span></div>`).join('')}</div></div></div>`;
+};
+
+/* ---------- 사진 검수 ---------- */
+const RV={f:'all', mode:isM()?'one':'grid', sel:new Set(), i:0, reason:0};
+function filtered(){ return queue().filter(q=>RV.f==='all'||catOf(q)===RV.f); }
+const CATN={pet:'반려동물 애매',nsfw:'부적절 가능',ask:'사용자 확인 요청'};
+function scoreRows(q){ const p=q.scores.pet, n=q.scores.nsfw; return `<div class="row"><span>반려동물</span><b>${p!=null?Math.round(p*100)+'%':'—'}</b></div><div class="bar"><i style="width:${(p||0)*100}%;background:#2F7D4F"></i></div><div class="row"><span>부적절</span><b>${n!=null?Math.round(n*100)+'%':'—'}</b></div><div class="bar"><i style="width:${(n||0)*100}%;background:#C2410C"></i></div>`; }
+VIEWS.review=()=>{
+  const all=queue(), list=filtered(); const cnt=k=>all.filter(q=>k==='all'||catOf(q)===k).length;
+  const tb=`<div class="tb"><div class="l chips">${[['all','전체'],['pet','반려동물 애매'],['nsfw','부적절 가능'],['ask','사용자 확인 요청']].map(([k,n])=>`<button class="chip ${RV.f===k?'on':''}" onclick="RV.f='${k}';RV.i=0;RV.sel.clear();draw()">${n} ${cnt(k)}</button>`).join('')}</div>
+    <div class="rr"><div class="seg"><button class="${RV.mode==='grid'?'on':''}" onclick="RV.mode='grid';draw()">모아 보기</button><button class="${RV.mode==='one'?'on':''}" onclick="RV.mode='one';RV.i=0;draw()">한 장씩 보기</button></div></div></div>`;
+  if(!list.length) return tb+`<div class="empty">확인할 사진이 없어요 🎉<br>앱에서 반려동물이 잘 안 보이는 사진을 찍고 "확인 요청하기"를 누르면 여기에 쌓여요.</div>`;
+  if(RV.mode==='grid'){
+    const n=RV.sel.size;
+    return tb+`<div class="tb"><div class="l"><button class="btn b-no b-sm" onclick="selAll()">${n===list.length?'선택 해제':'모두 선택'}</button><span class="sub" style="font-size:12px;color:#7A6352">${n}장 선택</span></div><div class="rr"><button class="btn b-ok b-sm" ${n?'':'disabled'} onclick="bulk('ok')">선택 승인</button><button class="btn b-no b-sm" ${n?'':'disabled'} onclick="bulk('rejected')">선택 반려</button></div></div>
+    <div class="grid">${list.map(q=>{ const c=catOf(q), s=RV.sel.has(q.id); return `<div class="it ${s?'sel':''}"><div class="ph" onclick="zoom('${esc(src(q.src,1200))}')"><img class="c" src="${esc(src(q.src,500))}" alt="" loading="lazy"><span class="pill tag ${c==='nsfw'?'p-urg':c==='ask'?'p-g':'p-warn'}">${CATN[c]}</span><button class="ck" aria-label="선택" onclick="event.stopPropagation();tg('${q.id}')">${s?'✓':''}</button></div>
+      <div class="in"><b class="one">${esc(q.pet)} <span style="font-weight:400;color:#7A6352">· ${ago(q.ts)}</span></b>${scoreRows(q)}${q.reasons.length?`<span class="one" style="color:#8F2D07">${esc(q.reasons[0])}</span>`:''}<div class="acts"><button class="btn b-ok b-sm" onclick="decide('${q.id}','ok')">승인</button><button class="btn b-no b-sm" onclick="decide('${q.id}','rejected')">반려</button></div></div></div>`; }).join('')}</div>`;
+  }
+  if(RV.i>=list.length) RV.i=list.length-1; const q=list[RV.i], c=catOf(q);
+  return tb+`<div class="one-w"><div class="strip">${list.map((x,i)=>`<button class="${i===RV.i?'on':''}" onclick="RV.i=${i};draw()"><img class="c" src="${esc(src(x.src,200))}" alt=""></button>`).join('')}</div>
+   <div class="stage"><div class="meta one">${RV.i+1} / ${list.length} · ${esc(q.pet)} · ${esc(q.user)} · ${ago(q.ts)}</div>
+    <div class="pic" id="pic"><img class="c" src="${esc(src(q.src,900))}" alt="" draggable="false"><span class="stampok">승인</span><span class="stampno">반려</span></div>
+    ${isM()?`<div class="meta" style="font-size:12px">← 밀면 반려 · 밀면 승인 →</div>`:''}
+    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn b-ok big" onclick="oneAct('ok')"><span class="kbd">A</span> 승인</button><button class="btn b-urg big" onclick="oneAct('rejected')"><span class="kbd">R</span> 반려</button><button class="btn b-no big skip" onclick="oneAct('skip')"><span class="kbd">S</span> 건너뛰기</button></div></div>
+   <div class="side"><div><b>AI 판단</b> <span class="pill ${c==='nsfw'?'p-urg':'p-warn'}">${CATN[c]}</span><div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px">${scoreRows(q)}</div>${q.reasons.length?`<div style="margin-top:8px;font-size:12px;color:#8F2D07">${q.reasons.map(esc).join('<br>')}</div>`:''}${q.memo?`<div style="margin-top:8px;font-size:12px">메모 “${esc(q.memo)}”</div>`:''}</div>
+    <div><b>이 사용자</b><div style="font-size:12.5px;color:#7A6352;margin-top:4px">${q.ex?`기록 ${q.days}일 · 반려 ${q.rej}회 · ${q.rej?'주의':'믿을 만한 사용자'}`:'이 브라우저의 기록'}</div></div>
+    <div><b>반려 사유</b> <span style="font-size:12px;color:#7A6352">${isM()?'':'숫자 키 1~5'}</span><div class="rs" style="margin-top:8px">${REASONS.map((r,i)=>`<button class="${RV.reason===i?'on':''}" onclick="RV.reason=${i};draw()"><span class="kbd">${i+1}</span>${r}</button>`).join('')}</div></div>
+    <div style="margin-top:auto;font-size:12px;color:#7A6352">오늘 처리 ${LS.get('petograph_admin_log',[]).filter(l=>l.what.startsWith('사진')&&new Date(l.ts).toDateString()===new Date().toDateString()).length}장</div></div></div>`;
+};
+function tg(id){ RV.sel.has(id)?RV.sel.delete(id):RV.sel.add(id); draw(); }
+function selAll(){ const l=filtered(); if(RV.sel.size===l.length) RV.sel.clear(); else l.forEach(q=>RV.sel.add(q.id)); draw(); }
+function decide(id, st, reason){ const q=queue().find(x=>x.id===id); if(!q) return; const u=setQ(q, st, st==='rejected'?(reason||REASONS[RV.reason]):''); RV.sel.delete(id); draw(); toast(st==='ok'?'승인했어요':'반려했어요', ()=>u()); }
+function bulk(st){ const ids=[...RV.sel]; const us=ids.map(id=>{ const q=queue().find(x=>x.id===id); return q?setQ(q, st, st==='rejected'?REASONS[RV.reason]:''):null; }).filter(Boolean); RV.sel.clear(); draw(); toast(`${us.length}장 ${st==='ok'?'승인':'반려'}했어요`, ()=>us.forEach(u=>u())); }
+function oneAct(a){ const list=filtered(); const q=list[RV.i]; if(!q) return;
+  if(a==='skip'){ RV.i=(RV.i+1)%list.length; draw(); return; }
+  if(a==='rejected' && isM() && !RV.pickedReason){ reasonSheet(q.id); return; }
+  RV.pickedReason=false; decide(q.id, a); }
+function reasonSheet(id){ document.getElementById('ov').innerHTML=`<div class="sheet-w" onclick="if(event.target===this)this.remove()"><div class="sheet"><b style="font-size:15px;margin-bottom:4px">반려 사유를 골라 주세요</b>${REASONS.map((r,i)=>`<button class="btn b-no" onclick="RV.reason=${i};document.getElementById('ov').innerHTML='';decide('${id}','rejected')">${r}</button>`).join('')}<button class="btn" style="background:none;color:#7A6352" onclick="document.getElementById('ov').innerHTML='';draw()">취소</button></div></div>`; }
+function bindSwipe(){
+  const el=document.getElementById('pic'); if(!el) return; let x0=null, dx=0;
+  const ok=el.querySelector('.stampok'), no=el.querySelector('.stampno');
+  el.addEventListener('pointerdown', e=>{ x0=e.clientX; dx=0; el.style.transition='none'; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e=>{ if(x0==null) return; dx=e.clientX-x0; el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`; ok.style.opacity=Math.max(0,Math.min(1,dx/90)); no.style.opacity=Math.max(0,Math.min(1,-dx/90)); });
+  const end=()=>{ if(x0==null) return; x0=null; el.style.transition='';
+    if(dx>90){ el.style.transform='translateX(120%) rotate(12deg)'; setTimeout(()=>oneAct('ok'),160); }
+    else if(dx<-90){ el.style.transform=''; ok.style.opacity=0; no.style.opacity=0; oneAct('rejected'); }
+    else { el.style.transform=''; ok.style.opacity=0; no.style.opacity=0; if(Math.abs(dx)<6) zoom(el.querySelector('img').src.replace(/w=\d+/,'w=1400')); } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+document.addEventListener('keydown', e=>{
+  if(V!=='review' || RV.mode!=='one' || /INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName) || e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key.toLowerCase();
+  if(k==='a'){ e.preventDefault(); oneAct('ok'); }
+  else if(k==='r'){ e.preventDefault(); RV.pickedReason=true; oneAct('rejected'); }
+  else if(k==='s'||k==='arrowright'){ e.preventDefault(); oneAct('skip'); }
+  else if(k==='arrowleft'){ e.preventDefault(); const n=filtered().length; RV.i=(RV.i-1+n)%n; draw(); }
+  else if(/^[1-5]$/.test(k)){ e.preventDefault(); RV.reason=+k-1; RV.pickedReason=true; oneAct('rejected'); }
+});
+
+/* ---------- 신고 처리 ---------- */
+let RF='open';
+VIEWS.reports=()=>{
+  const all=reports(), list=all.filter(r=>RF==='all'||r.status===RF);
+  return `<div class="tb"><div class="l chips">${[['open','처리 대기'],['done','처리 완료'],['all','전체']].map(([k,n])=>`<button class="chip ${RF===k?'on':''}" onclick="RF='${k}';draw()">${n} ${all.filter(r=>k==='all'||r.status===k).length}</button>`).join('')}</div></div>
+  ${list.length?`<div class="list">${list.map(r=>`<div class="li"><div class="th">${r.img?`<img class="c" src="${esc(src(r.img,120))}" alt="">`:`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#7A6352">${KIND[r.kind][0]}</div>`}</div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${r.n>=3||r.kind==='user'?'p-urg':'p-warn'}">${KIND[r.kind]}</span><b class="one" style="min-width:0">${esc(r.target)}</b></div><div class="sm one">${esc(r.reason)} · 누적 ${r.n}회 · ${ago(r.ts)}${r.status==='done'?' · <b style="color:#1F5C38">'+(ACT[r.action]||'처리됨')+'</b>':''}</div></div>
+    <div class="ac">${r.status==='open'?`<button class="btn b-no b-sm" onclick="rep('${r.id}','hide')">숨기기</button>${r.user?`<button class="btn b-no b-sm" onclick="rep('${r.id}','warn')">경고</button><button class="btn b-urg b-sm" onclick="rep('${r.id}','ban7')">7일 정지</button>`:''}<button class="btn b-no b-sm" onclick="rep('${r.id}','ok')">문제없음</button>`:`<button class="btn b-no b-sm" onclick="rep('${r.id}','reopen')">다시 열기</button>`}</div></div>`).join('')}</div>`:`<div class="empty">${RF==='open'?'처리할 신고가 없어요':'해당하는 신고가 없어요'}</div>`}`;
+};
+function rep(id,a){ const u=actReport(id,a); draw(); toast(ACT[a]+' 처리했어요', a==='reopen'?null:u); }
+
+/* ---------- 실종 · 목격 제보 ---------- */
+VIEWS.lost=()=>{
+  const list=losts(); const ST={live:['p-urg','진행 중'],ok:['p-g','확인됨'],found:['p-ok','찾음'],hidden:['p-g','숨김']};
+  return `<div class="list">${list.map(x=>`<div class="li"><div class="th">${x.img?`<img class="c" src="${esc(src(x.img,120))}" alt="">`:''}</div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><span class="pill ${ST[x.status][0]}">${ST[x.status][1]}</span><b class="one" style="min-width:0">${esc(x.name)} · ${esc(x.breed)}</b></div><div class="sm one">${esc(x.place)}</div><div class="sm one">${ago(x.ts)} · 목격 제보 ${x.sights}건</div>${x.flag&&x.status==='live'?`<div class="sm one" style="color:#8F2D07">⚠ ${esc(x.flag)}</div>`:''}</div>
+    <div class="ac">${x.lat?`<a class="btn b-no b-sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(x.name)},${x.lat},${x.lng}">지도</a>`:''}${x.status==='live'?`<button class="btn b-no b-sm" onclick="lostAct('${x.id}','ok')">정상 확인</button><button class="btn b-ok b-sm" onclick="lostAct('${x.id}','found')">찾음 처리</button><button class="btn b-urg b-sm" onclick="lostAct('${x.id}','hidden')">허위 · 숨기기</button>`:`<button class="btn b-no b-sm" onclick="lostAct('${x.id}','live')">다시 진행 중으로</button>`}</div></div>`).join('')}</div>
+  <div class="note" style="background:#EFE6D8;color:#3B2A20">위치는 다른 사용자에게 동 단위까지만 보여요. 관리자는 정확한 핀을 볼 수 있어요.</div>`;
+};
+function lostAct(id, st){ const s=LS.get('petograph_admin_lost',{}); const prev=s[id]||'live'; s[id]=st; LS.set('petograph_admin_lost',s); log(`실종 · ${id} → ${st}`); draw(); toast('처리했어요', ()=>{ const s2=LS.get('petograph_admin_lost',{}); s2[id]=prev; LS.set('petograph_admin_lost',s2); }); }
+
+/* ---------- 회원 ---------- */
+let UQ='';
+VIEWS.users=()=>{ const s=sanctions(); const list=DEMO_USERS.filter(u=>!UQ||(u.id+u.name).toLowerCase().includes(UQ.toLowerCase()));
+  return `<input class="inp" placeholder="아이디나 이름으로 찾기" value="${esc(UQ)}" oninput="UQ=this.value;clearTimeout(window._uq);window._uq=setTimeout(()=>{draw();const i=document.querySelector('#v .inp');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+  <div class="list">${list.map(u=>{ const x=s[u.id]||{warn:0,ban:''}; return `<div class="li"><div class="th" style="display:flex;align-items:center;justify-content:center;font-weight:900">${esc(u.name[0])}</div>
+    <div class="tx"><div style="display:flex;gap:6px;align-items:center"><b class="one" style="min-width:0">${esc(u.id)}</b>${x.ban?`<span class="pill p-urg">${esc(x.ban.split(' · ')[0])}</span>`:x.warn?`<span class="pill p-warn">경고 ${x.warn}회</span>`:''}</div><div class="sm one">${esc(u.name)} · 가입 ${u.since}</div><div class="sm one">사진 ${u.photos}장 · 신고 받음 ${u.reports}회</div></div>
+    <div class="ac">${x.ban||x.warn?`<button class="btn b-no b-sm" onclick="usr('${u.id}','unban')">제재 해제</button>`:''}<button class="btn b-no b-sm" onclick="usr('${u.id}','warn')">경고</button><button class="btn b-urg b-sm" onclick="usr('${u.id}','ban7')">7일 정지</button></div></div>`; }).join('')}</div>`; };
+function usr(id,a){ const prev=JSON.stringify(sanctions()); sanction(id,a); log(`회원 ${id} · ${ACT[a]}`); draw(); toast(ACT[a]+' 했어요', ()=>LS.set('petograph_admin_sanctions', JSON.parse(prev))); }
+
+/* ---------- 사진 교환 ---------- */
+VIEWS.swap=()=>{ const cfg=LS.get('petograph_swapcfg',{wait:10, max:'all'});
+  const steps=[['같은 구','약 3km'],['5km 안','동네'],['20km 안','옆 동네·시'],['같은 시/도',''],['전국','마지막']];
+  return `<div class="kp">${[['오늘 교환','1,284'],['평균 거리','4.2km'],['5km 안에서 연결','71%'],['스티커 답장률','58%']].map(([l,v])=>`<div class="k"><small>${l} <span style="font-size:10px">(예시)</span></small><b>${v}</b></div>`).join('')}</div>
+  <div class="cardx"><h3>근처 친구 우선 연결 순서</h3><div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none">${steps.map(([a,b],i)=>`<div style="flex:none;background:${i<3?'#FBE3D6':'#EFE6D8'};border-radius:12px;padding:10px 14px;min-width:110px"><b style="display:block">${i+1}. ${a}</b><span style="font-size:12px;color:#7A6352">${b||'&nbsp;'}</span></div>`).join('')}</div>
+   <p style="font-size:13px;color:#7A6352;margin:12px 0 0;line-height:1.6">사진을 올리면 가까운 순서로 상대를 찾고, 정해진 시간 안에 못 찾으면 한 단계씩 넓혀요. 사용자에게는 대략적인 거리(1km 이내 · 약 3km)와 시/구만 보여요.</p></div>
+  <div class="cardx" style="display:flex;flex-direction:column;gap:12px"><h3>연결 설정</h3>
+   <label class="f">가까운 친구를 기다리는 최대 시간<select class="inp" onchange="swapCfg('wait',+this.value)">${[3,5,10,30].map(m=>`<option value="${m}" ${cfg.wait===m?'selected':''}>${m}분</option>`).join('')}</select></label>
+   <label class="f">가장 멀리 넓힐 범위<select class="inp" onchange="swapCfg('max',this.value)">${[['20','20km까지'],['city','같은 시/도까지'],['all','전국까지']].map(([v,l])=>`<option value="${v}" ${cfg.max===v?'selected':''}>${l}</option>`).join('')}</select></label>
+   <span style="font-size:12px;color:#7A6352">서버를 연결하면 이 설정으로 짝을 지어요.</span></div>`; };
+function swapCfg(k,v){ const c=LS.get('petograph_swapcfg',{wait:10,max:'all'}); c[k]=v; LS.set('petograph_swapcfg',c); log(`사진 교환 설정 · ${k}=${v}`); toast('저장했어요'); }
+
+/* ---------- 고객 문의 ---------- */
+VIEWS.cs=()=>{ const ds=LS.get('petograph_admin_cs',{});
+  return `<div class="list">${DEMO_CS.map(q=>`<div class="cardx" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="one" style="min-width:0">${esc(q.title)}</b><span class="pill ${ds[q.id]?'p-ok':'p-warn'}">${ds[q.id]?'답변 완료':'답변 대기'}</span></div><div style="font-size:12px;color:#7A6352">${esc(q.user)} · ${ago(q.ts)}</div><div style="font-size:13.5px">${esc(q.body)}</div>
+    ${ds[q.id]?`<div style="background:#F2EEE8;border-radius:10px;padding:10px;font-size:13px">↳ ${esc(ds[q.id])}</div>`:`<textarea class="inp" id="ans-${q.id}" placeholder="답변을 적어 주세요"></textarea><div style="display:flex;justify-content:flex-end"><button class="btn b-ink" onclick="answer('${q.id}')">답변 보내기</button></div>`}</div>`).join('')}</div>`; };
+function answer(id){ const t=(document.getElementById('ans-'+id)||{}).value||''; if(!t.trim()){ toast('답변을 적어 주세요'); return; } const ds=LS.get('petograph_admin_cs',{}); ds[id]=t.trim().slice(0,500); LS.set('petograph_admin_cs',ds); log('고객 문의 답변 · '+id); draw(); toast('답변을 보냈어요'); }
+
+/* ---------- 미션 관리 (앱의 미션 목록을 그대로 읽어요) ---------- */
+let MIS=null, MQ='', MC='all';
+const CATK={face:'얼굴',body:'몸',daily:'일상',play:'놀이',out:'바깥',together:'함께',art:'감성',special:'특별'};
+async function loadMissions(){ try{ const t=await (await fetch('features.js',{cache:'no-store'})).text(); const m=t.match(/const MISSIONS = `([^`]+)`/); const dog=(t.match(/DOG_ONLY = new Set\(\[([^\]]*)\]/)||[])[1]||'', cat=(t.match(/CAT_ONLY = new Set\(\[([^\]]*)\]/)||[])[1]||'';
+  MIS=m[1].split(';').map(x=>{ const [c,id,ko]=x.split('|'); return {c,id,ko,for: dog.includes(`'${id}'`)?'강아지':cat.includes(`'${id}'`)?'고양이':'전체'}; }); }catch(e){ MIS=[]; } if(V==='missions') draw(); }
+VIEWS.missions=()=>{ if(!MIS) return `<div class="empty">미션 목록을 불러오는 중…</div>`;
+  const off=LS.get('petograph_mission_off',[]); const use={}; mine().forEach(e=>{ if(e.mission) use[e.mission]=(use[e.mission]||0)+1; });
+  const list=MIS.filter(m=>(MC==='all'||m.c===MC)&&(!MQ||m.ko.includes(MQ)));
+  return `<div class="tb"><div class="l chips">${[['all','전체']].concat(Object.entries(CATK)).map(([k,n])=>`<button class="chip ${MC===k?'on':''}" onclick="MC='${k}';draw()">${n}</button>`).join('')}</div><span style="font-size:12px;color:#7A6352;flex:none">${MIS.length-off.length}/${MIS.length}개 사용 중</span></div>
+  <input class="inp" placeholder="미션 이름으로 찾기" value="${esc(MQ)}" onchange="MQ=this.value;draw()">
+  <div class="list">${list.map(m=>`<div class="li" style="padding:10px 14px"><div class="tx"><b class="one">${esc(m.ko)}</b><div class="sm one">${CATK[m.c]||m.c} · ${m.for} · 이 브라우저 참여 ${use[m.id]||0}회</div></div><button class="tog ${off.includes(m.id)?'':'on'}" aria-label="${esc(m.ko)} 사용" aria-pressed="${!off.includes(m.id)}" onclick="misTog('${m.id}')"></button></div>`).join('')}</div>`; };
+function misTog(id){ let off=LS.get('petograph_mission_off',[]); const was=off.includes(id); off=was?off.filter(x=>x!==id):off.concat(id); LS.set('petograph_mission_off',off); const m=MIS.find(x=>x.id===id); log(`미션 ${was?'켜기':'끄기'} · ${m?m.ko:id}`); draw(); toast(was?'다시 켰어요':'껐어요 · 오늘 이후 미션에서 빠져요'); }
+
+/* ---------- 공지 · 푸시 ---------- */
+VIEWS.notice=()=>{ const l=LS.get('petograph_notices',[]);
+  return `<div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>새 공지</h3><label class="f">제목<input class="inp" id="nt" maxlength="40"></label><label class="f">내용<textarea class="inp" id="nb" maxlength="300"></textarea></label>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select class="inp" id="na" style="width:auto"><option>전체</option><option>강아지 가족</option><option>고양이 가족</option></select><label style="display:flex;gap:8px;align-items:center;font-size:13px;white-space:nowrap"><input type="checkbox" id="np" style="width:20px;height:20px;accent-color:#B4532E"> 푸시 알림도 보내기</label><button class="btn b-ink" style="margin-left:auto" onclick="addNotice()">등록</button></div></div>
+  ${l.length?`<div class="list">${l.slice().reverse().map(n=>`<div class="li"><div class="tx"><b class="one">${esc(n.t)}</b><div class="sm one">${esc(n.a)} · ${n.p?'푸시 포함 · ':''}${ago(n.ts)}</div></div></div>`).join('')}</div>`:''}
+  <span style="font-size:12px;color:#7A6352">앱 화면 표시와 푸시 발송은 서버를 연결한 뒤에 동작해요.</span>`; };
+function addNotice(){ const t=document.getElementById('nt').value.trim(); if(!t){ toast('제목을 적어 주세요'); return; } const l=LS.get('petograph_notices',[]); l.push({t, b:document.getElementById('nb').value.trim(), a:document.getElementById('na').value, p:document.getElementById('np').checked, ts:Date.now()}); LS.set('petograph_notices',l); log('공지 등록 · '+t); draw(); toast('등록했어요'); }
+
+/* ---------- 광고 배너 ---------- */
+VIEWS.ads=()=>{ const l=ads(); const PL={pc:'PC 오른쪽',app:'앱 피드 (예정)'}; const dd=x=>String(x||'-').slice(5).replace('-','.')||'-';
+  return `<div class="note" style="background:#EFE6D8;color:#3B2A20">모바일 앱에는 아직 광고를 보여 주지 않아요. 지금은 <b>PC 오른쪽 자리</b>만 켤 수 있어요.</div>
+  <div class="list">${l.map(a=>`<div class="li"><div class="tx"><b class="one">${esc(a.title)}</b><div class="sm one">${PL[a.place]} · ${dd(a.start)} ~ ${dd(a.end)}</div><div class="sm one">노출 ${a.views.toLocaleString()} · 클릭 ${a.clicks.toLocaleString()}</div></div><span class="pill ${a.on?'p-ok':'p-g'}">${a.on?'노출 중':'꺼짐'}</span><button class="tog ${a.on?'on':''}" aria-label="${esc(a.title)} 노출" ${a.place!=='pc'?'disabled style="opacity:.4"':''} onclick="adTog('${a.id}')"></button></div>`).join('')}</div>
+  <div class="cardx" style="display:flex;flex-direction:column;gap:10px"><h3>새 배너</h3><label class="f">문구<input class="inp" id="at" maxlength="30" placeholder="예) 펫보험 A — 첫 달 무료"></label><label class="f">링크<input class="inp" id="au" placeholder="https://"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">시작<input class="inp" type="date" id="as"></label><label class="f">끝<input class="inp" type="date" id="ae"></label></div><button class="btn b-ink" onclick="addAd()">추가 (PC 오른쪽)</button></div>`; };
+function adTog(id){ const l=ads(); l.forEach(a=>{ if(a.id===id) a.on=!a.on; else if(a.place==='pc') a.on=false; }); LS.set('petograph_ads',l); const a=l.find(x=>x.id===id); log(`광고 ${a.on?'켜기':'끄기'} · ${a.title}`); draw(); toast(a.on?'PC 오른쪽에 보여요':'껐어요'); }
+function addAd(){ const t=document.getElementById('at').value.trim(); if(!t){ toast('문구를 적어 주세요'); return; } const l=ads(); l.push({id:'a'+Date.now(), title:t, url:document.getElementById('au').value.trim(), place:'pc', start:document.getElementById('as').value||'-', end:document.getElementById('ae').value||'-', on:false, views:0, clicks:0}); LS.set('petograph_ads',l); log('광고 추가 · '+t); draw(); toast('추가했어요'); }
+
+/* ---------- 품종 목록 ---------- */
+let BRD=null, BT='dog', BQ='';
+async function loadBreeds(){ try{ const t=await (await fetch('app.js',{cache:'no-store'})).text(); const g=n=>((t.match(new RegExp('const '+n+' = `([^`]+)`'))||[])[1]||'').split(';').map(x=>x.split('|')[0]).filter(Boolean); BRD={dog:g('DOG_BREEDS'), cat:g('CAT_BREEDS')}; }catch(e){ BRD={dog:[],cat:[]}; } if(V==='breeds') draw(); }
+VIEWS.breeds=()=>{ if(!BRD) return `<div class="empty">품종 목록을 불러오는 중…</div>`; const ex=LS.get('petograph_breeds_extra',{dog:[],cat:[]}); const all=BRD[BT].concat(ex[BT]||[]); const list=all.filter(b=>!BQ||b.includes(BQ));
+  return `<div class="tb"><div class="seg"><button class="${BT==='dog'?'on':''}" onclick="BT='dog';draw()">강아지 ${BRD.dog.length+(ex.dog||[]).length}</button><button class="${BT==='cat'?'on':''}" onclick="BT='cat';draw()">고양이 ${BRD.cat.length+(ex.cat||[]).length}</button></div></div>
+  <div style="display:flex;gap:8px"><input class="inp" id="bq" placeholder="찾기 또는 새 품종 이름" value="${esc(BQ)}" onchange="BQ=this.value;draw()"><button class="btn b-ink" style="height:42px" onclick="addBreed()">추가</button></div>
+  <div class="cardx" style="display:flex;flex-wrap:wrap;gap:6px">${list.slice(0,300).map(b=>`<span class="pill ${(ex[BT]||[]).includes(b)?'p-ok':'p-g'}" style="font-size:12px;padding:5px 9px">${esc(b)}${(ex[BT]||[]).includes(b)?` <button onclick="delBreed(${esc(JSON.stringify(b))})" style="border:0;background:none;padding:0 0 0 4px;color:#1F5C38" aria-label="삭제">✕</button>`:''}</span>`).join('')||'<span style="color:#7A6352">찾는 품종이 없어요. 위에서 추가할 수 있어요.</span>'}</div>
+  <span style="font-size:12px;color:#7A6352">초록색은 관리자가 추가한 품종이에요. 앱의 품종 자동완성에 바로 나와요.</span>`; };
+function addBreed(){ const v=document.getElementById('bq').value.trim().slice(0,30); if(!v){ toast('품종 이름을 적어 주세요'); return; } const ex=LS.get('petograph_breeds_extra',{dog:[],cat:[]}); ex[BT]=ex[BT]||[]; if(BRD[BT].includes(v)||ex[BT].includes(v)){ toast('이미 있는 품종이에요'); return; } ex[BT].push(v); LS.set('petograph_breeds_extra',ex); BQ=''; log('품종 추가 · '+v); draw(); toast('추가했어요'); }
+function delBreed(v){ const ex=LS.get('petograph_breeds_extra',{dog:[],cat:[]}); ex[BT]=(ex[BT]||[]).filter(x=>x!==v); LS.set('petograph_breeds_extra',ex); log('품종 삭제 · '+v); draw(); }
+
+/* ---------- AI 검사 기준값 (앱에 바로 적용) ---------- */
+const AIF=[['petOk','반려동물 인식 — 자동 통과','%',30,90,'#2F7D4F','이 값 이상이면 바로 올라가요'],['petReview','반려동물 인식 — 관리자 확인 시작','%',5,60,'#C98A00','이 값 이상 ~ 자동 통과 미만이면 검수 대기로 가요'],['nsfwBlock','부적절 — 자동 차단','%',60,99,'#C2410C','이 값 이상이면 올릴 수 없어요'],['nsfwReview','부적절 — 관리자 확인 시작','%',30,95,'#C98A00','이 값 이상이면 검수 대기로 가요'],['dup','중복 사진 — 같다고 볼 차이','비트',2,12,'#3B2A20','숫자가 클수록 비슷한 사진도 중복으로 막아요'],['mins','촬영 후 올리기 제한','분',1,30,'#3B2A20','찍은 뒤 이 시간이 지나면 올릴 수 없어요']];
+VIEWS.ai=()=>{ const c=AIC();
+  return `<div class="cardx" style="display:flex;flex-direction:column;gap:18px">${AIF.map(([k,l,u,mn,mx,col,d])=>`<div class="sl"><div class="row" style="font-size:13.5px;color:var(--ink)"><b>${l}</b><b id="aiv-${k}" style="color:${col}">${c[k]}${u==='%'?'%':' '+u}</b></div><input type="range" min="${mn}" max="${mx}" value="${c[k]}" style="accent-color:${col}" oninput="document.getElementById('aiv-${k}').textContent=this.value+'${u==='%'?'%':' '+u}'" onchange="aiSet('${k}',+this.value)"><span style="font-size:12px;color:#7A6352">${d}</span></div>`).join('')}
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:12px;color:#7A6352">바꾸면 이 브라우저의 앱에 바로 적용되고, 활동 기록에 남아요.</span><button class="btn b-no" onclick="aiReset()">기본값으로</button></div></div>`; };
+function aiSet(k,v){ const c=LS.get('petograph_aicfg',{}); const old=AIC()[k]; c[k]=v;
+  const m=Object.assign(AIC(),c); if(m.petReview>=m.petOk){ toast('확인 시작 값은 자동 통과보다 작아야 해요'); draw(); return; } if(m.nsfwReview>=m.nsfwBlock){ toast('확인 시작 값은 자동 차단보다 작아야 해요'); draw(); return; }
+  LS.set('petograph_aicfg',c); log(`AI 기준값 · ${AIF.find(x=>x[0]===k)[1]} ${old} → ${v}`); toast('저장했어요'); }
+function aiReset(){ LS.set('petograph_aicfg',{}); log('AI 기준값 · 기본값으로 되돌림'); draw(); toast('기본값으로 되돌렸어요'); }
+
+/* ---------- 관리자 · 권한 ---------- */
+VIEWS.admins=()=>{ const P=['사진 검수','신고 · 제재','실종 관리','회원 정보 보기','미션 · 공지','광고','AI 기준값','관리자 추가'];
+  const R=[['운영팀 (최고 관리자)','운영팀',[1,1,1,1,1,1,1,1]],['검수 담당','검수팀 2명',[1,0,0,0,0,0,0,0]],['신고 · 실종 담당','안전팀 1명',[1,1,1,1,0,0,0,0]],['콘텐츠 · 광고','마케팅 1명',[0,0,0,0,1,1,0,0]]];
+  return `<div class="list">${R.map(([n,w,p])=>`<div class="cardx"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="one">${n}</b><span class="pill p-g">${w}</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${P.map((x,i)=>`<span class="pill ${p[i]?'p-ok':'p-g'}" style="${p[i]?'':'opacity:.5;text-decoration:line-through'}">${x}</span>`).join('')}</div></div>`).join('')}</div>
+  <span style="font-size:12px;color:#7A6352">로그인 연결 후 관리자 계정마다 역할을 정할 수 있어요. 모든 관리자 행동은 활동 기록에 남아요.</span>`; };
+
+/* ---------- 활동 기록 ---------- */
+VIEWS.log=()=>{ const l=LS.get('petograph_admin_log',[]).slice().reverse();
+  return l.length?`<div class="list">${l.slice(0,200).map(x=>`<div class="li" style="padding:10px 14px"><div class="tx"><b class="one" style="font-weight:500">${esc(x.what)}</b><div class="sm">${esc(x.who)} · ${new Date(x.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}</div></div></div>`).join('')}</div>`:`<div class="empty">아직 기록이 없어요. 검수·신고 처리·설정 변경을 하면 여기에 남아요.</div>`; };
+
+VIEWS.print=()=>`<div class="empty"><b>인쇄 주문 (보류)</b><br>앨범 갤러리 → 포토북 · 달력 · 인화 주문을 열면 주문 목록, 제작 상태, 배송 관리가 여기에 들어와요.</div>`;
+VIEWS.tag=()=>`<div class="empty"><b>안심 인식표 (보류)</b><br>QR 인식표 주문과 분실 스캔 기록이 여기에 들어와요.</div>`;
+
 draw();
-window.addEventListener('storage', draw);
 </script>
 </body>
 </html>

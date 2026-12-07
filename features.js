@@ -495,7 +495,7 @@ function setCk(id, state, detail){ const d=document.getElementById('ck-'+id); if
 function startTimer(){
   clearInterval(ckTimer);
   ckTimer = setInterval(()=>{ const el=document.getElementById('ckd-time'); if(!el){ clearInterval(ckTimer); return; }
-    const left = Math.max(0, 300 - Math.floor((Date.now()-S.shotAt)/1000));
+    const left = Math.max(0, AICFG().mins*60 - Math.floor((Date.now()-S.shotAt)/1000));
     el.textContent = t('left', Math.floor(left/60), left%60);
     if(left<=0){ clearInterval(ckTimer); setCk('time','fail'); if(CK){ CK.time=false; verdict(); } } }, 1000);
 }
@@ -505,7 +505,7 @@ async function runChecks(src){
   ['pet','safe','dup'].forEach(id=>setCk(id,'run'));
   let im; try{ im = await imgEl(src); }catch(e){ im=null; }
   if(!im){ CK.dup=true; setCk('dup','warn','—'); }
-  if(im){ try{ CK.hash = dHash(im); const near = HASHES.find(h=>hamming(h,CK.hash)<=6); CK.dup = !near; setCk('dup', near?'fail':'ok'); }catch(e){ CK.dup=true; setCk('dup','ok'); } }
+  if(im){ try{ CK.hash = dHash(im); const near = HASHES.find(h=>hamming(h,CK.hash)<=AICFG().dup); CK.dup = !near; setCk('dup', near?'fail':'ok'); }catch(e){ CK.dup=true; setCk('dup','ok'); } }
   const note=document.getElementById('ck-note'); if(note && AI.state!=='ready') note.textContent=t('ckLoading');
   try{
     await withTimeout(loadAI(), 60000); if(note) note.textContent='';
@@ -513,12 +513,12 @@ async function runChecks(src){
     const det = await AI.coco.detect(im, 10, 0.15);
     let pet = det.filter(d=>d.class==='dog'||d.class==='cat').reduce((m,d)=>Math.max(m,d.score),0);
     const teddy = det.filter(d=>d.class==='teddy bear').reduce((m,d)=>Math.max(m,d.score),0);
-    if(pet<0.5 && teddy>=0.5) pet = Math.max(pet, 0.45); // 털이 복슬한 강아지를 곰인형으로 보는 경우 → 관리자 확인
-    CK.scores.pet = pet; CK.pet = pet>=0.5 ? 'ok' : pet>=0.2 ? 'warn' : 'fail';
+    if(pet<AICFG().petOk/100 && teddy>=0.5) pet = Math.max(pet, Math.max(AICFG().petReview/100, AICFG().petOk/100-0.05)); // 털이 복슬한 강아지를 곰인형으로 보는 경우 → 관리자 확인
+    CK.scores.pet = pet; CK.pet = pet>=AICFG().petOk/100 ? 'ok' : pet>=AICFG().petReview/100 ? 'warn' : 'fail';
     setCk('pet', CK.pet, (pet*100).toFixed(0)+'%');
     const cls = await AI.nsfw.classify(im); const P = n=>(cls.find(c=>c.className===n)||{}).probability||0;
     const bad = Math.max(P('Porn')+P('Hentai'), P('Sexy'));
-    CK.scores.nsfw = bad; CK.safe = bad>=0.85 ? 'fail' : bad>=0.6 ? 'warn' : 'ok';
+    CK.scores.nsfw = bad; CK.safe = bad>=AICFG().nsfwBlock/100 ? 'fail' : bad>=AICFG().nsfwReview/100 ? 'warn' : 'ok';
     setCk('safe', CK.safe, (bad*100).toFixed(0)+'%');
   }catch(e){ CK.ai=false; setCk('pet','warn','—'); setCk('safe','warn','—'); if(note) note.textContent=''; }
   verdict();
@@ -574,7 +574,7 @@ window.postShot = function(tm, forceReview){
   const status = (forceReview || CK.level==='review') ? 'pending' : 'ok';
   const now = new Date(S.shotAt||Date.now());
   mine.push({pet:camPet, y:TODAY.y, m:TODAY.m, d:TODAY.d, src:shot, memo, tags:camTags.slice(), time:tm, min:now.getHours()*60+now.getMinutes(), ts:Date.now(),
-    status, mission: joined ? (S.camMission || missionFor(T0).main.id) : null, check:{level:forceReview?'nopet':CK.level, reasons:CK.reasons, scores:CK.scores}});
+    status, mission: joined ? (S.camMission || missionFor(T0, camPet).main.id) : null, check:{level:forceReview?'nopet':CK.level, reasons:CK.reasons, scores:CK.scores}});
   if(CK.hash){ HASHES.push(CK.hash); HASHES=HASHES.slice(-60); lsSet('petograph_hashes', HASHES); }
   saveMine(); clearInterval(ckTimer); S.camMission=null; closeLayer(); S.pet=camPet; S.y=TODAY.y; S.m=TODAY.m; go('cal');
   toast(status==='pending' ? t('recordPending') : t('recorded'));
@@ -1110,6 +1110,180 @@ function deskRight(){
 }
 const __render3 = window.render;
 window.render = function(){ __render3(); initCarousel(); };
+
+/* =========================================================
+   v14 — 지금 찍기 안의 미션(셔터 옆 별 버튼) · 찍기 버튼 배지
+         근처 친구 사진 교환 · 관리자 설정(AI 기준값 · 미션 끄기 · 광고) 연동
+   ========================================================= */
+function AICFG(){ return Object.assign({petOk:50, petReview:20, nsfwBlock:85, nsfwReview:60, dup:6, mins:5}, lsGet('petograph_aicfg', {})); }
+Object.assign(D.ko, {
+  camMissionOn:'이대로 찍으면 미션으로 기록돼요', camMissionDone:'오늘 미션 완료', camMissionDoneSub:'이 사진은 일반 사진으로 올라가요',
+  camMissionBtn:'오늘 미션으로 찍기', missionChange:'다른 미션으로 바꾸기', missionDoneInfo:'오늘 미션은 이미 완료했어요',
+  swapDesc:'사진을 올리면 근처 친구에게 전달되며,<br>근처에 있는 친구의 사진이 도착해요', swapArrived:'근처 친구의 사진이 도착했어요', swapWho:'얼마나 가까이 사는 친구일까요?',
+  swapUseLoc:'내 위치로 찾기', swapLocOn:'내 위치 기준 · 가까운 친구부터 연결', swapLocDefault:'기본 위치(마포구) 기준',
+  swapKm:km=> km<1 ? '1km 이내' : `약 ${km<10?Math.round(km):Math.round(km/10)*10}km`,
+  swapSafety:'모르는 사람과는 정해진 스티커로만 답장해요 · 위치는 대략적인 거리와 시/구까지만 보여요', locFail:'위치를 가져오지 못했어요'
+});
+Object.assign(D.en, {
+  camMissionOn:'Shoot now to log it as your mission', camMissionDone:'Mission done today', camMissionDoneSub:'This photo will post as a regular photo',
+  camMissionBtn:"Shoot today's mission", missionChange:'Swap for another mission', missionDoneInfo:"You've already finished today's mission",
+  swapDesc:"Post a photo and it goes to a friend nearby,<br>and a nearby friend's photo arrives for you", swapArrived:"A nearby friend's photo has arrived", swapWho:'How close does this friend live?',
+  swapUseLoc:'Use my location', swapLocOn:'Closest friends to you first', swapLocDefault:'Default area (Mapo-gu)',
+  swapKm:km=> km<1 ? 'within 1 km' : `about ${km<10?Math.round(km):Math.round(km/10)*10} km`,
+  swapSafety:'Strangers can only reply with stickers · Only rough distance and city/district are shown', locFail:"Couldn't get your location"
+});
+const ICON_STAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"/></svg>';
+const ICON_CHK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+
+/* ---------- 관리자에서 끈 미션은 나오지 않게 ---------- */
+const __missionOrder = missionOrder;
+window.missionOrder = function(petKey, cycle){
+  const off = lsGet('petograph_mission_off', []); const all = __missionOrder(petKey, cycle);
+  const on = all.filter(id=>!off.includes(id)); return on.length ? on : all;
+};
+
+/* ---------- 오늘 미션 완료 여부 (반려동물별) ---------- */
+function missionDoneFor(k){
+  const id = todayMissionId(k);
+  return mine.some(e=>e.pet===k && e.y===TODAY.y && e.m===TODAY.m && e.d===TODAY.d && e.mission===id && e.status!=='rejected');
+}
+window.missionDoneToday = function(){ return missionDoneFor(S.pet); };
+
+/* ---------- 카메라: 셔터 왼쪽 별 버튼 (B안) ---------- */
+const __openCam14 = window.openCam;
+window.openCam = function(mode, lostId){
+  const k = PETS[S.pet] ? S.pet : Object.keys(PETS)[0];
+  if(mode!=='sight' && S.camMission && missionDoneFor(k) && S.camMission===todayMissionId(k)) S.camMission = null;
+  S.camDoneCue = false;
+  __openCam14(mode, lostId);
+  if(S.camMode!=='post') return;
+  const cam = document.querySelector('#layer .cam'); if(!cam) return;
+  cam.querySelectorAll('.sightcard').forEach(n=>n.remove());
+  const sh = document.getElementById('shutter'); if(!sh) return;
+  const row = document.createElement('div'); row.className='camrow';
+  row.innerHTML = `<button class="mbtn" id="mbtn" onclick="tapMissionBtn()"></button>`;
+  sh.parentNode.insertBefore(row, sh); row.appendChild(sh);
+  const sp = document.createElement('span'); sp.className='mbtn-sp'; row.appendChild(sp);
+  const cue = document.createElement('div'); cue.id='mcue'; cue.style.display='none';
+  cam.insertBefore(cue, cam.querySelector('.camfoot'));
+  camMissionUI();
+};
+function camMissionUI(){
+  const b = document.getElementById('mbtn'), c = document.getElementById('mcue'); if(!b || !c) return;
+  const k = camPet, mid = todayMissionId(k), done = missionDoneFor(k), rer = !!mh(k).rer[dayKey(T0)];
+  if(done){
+    b.className='mbtn done'; b.innerHTML=ICON_CHK; b.setAttribute('aria-label', t('camMissionDone')); b.setAttribute('aria-pressed','false');
+    c.className='mcue ok'; c.style.display = S.camDoneCue ? 'block' : 'none';
+    c.innerHTML = `<b>✓ ${t('camMissionDone')}</b><div class="nm">${esc(missionName(mid))}</div><span style="opacity:.85">${t('camMissionDoneSub')}</span>`;
+    return;
+  }
+  const on = !!S.camMission;
+  b.className = 'mbtn'+(on?' on':''); b.innerHTML = ICON_STAR; b.setAttribute('aria-label', t('camMissionBtn')); b.setAttribute('aria-pressed', on?'true':'false');
+  c.className='mcue'; c.style.display = on ? 'block' : 'none';
+  c.innerHTML = on ? `<b>★ ${t('todayMission')}</b><div class="nm">${esc(missionName(S.camMission))}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="one" style="opacity:.85;min-width:0">${t('camMissionOn')}</span>${!rer && S.camMission===mid?`<button onclick="camReroll()" style="flex:none;border:0;background:none;color:#F2B27A;font:700 12px 'Noto Sans KR',sans-serif;text-decoration:underline;padding:6px 0;min-height:32px">${t('missionChange')}</button>`:''}</div>` : '';
+}
+function tapMissionBtn(){
+  const k = camPet;
+  if(missionDoneFor(k)){ S.camDoneCue = !S.camDoneCue; camMissionUI(); return; }
+  S.camMission = S.camMission ? null : todayMissionId(k); camMissionUI();
+}
+function camReroll(){
+  const prev = S.pet; S.pet = camPet; rerollMission(); S.pet = prev;
+  S.camMission = todayMissionId(camPet); camMissionUI();
+}
+const __pickCamPet14 = window.pickCamPet;
+window.pickCamPet = function(k){
+  __pickCamPet14(k);
+  if(S.camMission) S.camMission = missionDoneFor(k) ? null : todayMissionId(k);
+  S.camDoneCue = false; camMissionUI();
+};
+/* 확인 화면: 미션 체크는 찍기 전에 고른 대로, 완료한 날은 완료 표시만 */
+const __review14 = window.review;
+window.review = function(isDemo){
+  __review14(isDemo);
+  const mj = document.getElementById('mjoin'); if(!mj) return; const lab = mj.closest('label');
+  if(missionDoneFor(camPet)){
+    lab.outerHTML = `<div class="fact" style="display:flex;align-items:center;gap:10px;background:#DDEFE3;color:#1F5C38"><span style="width:26px;height:26px;border-radius:13px;background:#2F7D4F;color:#fff;display:flex;align-items:center;justify-content:center;flex:none">${ICON_CHK.replace('width="20" height="20"','width="14" height="14"')}</span><span style="min-width:0"><b style="font-size:13px">${t('missionDoneInfo')}</b><small class="one" style="display:block">${t('camMissionDoneSub')}</small></span></div>`;
+  } else {
+    const sm = lab.querySelector('small'); if(sm) sm.textContent = missionName(S.camMission || todayMissionId(camPet));
+  }
+};
+
+/* ---------- 하단 찍기 버튼 배지: 미션 남음 ★ / 완료 ✓ ---------- */
+function shootBadge(){
+  const s = document.getElementById('shoot-l'); if(!s || !PETS[S.pet]) return;
+  let b = s.querySelector('.mbadge'); if(!b){ b = document.createElement('i'); b.className='mbadge'; s.appendChild(b); }
+  const done = missionDoneFor(S.pet);
+  b.className = 'mbadge'+(done?' ok':''); b.innerHTML = done ? ICON_CHK.replace('width="20" height="20"','width="11" height="11"') : ICON_STAR.replace('width="22" height="22"','width="11" height="11"');
+  s.parentNode.setAttribute('aria-label', t('shoot')+' · '+(done?t('camMissionDone'):t('todayMission')));
+}
+
+/* ---------- 모바일 홈: 미션 카드는 지금 찍기 안으로 옮김 ---------- */
+window.homeTop = function(){ return isDesk() ? '' : lostCarousel(); };
+
+/* ---------- 사진 교환: 가까운 친구부터 ---------- */
+const SWAP_GEO = { bori:[37.5663,126.9019], seolgi:[37.2636,127.0286], mong:[37.4200,127.1267], cheese:[35.8693,128.6062], mango:[35.1455,129.1131] };
+function myLoc(){ return lsGet('petograph_loc', null); }
+function kmBetween(a, b){ const R=6371, r=x=>x*Math.PI/180; const dLa=r(b[0]-a[0]), dLo=r(b[1]-a[1]);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function swapKmOf(id){ const L0 = myLoc() || MAP_DEFAULT; return kmBetween([L0.lat, L0.lng], SWAP_GEO[id]); }
+function refreshSwapOrder(){
+  const ids = Object.keys(SWAP_GEO).filter(id=>OTHERS[id]).sort((a,b)=>swapKmOf(a)-swapKmOf(b));
+  SWAP_IDS.length = 0; ids.forEach(i=>SWAP_IDS.push(i));
+}
+function swapUseLoc(){
+  if(!navigator.geolocation){ toast(t('locFail')); return; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    lsSet('petograph_loc', {lat:+p.coords.latitude.toFixed(2), lng:+p.coords.longitude.toFixed(2)}); // 대략적인 위치만 저장
+    S.swapIdx = 0; render(); toast(t('swapLocOn'));
+  }, ()=>toast(t('locFail')), {timeout:10000, maximumAge:600000});
+}
+const __vSwap14 = window.vSwap;
+window.vSwap = function(){
+  refreshSwapOrder();
+  let h = __vSwap14();
+  const id = SWAP_IDS[S.swapIdx % SWAP_IDS.length], s = OTHERS[id];
+  if(S.swapOpen){
+    const reg = esc(tr(s.breed))+' · '+esc(tr(s.region));
+    h = h.replace(reg, esc(tr(s.breed))+' · '+esc(t('swapKm', swapKmOf(id)))+' · '+esc(tr(s.region)));
+  } else {
+    const loc = `<div style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFFBF5;border-radius:14px;padding:8px 8px 8px 12px">
+      <span class="sub one" style="font-size:12px;min-width:0;text-align:left">${myLoc()?t('swapLocOn'):t('swapLocDefault')}</span>
+      ${myLoc()?'':`<button class="btn sec" style="height:36px;font-size:12px;flex:none;padding:0 12px" onclick="swapUseLoc()">${t('swapUseLoc')}</button>`}</div>`;
+    h = h.replace('<p class="credit" style="margin-top:8px">', loc+'<p class="credit" style="margin-top:8px">');
+  }
+  return h;
+};
+
+/* ---------- 신고하면 관리자 화면 '신고 처리'에 쌓이게 ---------- */
+const __toast14 = window.toast;
+window.toast = function(msg){
+  if(msg===t('reported')){
+    const list = lsGet('petograph_reports', []);
+    const target = S.tab==='swap' ? (SWAP_IDS[S.swapIdx % SWAP_IDS.length]||'') : (S.otherId||'');
+    list.push({id:'r'+Date.now(), kind: S.tab==='swap'?'swap':'photo', target, reason:'', ts:Date.now(), status:'open'});
+    lsSet('petograph_reports', list.slice(-200));
+  }
+  return __toast14.apply(this, arguments);
+};
+
+/* ---------- PC 광고 자리: 관리자에서 켠 배너가 있으면 보여 주기 ---------- */
+const __deskRight14 = window.deskRight;
+window.deskRight = function(){
+  let h = __deskRight14();
+  const ad = (lsGet('petograph_ads', []) || []).find(a=>a.on && a.place==='pc');
+  if(ad){
+    const inner = `<a href="${esc(/^https?:\/\//.test(ad.url||'')?ad.url:'#')}" target="_blank" rel="noopener sponsored" style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none;color:#3B2A20"><small>${LANG==='ko'?'광고':'Ad'}</small><b class="one" style="max-width:280px">${esc(ad.title||'')}</b></a>`;
+    h = h.replace(/(<div class="adslot"[^>]*>)[\s\S]*?(<\/div>)$/, `$1${inner}$2`);
+  }
+  return h;
+};
+
+/* ---------- 관리자에서 추가한 품종도 자동완성에 ---------- */
+(function(){ const ex = lsGet('petograph_breeds_extra', {dog:[], cat:[]});
+  ['dog','cat'].forEach(k=>(ex[k]||[]).forEach(n=>{ if(n && !BREEDS[k].some(b=>b[0]===n)) BREEDS[k].splice(BREEDS[k].length-1, 0, [n, n]); })); })();
+const __render14 = window.render;
+window.render = function(){ __render14(); shootBadge(); };
 
 /* ---------- 시작 ---------- */
 applyStatic(); render();
