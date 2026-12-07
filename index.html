@@ -317,6 +317,27 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .exitc .row2{display:flex;gap:8px;margin-top:16px}.exitc .row2 .btn{flex:1;height:48px;display:flex}
 .fsbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:#3B2A20;color:#FFFBF5;border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.45;box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .fsbar button{flex:none}
+/* v18 */
+.ctabs{display:flex;gap:4px;justify-content:center;width:100%;flex-wrap:nowrap}
+.ctabs .chip{height:34px;padding:0 9px;font-size:11.5px;flex:0 1 auto;min-width:0}
+.kkuk{position:relative}
+.kkuk .kpaw{display:inline-flex}
+.kkuk.pop .kpaw{animation:kpop .45s}
+@keyframes kpop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.kkuk .kn{display:inline-block;min-width:1ch}
+.kkuk.pop .kn{animation:kroll .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes kroll{0%{transform:translateY(80%);opacity:0}100%{transform:none;opacity:1}}
+.kburst{position:absolute;left:22px;top:22px;width:0;height:0;pointer-events:none;z-index:2}
+.kburst i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;color:var(--terra);opacity:0;animation:kfly .8s ease-out forwards}
+.kburst i svg{width:16px;height:16px}
+@keyframes kfly{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r))}}
+.avbtn{border:0;cursor:pointer;position:relative}
+.avbtn .avcam{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:13px;background:var(--ink);color:#fff;border:2px solid var(--paper);display:flex;align-items:center;justify-content:center}
+.avpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.avpick button{aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:0;padding:0;background:#E8D3B8}
+.avpick button.on{outline:3px solid var(--terra);outline-offset:1px}
+.avpick img{width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){ .kkuk.pop .kpaw,.kkuk.pop .kn,.kburst i{animation:none} .kburst{display:none} }
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -348,7 +369,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
   </div>
 </div>
 
-<script src="app.js?v=14"></script>
-<script src="features.js?v=17"></script>
+<script src="app.js?v=15"></script>
+<script src="features.js?v=18"></script>
 </body>
 </html>

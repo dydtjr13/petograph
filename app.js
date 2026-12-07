@@ -249,7 +249,7 @@ function vFeed(){
     return `<article class="post">
       <div class="phead"><button class="av" style="border:0;padding:0" onclick="${openP}" aria-label="${esc(p.name)}">${img(p.src,p.name,100)}</button><button class="pmeta" style="border:0;background:none;padding:0;text-align:left" onclick="${openP}"><b>${esc(p.name)}</b><small>${esc(p.who)} · ${esc(p.ago)}</small></button><span class="badge">${t('dayN',p.days)}</span></div>
       <div class="pimg zin" onclick="zoom(${jsArg(p.src)})">${img(p.src,p.name,800)}<span class="stampdate">${dateStamp()}</span></div>
-      <div class="acts"><button class="kkuk ${on?'on':''}" onclick="S.kkuk[${jsArg(p.key)}]=!S.kkuk[${jsArg(p.key)}];render()" aria-pressed="${on}">${on?PAW:PAW_O} ${t('kkuk')} ${p.k+(on?1:0)}</button>
+      <div class="acts"><button class="kkuk ${on?'on':''}" data-kk="${esc(p.key)}" onclick="kkukTap(${jsArg(p.key)})" aria-pressed="${on}"><span class="kpaw">${on?PAW:PAW_O}</span> ${t('kkuk')} <span class="kn">${p.k+(on?1:0)}</span></button>
         <button class="ic" aria-label="${t('comment')}" onclick="openComments(${jsArg(p.key)},${jsArg(p.name)})"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
         <button class="ic" aria-label="${t('share')}" onclick="shareLink()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button></div>
       <div class="ptext"><span><b>${esc(p.name)}</b> ${esc(p.cap)}</span>${p.tags&&p.tags.length?`<span class="tags">${esc(tagLine(p.tags))}</span>`:''}
@@ -412,6 +412,8 @@ function vMe(){
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-cal.html">${LANG==='ko'?'달력 미션 표시 시안 보기':'Mission marker concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="pc.html">${LANG==='ko'?'PC 화면 시안 보기':'Desktop concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-bar.html">${LANG==='ko'?'미션 바 시안 보기':'Mission bar concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="cal-head-concepts.html">${LANG==='ko'?'달력 위쪽 정리 시안 보기':'Calendar header concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="profile-kkuk-concepts.html">${LANG==='ko'?'프로필 꾹 보내기 시안 보기':'Profile boop concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="kkuk-concepts.html">${LANG==='ko'?'꾹 보내기 연출 시안 보기':'Boop animation concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="shoot-mission.html">${LANG==='ko'?'지금 찍기 + 미션 시안 보기':'Shoot + mission concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="admin-concepts.html">${LANG==='ko'?'관리자 화면 시안 보기':'Admin concepts (Korean)'}</a>
@@ -481,7 +483,7 @@ function vShareCard(k){
   }
   return `<div class="box"><h3>${t('cardTitle')}</h3><div class="center" style="gap:12px">
     <div class="sc" style="background:${BG[ct]}">${body}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:10px;font-weight:700"><span>${nm}</span>${WORDMARK(11)}</div></div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${t('cardT').map((x,i)=>`<button class="chip ${ct===i?'on':''}" onclick="S.cardT=${i};render()">${x}</button>`).join('')}</div>
+    <div class="ctabs">${t('cardT').map((x,i)=>`<button class="chip ${ct===i?'on':''}" onclick="S.cardT=${i};render()">${x}</button>`).join('')}</div>
     <button class="btn pri" style="width:100%" onclick="shareLink()">${t('shareLinkBtn')}</button>
     <button class="btn sec" style="width:100%" onclick="saveCard(${jsArg(k)})">${t('saveStory')}</button></div></div>`;
 }

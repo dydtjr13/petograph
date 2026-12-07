@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PETOGRAPH 상대 프로필 꾹 보내기 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--soft:#F1D9CC}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE6D8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header.h{max-width:1400px;margin:0 auto;padding:30px 24px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header.h h1{margin:0;font:700 28px 'Gowun Batang',serif}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:900px}
+a.back{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+.grid{max-width:1400px;margin:0 auto;padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px}
+.cd{display:flex;flex-direction:column;gap:10px}
+.cd h2{margin:0;font:700 20px 'Gowun Batang',serif;display:flex;gap:8px;align-items:center}
+.cd h2 b{font:900 12px 'Noto Sans KR';background:var(--terra);color:#fff;padding:3px 9px;border-radius:9px}
+.cd>p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6;min-height:66px}
+.sh{background:var(--paper);border-radius:24px;padding:14px 16px 18px;box-shadow:0 10px 26px rgba(59,42,32,.14);width:100%;max-width:340px;position:relative;overflow:hidden}
+.hd{display:flex;align-items:center;gap:12px}
+.ring{width:72px;height:72px;border-radius:36px;padding:3px;background:var(--terra);flex:none;position:relative;transition:box-shadow .3s}
+.ring>div{width:100%;height:100%;border-radius:50%;border:3px solid var(--paper);overflow:hidden}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.nm{font:700 21px 'Gowun Batang',serif}
+.sub{color:var(--muted);font-size:12.5px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 4px;margin-top:12px}
+.st b{display:block;font:700 16px 'Gowun Batang',serif;transition:color .3s}
+.st small{font-size:10.5px;color:var(--muted)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:46px;border-radius:23px;border:0;font:700 14px 'Noto Sans KR';display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.pri{background:var(--terra);color:#fff}.sec{background:#fff;border:1.5px solid #D8CBB8;color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin:0;max-width:340px}
+/* A 도장 */
+.A.on .kb{background:var(--soft);color:var(--terra);border-color:var(--soft)}
+.stampA{position:absolute;left:-10px;top:-10px;width:92px;height:92px;border-radius:50%;border:5px solid rgba(180,83,46,.9);color:rgba(180,83,46,.95);display:flex;align-items:center;justify-content:center;font:900 20px 'Noto Sans KR';background:rgba(255,251,245,.55);opacity:0;transform:scale(2) rotate(-16deg);pointer-events:none}
+.A.play .stampA{animation:stampA 1.4s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampA{0%{opacity:0;transform:scale(2) rotate(-16deg)}25%{opacity:1;transform:scale(.95) rotate(-10deg)}80%{opacity:1;transform:scale(1) rotate(-10deg)}100%{opacity:0}}
+/* B 숫자 반영 */
+.B.on .kb{background:var(--ink);color:#fff;border-color:var(--ink)}
+.B .kn{display:inline-block}
+.B.play .kn{animation:rollB .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rollB{0%{transform:translateY(90%);opacity:0}100%{transform:none;opacity:1}}
+.B.on .kcell b{color:var(--terra)}
+.B.play .kcell{animation:glow 1s}
+@keyframes glow{0%{background:var(--soft);border-radius:10px}100%{background:transparent}}
+/* C 발바닥 비 */
+.C.on .kb{background:var(--terra);color:#fff;border-color:var(--terra)}
+.rain{position:absolute;inset:0;pointer-events:none}
+.rain i{position:absolute;top:-30px;width:22px;height:22px;color:var(--terra);opacity:0}
+.C.play .rain i{animation:fall 1.4s ease-in forwards}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.9}100%{opacity:0;transform:translateY(330px) rotate(var(--r))}}
+/* D 날아가는 발바닥 */
+.D.on .kb{background:var(--soft);color:var(--terra);border-color:var(--soft)}
+.flyer{position:absolute;width:30px;height:30px;color:var(--terra);opacity:0;pointer-events:none;z-index:3}
+.D.play .flyer{animation:fly 0.9s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}60%{opacity:1;transform:translate(calc(var(--tx)*.6),calc(var(--ty)*.6 - 50px)) scale(1.3)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.6)}}
+.D.play .ring{animation:pulse .6s .85s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,83,46,.6)}100%{box-shadow:0 0 0 16px rgba(180,83,46,0)}}
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;border-radius:16px;padding:7px 14px;font-size:12px;white-space:nowrap;opacity:0;transition:.25s;pointer-events:none}
+.play .toast{opacity:1;transform:translateX(-50%)}
+footer{max-width:1400px;margin:0 auto;padding:6px 24px 44px;color:var(--muted);font-size:13px;line-height:1.8}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important} }
+</style>
+</head>
+<body>
+<header class="h"><div><h1>상대 프로필 — 꾹 보내기 연출 시안 4가지</h1><p>다른 친구 프로필에서 "꾹 보내기"를 누르면 글자만 바뀌던 것을 색과 움직임으로 바꿔요. <b>꾹 보내기 버튼을 눌러 보세요.</b> 한 번 더 누르면 처음으로 돌아가요. 피드 꾹(C안 발바닥 퐁퐁)과 어울리게 만들었어요. (예시 사진 · Unsplash)</p></div><a class="back" href="./">← 앱으로</a></header>
+<div class="grid" id="g"></div>
+<footer><b>추천</b> · <b>B(받은 꾹 숫자 반영)</b>를 추천해요. 내가 보낸 꾹이 상대의 "받은 꾹" 숫자에 바로 더해지는 게 보여서 보낸 느낌이 확실하고, 피드의 숫자가 굴러가는 C안과 같은 움직임이라 어울려요. 버튼은 진한 갈색 "✓ 꾹 보냈어요"로 바뀌어요.</footer>
+<script>
+const PAW='<svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="15" rx="5" ry="4.2"/><circle cx="5.8" cy="9.5" r="2"/><circle cx="9.6" cy="6.4" r="2"/><circle cx="14.4" cy="6.4" r="2"/><circle cx="18.2" cy="9.5" r="2"/></g></svg>';
+const U=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w}&q=70&auto=format&fit=crop`;
+const P=[['1681541017501-d7c06092f3bb','보리와 콩떡','포메 남매 · 서울 마포구'],['1757617941756-8ff50cdc2ee1','설기','코숏 · 경기 수원시'],['1735956841141-476e898e8a14','몽이','비숑 · 경기 성남시'],['1767740667991-6f707b1db78f','치즈','치즈태비 · 대구 중구']];
+const V=[['A','프로필에 꾹 도장','상대 프로필 사진 위에 "꾹!" 도장이 쾅 찍혀요. 버튼은 테라코타 글씨 + 연한 살구색으로 바뀌어요.'],
+ ['B','받은 꾹 숫자 반영 (추천)','"받은 꾹" 숫자가 굴러서 +1 되고 살짝 빛나요. 버튼은 진한 갈색 "✓ 꾹 보냈어요"로 바뀌어 보낸 게 확실히 보여요.'],
+ ['C','발바닥 비','창 위에서 작은 발바닥이 우수수 떨어져요. 버튼은 테라코타로 꽉 채워져요. 가장 화려해요.'],
+ ['D','날아가는 발바닥','버튼에서 발바닥 하나가 포물선을 그리며 프로필 사진으로 날아가고, 사진 테두리가 톡 울려요.']];
+document.getElementById('g').innerHTML=V.map(([v,n,d],i)=>{ const [ph,nm,who]=P[i]; return `<div class="cd"><h2><b>${v}</b>${n}</h2><p>${d}</p>
+ <div class="sh ${v}" id="s${v}"><div class="hd"><div class="ring" id="r${v}"><div><img src="${U(ph,200)}" alt=""></div>${v==='A'?'<div class="stampA">꾹!</div>':''}</div><div style="min-width:0"><div class="nm">${nm}</div><div class="sub">${who}</div></div></div>
+  <div class="st"><div><b>214</b><small>기록한 날</small></div><div><b>12</b><small>연속 기록</small></div><div class="kcell"><b><span class="kn">2.1천</span></b><small>받은 꾹</small></div><div><b>58</b><small>이웃</small></div></div>
+  <div class="btns"><button class="btn pri">이웃 신청</button><button class="btn sec kb" onclick="go('${v}',this)">꾹 보내기</button></div>
+  ${v==='C'?`<div class="rain">${[...Array(14)].map((_,j)=>`<i style="left:${4+j*7}%;animation-delay:${(j%5)*0.12}s;--r:${(j%2?1:-1)*(30+j*9)}deg">${PAW}</i>`).join('')}</div>`:''}
+  ${v==='D'?`<span class="flyer" id="f${v}">${PAW}</span>`:''}
+  <div class="toast">꾹 보냈어요</div></div>
+ <p class="hint">꾹 보내기 버튼을 눌러 보세요</p></div>`; }).join('');
+function go(v, btn){
+  const s=document.getElementById('s'+v); const on=!s.classList.contains('on'); s.classList.toggle('on',on);
+  btn.textContent = on ? (v==='B'?'✓ 꾹 보냈어요':'꾹 보냈어요') : '꾹 보내기';
+  const kn=s.querySelector('.kn');
+  if(v==='B') kn.innerHTML = on ? '2,101' : '2.1천';
+  if(v==='D' && on){ const f=document.getElementById('fD'), r=document.getElementById('rD').getBoundingClientRect(), b=btn.getBoundingClientRect(), sr=s.getBoundingClientRect();
+    f.style.left=(b.left-sr.left+b.width/2-15)+'px'; f.style.top=(b.top-sr.top+b.height/2-15)+'px';
+    f.style.setProperty('--tx', (r.left+r.width/2-(b.left+b.width/2))+'px'); f.style.setProperty('--ty', (r.top+r.height/2-(b.top+b.height/2))+'px'); }
+  s.classList.remove('play'); void s.offsetWidth; if(on) s.classList.add('play');
+}
+</script>
+</body>
+</html>

@@ -1572,5 +1572,66 @@ function exitGo(){
   });
 })();
 
+/* =========================================================
+   v18 — 피드 꾹 C안(발바닥 퐁퐁) · 프로필 사진 바꾸기 · 프로필 상자 정리
+   ========================================================= */
+Object.assign(D.ko, { avTitle:'프로필 사진 바꾸기', avMine:'내가 찍은 사진에서 고르기', avAlbum:'앨범에서 가져오기', avSaved:'프로필 사진을 바꿨어요', avNone:'아직 찍은 사진이 없어요', avChange:'프로필 사진 바꾸기', avReset:'최근 사진으로 자동' });
+Object.assign(D.en, { avTitle:'Change profile photo', avMine:'Pick from your photos', avAlbum:'Choose from album', avSaved:'Profile photo updated', avNone:'No photos yet', avChange:'Change profile photo', avReset:'Use latest photo automatically' });
+
+/* ---------- 피드 꾹: 발바닥이 퐁퐁 튀고 숫자가 굴러 +1 ---------- */
+function kkukTap(key){
+  const on = !S.kkuk[key]; S.kkuk[key] = on; render();
+  if(!on) return;
+  const b = [...document.querySelectorAll('.kkuk[data-kk]')].find(x=>x.dataset.kk===key); if(!b) return;
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  const burst = document.createElement('span'); burst.className='kburst';
+  burst.innerHTML = [...Array(8)].map((_,j)=>{ const a=j/8*Math.PI*2; return `<i style="--dx:${Math.round(Math.cos(a)*44)}px;--dy:${Math.round(Math.sin(a)*44)}px;--r:${j*45}deg">${PAW}</i>`; }).join('');
+  b.appendChild(burst); setTimeout(()=>burst.remove(), 900);
+  if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+}
+
+/* ---------- 프로필 사진 누르면 바꾸기 ---------- */
+const CAM_MINI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>';
+function avButton(html, k){
+  return html.replace(/<div class="bigav"([^>]*)><div>([\s\S]*?)<\/div><\/div>/, (m, attrs, inner)=>`<button type="button" class="bigav avbtn"${attrs} onclick="avatarSheet(${jsArg(k)})" aria-label="${esc(t('avChange'))}"><div>${inner}</div><span class="avcam">${CAM_MINI}</span></button>`);
+}
+const __vCal18 = window.vCal;
+window.vCal = function(){ const h = __vCal18(); return isDesk() ? h : avButton(h, S.pet); };
+const __vMe18 = window.vMe;
+window.vMe = function(){ const h = __vMe18(); return S.editing ? h : avButton(h, S.pet); };
+function avatarSheet(k){
+  const p = PETS[k]; const ph = recentPhotos(k, 12); const cur = p.avatar || null;
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('avTitle')}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 class="one" style="min-width:0">${t('avTitle')}</h3><button class="btn sec" style="height:40px;flex:none;display:flex" onclick="closeLayer()">${t('close')}</button></div>
+    <div style="display:flex;justify-content:center;margin:12px 0 14px"><div class="bigav" style="width:96px;height:96px;border-radius:48px"><div>${img(avatarOf(k),'',240)}</div></div></div>
+    <b style="font-size:13px;display:block;margin-bottom:8px">${t('avMine')}</b>
+    ${ph.length?`<div class="avpick">${ph.map(s=>`<button type="button" class="${cur===s?'on':''}" onclick="setAvatar(${jsArg(k)}, ${jsArg(s)})" aria-label="${t('pickAvatar')}">${img(s,'',200)}</button>`).join('')}</div>`:`<p class="sub" style="margin:0">${t('avNone')}</p>`}
+    <label class="btn sec" style="width:100%;margin-top:14px;display:flex;cursor:pointer">${t('avAlbum')}<input type="file" accept="image/*" style="display:none" onchange="avatarFile(${jsArg(k)}, this)"></label>
+    ${cur?`<button style="border:0;background:none;font-size:12px;color:#7A6352;height:40px;width:100%;margin-top:4px" onclick="setAvatar(${jsArg(k)}, null)">${t('avReset')}</button>`:''}
+  </div></div>`);
+}
+function setAvatar(k, src){ const p=PETS[k]; if(src) p.avatar=src; else delete p.avatar; try{ savePets(); }catch(e){ toast(t('imgFail')); return; } closeLayer(); render(); toast(t('avSaved')); }
+function avatarFile(k, inp){
+  const f = inp.files && inp.files[0]; if(!f) return; if(!/^image\//.test(f.type)){ toast(t('imgFail')); return; }
+  const r = new FileReader(); r.onload = ()=>{ const im = new Image(); im.onload = ()=>{
+      const S2 = 480, c = document.createElement('canvas'); c.width=S2; c.height=S2; const x=c.getContext('2d');
+      const s = Math.max(S2/im.width, S2/im.height), w=im.width*s, h=im.height*s; x.drawImage(im, (S2-w)/2, (S2-h)/2, w, h);
+      setAvatar(k, c.toDataURL('image/jpeg', .85)); };
+    im.onerror = ()=>toast(t('imgFail')); im.src = r.result; };
+  r.readAsDataURL(f);
+}
+
+/* ---------- 프로필: '찾고 있어요'를 위로, 제목 없이 더 짧게 ---------- */
+window.meExtras = function(k){
+  const lostOn = LOST && LOST.pet===k;
+  return `<div class="box" style="border-color:#F2C6AE;padding:12px">
+    <button class="btn" style="width:100%;background:#C2410C;color:#fff;display:flex" onclick="${lostOn?`openLostDetail('mine')`:`openLostForm(${jsArg(k)})`}"><span class="one">${lostOn?esc(t('lostBanner',pName(PETS[k]),t('lostSince',minsSince(LOST.since)))):t('lostBtn')}</span></button></div>
+  <div class="box" style="padding:12px 12px 12px 14px">
+    <div style="display:flex;align-items:center;gap:8px"><div style="display:flex;gap:6px;flex:none">${FAMILY.map(f=>`<div class="famav" title="${esc(tr(f.name))}" style="${f.pending?'opacity:.45':''}">${esc(tr(f.name)).slice(0,1)}</div>`).join('')}</div>
+      <span style="flex:1"></span>
+      <button class="btn sec" style="height:40px;font-size:13px;padding:0 14px;flex:none;display:flex" onclick="openFamily()">${t('family')}</button></div>
+    <div class="sub one" style="font-size:12px;margin-top:8px">${t('familyDesc')}</div></div>`;
+};
+
 /* ---------- 시작 ---------- */
 applyStatic(); render();

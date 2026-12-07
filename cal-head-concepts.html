@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PETOGRAPH 달력 위쪽 정리 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--soft:#F1D9CC}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE6D8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header.h{max-width:1500px;margin:0 auto;padding:30px 24px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header.h h1{margin:0;font:700 28px 'Gowun Batang',serif}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:900px}
+a.back{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+.row{max-width:1500px;margin:0 auto;padding:20px 24px;display:flex;gap:28px;overflow-x:auto}
+.col{flex:none;width:320px;display:flex;flex-direction:column;gap:10px}
+.col h2{margin:0;font:700 19px 'Gowun Batang',serif;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.col h2 b{font:900 12px 'Noto Sans KR';background:var(--terra);color:#fff;padding:3px 9px;border-radius:9px}
+.col p{margin:0;color:var(--muted);font-size:13px;line-height:1.6;min-height:84px}
+.ph{width:320px;height:660px;border-radius:32px;overflow:hidden;background:var(--paper);box-shadow:0 12px 32px rgba(59,42,32,.2),0 0 0 7px #2B211B;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;font:900 17px 'Noto Sans KR';letter-spacing:-.04em}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.av{border-radius:50%;overflow:hidden;background:#E8D3B8;flex:none}
+.ring{padding:2px;border-radius:50%;background:var(--terra);flex:none}.ring>div{border:2px solid var(--paper);border-radius:50%;overflow:hidden;width:100%;height:100%}
+.chip{height:32px;padding:0 12px;border-radius:16px;border:1.5px solid #D8CBB8;background:var(--card);font:700 12px 'Noto Sans KR';display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ib{width:34px;height:34px;border-radius:17px;border:1.5px solid #D8CBB8;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;color:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);font-size:10px;color:var(--muted);text-align:center;padding:0 10px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 10px}
+.c{aspect-ratio:1/1;border-radius:8px;border:1px dashed #E3D6C3;position:relative;overflow:hidden;font-size:9px;font-weight:700;color:var(--muted)}
+.c span{position:absolute;left:4px;top:2px;z-index:1}
+.c.has{border:0}.c.has span{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.c.today{box-shadow:0 0 0 2px var(--ink);border:0}
+.c.blank{border:0}
+.mis::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 0 0 3px rgba(194,65,12,.45)}
+.sub{color:var(--muted);font-size:11.5px}
+.stat{font:700 15px 'Gowun Batang',serif}
+footer{max-width:1500px;margin:0 auto;padding:6px 24px 44px;color:var(--muted);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<header class="h"><div><h1>달력 위쪽 정리 — 시안 5가지</h1><p>지금은 반려동물 이름 칩 · 큰 프로필 · 통계 3개 · 달 이름 · 리포트/미션 버튼이 모두 따로 쌓여 있어서 달력이 아래로 밀려요. 정보를 줄이거나 한 줄로 모아서 <b>달력이 먼저 보이게</b> 정리했어요. 맨 왼쪽은 지금 모습이에요. (예시 사진 · Unsplash)</p></div><a class="back" href="./">← 앱으로</a></header>
+<div class="row" id="r"></div>
+<footer><b>추천</b> · <b>D(아바타 탭)</b>를 추천해요. 반려동물을 사진으로 고르니 이름 칩과 큰 프로필이 하나로 합쳐지고, 숫자는 한 줄로 줄어서 달력이 화면 가운데부터 시작해요. 프로필 사진은 어느 시안이든 누르면 바꿀 수 있어요.</footer>
+<script>
+const U=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w||200}&q=60&auto=format&fit=crop`;
+const K=['1736102764192-14a41c66301d','1562176546-95420556c872','1737472461913-8c5daa91942d','1577175825592-199971058239','1576457664307-dcb8e6216616'], N='1659627486747-cd6d95bca782';
+const has={2:0,3:1,4:2,6:3,7:4}, mis={3:1};
+function grid(){ let h=''; for(let i=0;i<2;i++) h+='<div class="c blank"></div>'; for(let d=1;d<=31;d++){ const p=has[d]; h+=`<div class="c ${p!=null?'has':''} ${d===7?'today':''} ${mis[d]?'mis':''}">${p!=null?`<img src="${U(K[p],120)}" alt="">`:''}<span>${d}</span></div>`; } return `<div class="wk">${'일월화수목금토'.split('').map((w,i)=>`<span ${i===0?'style="color:#B4532E"':''}>${w}</span>`).join('')}</div><div class="grid">${h}</div>`; }
+const TOPB=`<div class="top"><span>PET<span style="color:#B4532E">●</span>GRAPH</span><span style="font:700 11px 'Noto Sans KR';color:#7A6352">EN ♡ ⇪</span></div>`;
+const av=(s,sz,ring)=>ring?`<div class="ring" style="width:${sz}px;height:${sz}px"><div><img src="${U(s,160)}" alt=""></div></div>`:`<div class="av" style="width:${sz}px;height:${sz}px"><img src="${U(s,160)}" alt=""></div>`;
+const nav=`<div style="display:flex;gap:6px"><span class="ib">‹</span><span class="ib" style="opacity:.35">›</span></div>`;
+const V=[
+ ['지금','지금 모습','이름 칩, 큰 프로필, 통계 3개, 달 이름, 버튼 두 줄이 차례로 쌓여서 달력이 화면 중간 아래에서 시작해요.',
+  `<div style="display:flex;gap:6px;padding:0 14px 8px"><span class="chip on">강아지 콩이</span><span class="chip">고양이 나비</span><span class="chip">+</span></div>
+   <div style="display:flex;gap:12px;align-items:center;padding:4px 14px 8px">${av(K[0],64,true)}<div style="flex:1;min-width:0"><b style="font:700 18px 'Gowun Batang'">콩이</b> <span class="sub">말티푸 · 3살</span><div class="sub one">함께한 지 415일 · 2일 연속 기록 중</div><div style="display:flex;justify-content:space-around;margin-top:6px;text-align:center"><div><div class="stat">382</div><span class="sub">사진</span></div><div><div class="stat">246</div><span class="sub">기록한 날</span></div><div><div class="stat">2</div><span class="sub">연속</span></div></div></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:2px 14px 6px"><div><b style="font:700 18px 'Gowun Batang'">2026년 12월</b><div class="sub">사진 5장 · 기록한 날 5일</div></div>${nav}</div>
+   <div style="display:flex;gap:6px;padding:0 14px 8px"><span class="chip">이번 달 리포트</span><span class="chip">미션</span></div>`],
+ ['A','한 줄 프로필','큰 프로필을 작은 아바타 한 줄로 줄이고, 통계는 "함께 415일 · 2일 연속" 한 줄만 남겨요. 리포트와 미션은 달 이름 옆 작은 버튼으로 옮겨요.',
+  `<div style="display:flex;gap:6px;padding:0 14px 10px"><span class="chip on">콩이</span><span class="chip">나비</span><span class="chip">+</span></div>
+   <div style="display:flex;gap:10px;align-items:center;padding:0 14px 12px">${av(K[0],44,true)}<div style="flex:1;min-width:0"><b style="font:700 17px 'Gowun Batang'">콩이</b> <span class="sub">말티푸 · 3살</span><div class="sub one">함께 415일 · 🔥 2일 연속 · 사진 382장</div></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:0 14px 8px;border-top:1px solid #E8DCCB;padding-top:10px"><div><b style="font:700 18px 'Gowun Batang'">12월</b> <span class="sub">5일 기록</span></div><div style="display:flex;gap:6px"><span class="chip" style="height:30px;padding:0 10px">리포트</span><span class="chip" style="height:30px;padding:0 10px">미션</span><span class="ib">‹</span><span class="ib" style="opacity:.35">›</span></div></div>`],
+ ['B','숫자는 작은 칩으로','프로필은 그대로 두되 숫자 3개를 작은 칩 한 줄로 바꿔요. 숫자를 좋아하는 분께 맞고, 높이는 지금의 절반쯤이에요.',
+  `<div style="display:flex;gap:6px;padding:0 14px 10px"><span class="chip on">강아지 콩이</span><span class="chip">고양이 나비</span><span class="chip">+</span></div>
+   <div style="display:flex;gap:12px;align-items:center;padding:0 14px 10px">${av(K[0],54,true)}<div style="flex:1;min-width:0"><b style="font:700 18px 'Gowun Batang'">콩이</b> <span class="sub">말티푸 · 3살</span><div style="display:flex;gap:4px;margin-top:6px">${[['📷','382'],['📅','246일'],['🔥','2일']].map(([i,v])=>`<span style="background:#EFE6D8;border-radius:10px;padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap">${i} ${v}</span>`).join('')}</div></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:0 14px 8px"><b style="font:700 18px 'Gowun Batang'">2026년 12월</b><div style="display:flex;gap:6px"><span class="ib" title="리포트">▤</span><span class="ib" title="미션">★</span><span class="ib">‹</span><span class="ib" style="opacity:.35">›</span></div></div>`],
+ ['C','이번 달 사진 커버','이번 달 베스트 사진을 얇은 띠로 깔고 그 위에 이름과 달을 올려요. 감성적이지만 사진이 없는 달은 단색 띠로 보여요.',
+  `<div style="display:flex;gap:6px;padding:0 14px 10px"><span class="chip on">콩이</span><span class="chip">나비</span><span class="chip">+</span></div>
+   <div style="margin:0 12px 10px;height:118px;border-radius:18px;overflow:hidden;position:relative"><img src="${U(K[3],600)}" alt=""><div style="position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(43,33,27,.75))"></div>
+    <div style="position:absolute;left:14px;right:12px;bottom:10px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end"><div style="min-width:0"><div style="font-size:11px;opacity:.85">콩이 · 함께 415일</div><b style="font:700 22px 'Gowun Batang'">12월의 콩이</b><div style="font-size:11px;opacity:.85">5일 기록 · 🔥 2일 연속</div></div><div style="display:flex;gap:6px"><span class="ib" style="background:rgba(255,255,255,.2);border-color:transparent;color:#fff">‹</span><span class="ib" style="background:rgba(255,255,255,.2);border-color:transparent;color:#fff;opacity:.4">›</span></div></div></div>
+   <div style="display:flex;gap:6px;padding:0 14px 8px"><span class="chip" style="height:30px">이번 달 리포트</span><span class="chip" style="height:30px">미션</span></div>`],
+ ['D','아바타 탭 (추천)','반려동물을 이름 칩 대신 동그란 사진으로 골라요. 고른 아이의 이름 아래 한 줄 정보만 두고 바로 달력이 나와요. 가장 짧고 깔끔해요.',
+  `<div style="display:flex;gap:14px;padding:2px 16px 8px;align-items:flex-start">${[[K[0],'콩이',1],[N,'나비',0]].map(([s,n,on])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;${on?'':'opacity:.55'}">${av(s,50,on)}<span style="font-size:11px;font-weight:${on?700:500}">${n}</span></div>`).join('')}<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:50px;height:50px;border-radius:25px;border:1.5px dashed #C9BBA8;display:flex;align-items:center;justify-content:center;color:#7A6352">+</div><span style="font-size:11px;color:#7A6352">추가</span></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 14px 2px"><b style="font:700 20px 'Gowun Batang'">2026년 12월</b>${nav}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:0 14px 10px"><span class="sub one" style="min-width:0">함께 415일 · 🔥 2일 연속 · 5일 기록</span><div style="display:flex;gap:6px;flex:none"><span class="chip" style="height:28px;padding:0 10px;font-size:11px">리포트</span><span class="chip" style="height:28px;padding:0 10px;font-size:11px">미션</span></div></div>`],
+ ['E','접히는 정보','기본은 한 줄만 보이고, "자세히"를 누르면 통계와 함께한 날이 펼쳐져요. 정보는 그대로 두면서 평소에는 깔끔해요.',
+  `<div style="display:flex;gap:6px;padding:0 14px 10px"><span class="chip on">콩이</span><span class="chip">나비</span><span class="chip">+</span></div>
+   <div style="margin:0 12px 10px;background:#FFFBF5;border:1px solid #E8DCCB;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center">${av(K[0],38,true)}<div style="flex:1;min-width:0"><b style="font-size:14px">콩이</b> <span class="sub">· 🔥 2일 연속</span></div><span style="font-size:11.5px;font-weight:700;color:#B4532E;white-space:nowrap">자세히 ▾</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:0 14px 8px"><div><b style="font:700 18px 'Gowun Batang'">2026년 12월</b> <span class="sub">5일 기록</span></div>${nav}</div>
+   <div style="display:flex;gap:6px;padding:0 14px 8px"><span class="chip" style="height:30px">이번 달 리포트</span><span class="chip" style="height:30px">미션</span></div>`]
+];
+document.getElementById('r').innerHTML=V.map(([b,n,d,head])=>`<div class="col"><h2><b>${b}</b>${n}</h2><p>${d}</p><div class="ph">${TOPB}${head}${grid()}</div></div>`).join('');
+</script>
+</body>
+</html>
