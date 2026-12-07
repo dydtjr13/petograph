@@ -825,3 +825,125 @@ try{ const q=new URLSearchParams(location.search);
   if(q.get('poster')) setTimeout(()=>showPoster({pet:'kongi', feats:t('lostFeats').filter((_,i)=>[0,3,6].includes(i)), place:LANG==='ko'?'망원한강공원 2번 출입구':'Gate 2, Mangwon Hangang Park', when:t('lostWhens')[2], since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`, sightings:[]}), 300);
 }catch(e){}
 applyStatic(); render();
+
+/* =========================================================
+   v10 — PC 3단 화면, 전단 1종 정리, 휴대폰으로 찍기 QR
+   ========================================================= */
+Object.assign(D.ko, { shootLbl:'지금 찍기', shootPhone:'휴대폰으로 찍기', shootPhoneDesc:'QR을 휴대폰 카메라로 비추면 바로 촬영 화면이 열려요. 반려동물 사진은 휴대폰으로 찍는 게 가장 잘 나와요.', shootHere:'이 컴퓨터 카메라로 찍기', calBig:'달력 크게 보기', nearLost:'근처 실종 소식', qrFail:'QR을 불러오지 못했어요. 휴대폰에서 아래 주소로 들어와 주세요.' });
+Object.assign(D.en, { shootLbl:'Take a photo', shootPhone:'Shoot with your phone', shootPhoneDesc:'Point your phone camera at the QR code to open the camera screen. Pet photos come out best on a phone.', shootHere:'Use this computer’s camera', calBig:'Open full calendar', nearLost:'Missing pets nearby', qrFail:"Couldn't load the QR code. Open this address on your phone." });
+
+const isDesk = ()=> window.matchMedia && window.matchMedia('(min-width:1100px)').matches;
+
+/* 홈 상단: PC에서는 오른쪽 패널로 옮기니 가운데에서는 빼요 */
+const __homeTop = homeTop;
+window.homeTop = function(){ return isDesk() ? '' : __homeTop(); };
+
+/* 왼쪽: 내 아이 + 이번 달 달력 */
+function deskLeft(){
+  const k=S.pet, p=PETS[k]; const y=TODAY.y, m=TODAY.m;
+  const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(); let g='';
+  for(let i=0;i<first;i++) g+='<div class="cell blank"></div>';
+  for(let d=1; d<=days; d++){ const e=entriesFor(k,y,m,d); const td=d===TODAY.d, fut=d>TODAY.d;
+    g += e.length ? `<button class="cell has ${td?'today':''} ${e.some(x=>x.mission)?'mis':''}" onclick="S.y=${y};S.m=${m};openDay(${d})" aria-label="${t('cellLabel',m,d,e.length)}">${img(e[0].src,'',120)}<span class="d">${d}</span>${e.length>1?`<span class="n">${e.length}</span>`:''}</button>`
+                  : `<div class="cell ${fut?'future':''} ${td?'today':''}"><span class="d">${d}</span></div>`; }
+  const sk=streak(k), td=togetherDays(p), ms=monthStats(k,y,m);
+  return `<div class="box" style="margin:0 0 14px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${Object.keys(PETS).map(x=>`<button class="chip ${S.pet===x?'on':''}" style="height:34px" onclick="S.pet=${jsArg(x)};render()">${esc(pName(PETS[x]))}</button>`).join('')}</div>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div style="width:54px;height:54px;border-radius:27px;overflow:hidden;flex:none;box-shadow:0 0 0 2px #B4532E">${img(avatarOf(k),'',160)}</div>
+      <div style="min-width:0"><b class="serif" style="font-size:19px">${esc(pName(p))}</b><div class="sub one">${td!=null?t('together',td)+' · ':''}${t('streakNow',sk)}</div></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><b class="serif" style="font-size:16px">${t('month',y,m)}</b><span class="sub">${t('monthStat',ms.c,ms.dd)}</span></div>
+    <div class="wk" style="padding:0">${t('wk').map((w,i)=>`<span ${i===0?'style="color:#B4532E"':''}>${w}</span>`).join('')}</div>
+    <div class="grid" style="padding:0;gap:3px">${g}</div>
+    <div class="cal-legend" style="padding:8px 0 0"><i></i>${LANG==='ko'?'미션으로 찍은 사진':'Mission photo'}</div>
+    <div style="display:flex;gap:6px;margin-top:12px"><button class="btn sec" style="flex:1;height:40px;font-size:13px" onclick="S.y=TODAY.y;S.m=TODAY.m;go('cal')">${t('calBig')}</button><button class="btn sec" style="flex:1;height:40px;font-size:13px" onclick="S.y=TODAY.y;S.m=TODAY.m;openReport()">${t('report')}</button></div>
+  </div>`;
+}
+/* 오른쪽: 오늘의 미션 + 실종 소식 */
+function deskRight(){
+  const items=[];
+  if(LOST && PETS[LOST.pet]) items.push(`<button class="lostbar" style="width:100%;margin:0 0 8px" onclick="openLostDetail('mine')"><div class="lav">${img(avatarOf(LOST.pet),'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostBanner',pName(PETS[LOST.pet]),t('lostSince',minsSince(LOST.since))))}</b><span class="one" style="font-size:12px;opacity:.9">${esc(LOST.place)}</span></span></button>`);
+  EX_LOSTS.forEach(x=>items.push(`<button class="lostbar soft" style="width:100%;margin:0 0 8px" onclick="openLostDetail(${jsArg(x.id)})"><div class="lav">${img(x.photo,'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostNear',tr(x.name),x.km))}</b><span class="one" style="font-size:12px">${t('exampleTag')} · ${esc(tr(x.place))}</span></span></button>`));
+  return `<div style="margin:0 -16px">${missionCard()}</div>
+    <div class="box" style="margin:0 0 14px"><h3 style="margin:0 0 10px;font:700 16px 'Gowun Batang',serif">${t('nearLost')}</h3>${items.join('')}</div>`;
+}
+const __render2 = window.render;
+window.render = function(){
+  __render2();
+  const dl=document.getElementById('dl'), dr=document.getElementById('dr');
+  if(isDesk()){ if(dl) dl.innerHTML=deskLeft(); if(dr) dr.innerHTML=deskRight(); }
+  else { if(dl) dl.innerHTML=''; if(dr) dr.innerHTML=''; }
+};
+let __wasDesk = isDesk();
+window.addEventListener('resize', ()=>{ const d=isDesk(); if(d!==__wasDesk){ __wasDesk=d; render(); } });
+
+/* 찍기 버튼: 휴대폰은 바로 카메라, PC는 휴대폰 QR 먼저 */
+function shootTap(){ if(isDesk()) openShootChoice(); else openCam(); }
+async function openShootChoice(){
+  const url = location.origin + location.pathname;
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('shootPhone')}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>${t('shootPhone')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+    <div class="center" style="padding:18px 0 10px"><div id="qrbox" style="width:200px;height:200px;background:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(59,42,32,.12)"><span class="sub">…</span></div></div>
+    <p class="sub" style="text-align:center;line-height:1.6;margin:0 0 6px">${t('shootPhoneDesc')}</p>
+    <p class="sub" style="text-align:center;font-size:11px;margin:0 0 14px;word-break:break-all">${esc(url)}</p>
+    <button class="btn sec" style="width:100%" onclick="closeLayer();openCam()">${t('shootHere')}</button>
+  </div></div>`);
+  try{
+    if(!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+    const q = qrcode(0,'M'); q.addData(url); q.make();
+    const box=document.getElementById('qrbox'); if(box) box.innerHTML = q.createSvgTag({cellSize:5, margin:2, scalable:true}).replace('<svg ','<svg role="img" aria-label="QR" style="width:176px;height:176px" ');
+  }catch(e){ const box=document.getElementById('qrbox'); if(box) box.innerHTML=`<span class="sub" style="padding:14px;text-align:center">${t('qrFail')}</span>`; }
+}
+const __applyStatic2 = window.applyStatic;
+window.applyStatic = function(){ __applyStatic2(); const s=document.getElementById('shoot-l'); if(s) s.setAttribute('data-l', isDesk()?t('shootLbl'):''); };
+
+/* ---------- 실종 전단: 주황 띠 + 흰 바탕 1종, 구역을 나눠 겹치지 않게 ---------- */
+async function buildPosterCanvas(L){
+  const p = PETS[L.pet]; const nm = pName(p); const head = t('posterHead',p.type);
+  const feats = (L.feats||[]).slice(0,3); const when = `${fmtDate(L.date)} · ${L.when}`;
+  const all = [head, nm, kindText(p), L.place, when, feats.join(''), t('pLastPlace'), t('pLastTime'), t('pFooter'), 'PETGRAPH 0123456789·'].join('');
+  await ensureFonts([["900 100px 'Noto Sans KR'", all],["700 50px 'Noto Sans KR'", all],["500 32px 'Noto Sans KR'", all]]);
+  const W=1080, H=1520, M=72; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const F = (w,s)=>`${w} ${s}px 'Noto Sans KR', sans-serif`;
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  // 1) 제목 띠 (0~200): 가로·세로 가운데
+  x.fillStyle='#C2410C'; x.fillRect(0,0,W,200);
+  x.fillStyle='#FFFFFF'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(fitText(x, head, W-M*2, "900 {s}px 'Noto Sans KR', sans-serif", 96, 60), W/2, 104);
+  // 2) 사진 (200~820): 글씨가 들어가지 않는 독립 구역
+  cover(x, await loadImg(avatarOf(L.pet) || L.photo), 0, 200, W, 620, 0);
+  // 3) 이름 줄 (860~950): 이름 왼쪽, 품종·나이 오른쪽, 세로 가운데 맞춤
+  x.textBaseline='middle'; x.textAlign='left'; x.fillStyle='#1E1611';
+  x.fillText(fitText(x, nm, 560, "900 {s}px 'Noto Sans KR', sans-serif", 84, 52), M, 905);
+  x.textAlign='right'; x.fillStyle='#6B5444'; x.fillText(fitText(x, kindText(p), 380, "500 {s}px 'Noto Sans KR', sans-serif", 36, 26), W-M, 908);
+  // 4) 특징 칩 (985~1045)
+  x.textAlign='left'; let cx=M; const ch=60;
+  feats.forEach(f=>{ x.font=F(700,28); const w=x.measureText(f).width+44; if(cx+w>W-M) return;
+    x.fillStyle='#FBE3D6'; x.beginPath(); x.roundRect(cx,985,w,ch,ch/2); x.fill(); x.fillStyle='#8F2D07'; x.textBaseline='middle'; x.fillText(f, cx+22, 985+ch/2+1); cx+=w+12; });
+  // 5) 구분선 + 정보 2줄 (1090~1330)
+  const top = feats.length ? 1080 : 990;
+  x.fillStyle='#EFE6D8'; x.fillRect(M, top, W-M*2, 3);
+  [[t('pLastPlace'), L.place],[t('pLastTime'), when]].forEach(([l,v],i)=>{ const yy = top+40+i*120;
+    x.textBaseline='top'; x.fillStyle='#7A6352'; x.font=F(500,30); x.fillText(l, M, yy);
+    x.fillStyle='#1E1611'; x.fillText(fitText(x, v, W-M*2, "700 {s}px 'Noto Sans KR', sans-serif", 48, 34), M, yy+42); });
+  // 6) 하단 띠 (1400~1520)
+  x.fillStyle='#F7F1E8'; x.fillRect(0,H-120,W,120);
+  x.textBaseline='middle'; x.fillStyle='#3B2A20'; x.fillText(fitText(x, t('pFooter'), W-M*2-320, "700 {s}px 'Noto Sans KR', sans-serif", 30, 22), M, H-60);
+  x.textBaseline='alphabetic'; drawWordmark(x, W-M, H-46, 38);
+  return c;
+}
+async function showPoster(L){
+  POSTER_L = L || POSTER_L || LOST; if(!POSTER_L) return;
+  try{
+    const c = await buildPosterCanvas(POSTER_L); const url=c.toDataURL('image/png');
+    let blob=null; try{ blob=await new Promise(r=>c.toBlob(r,'image/png')); }catch(e){}
+    const file = blob ? new File([blob],'petograph-lost.png',{type:'image/png'}) : null; window.__lastImg={file,url,name:'petograph-lost.png'};
+    const canShare = !!(file && navigator.canShare && navigator.canShare({files:[file]}));
+    layer(`<div class="dim" style="z-index:40" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('poster')}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>${t('poster')}</h3><button class="btn sec" style="height:40px" onclick="closeLayer()">${t('close')}</button></div>
+      <img src="${url}" alt="" class="zin" onclick="zoom(window.__lastImg.url)" style="width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(59,42,32,.15);display:block">
+      <div style="display:flex;gap:8px;margin-top:12px">${canShare?`<button class="btn pri" style="flex:1" onclick="shareLastImg()">${t('shareImg')}</button>`:''}<a class="btn ${canShare?'sec':'pri'}" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;${canShare?'color:#3B2A20':''}" href="${url}" download="petograph-lost.png">${t('saveImg')}</a></div>
+      <p class="sub" style="font-size:11px;text-align:center;margin:8px 0 0">${t('longPress')}</p>
+    </div></div>`);
+  }catch(e){ toast(t('imgFail')); }
+}
+applyStatic(); render();

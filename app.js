@@ -323,7 +323,7 @@ function vCal(){
     const e = entriesFor(S.pet,y,m,d);
     const isToday = y===TODAY.y && m===TODAY.m && d===TODAY.d;
     const future = (y>TODAY.y)||(y===TODAY.y&&m>TODAY.m)||(y===TODAY.y&&m===TODAY.m&&d>TODAY.d);
-    if(e.length) cells += `<button class="cell has ${isToday?'today':''}" onclick="openDay(${d})" aria-label="${t('cellLabel',m,d,e.length)}">${img(e[0].src,'',200)}<span class="d">${d}</span>${e.length>1?`<span class="n">${e.length}</span>`:''}${e.some(x=>x.status==='pending')?`<span class="pend">${t('pendingShort')}</span>`:''}</button>`;
+    if(e.length) cells += `<button class="cell has ${isToday?'today':''} ${e.some(x=>x.mission)?'mis':''}" onclick="openDay(${d})" aria-label="${t('cellLabel',m,d,e.length)}">${img(e[0].src,'',200)}<span class="d">${d}</span>${e.length>1?`<span class="n">${e.length}</span>`:''}${e.some(x=>x.status==='pending')?`<span class="pend">${t('pendingShort')}</span>`:''}</button>`;
     else cells += `<div class="cell ${future?'future':''} ${isToday?'today':''}"><span class="d">${d}</span></div>`;
   }
   const lastYear = entriesFor(S.pet,TODAY.y-1,TODAY.m,TODAY.d)[0];
@@ -336,6 +336,7 @@ function vCal(){
     <div style="display:flex;gap:4px"><button class="ic" aria-label="${t('prev')}" onclick="mv(-1)">‹</button><button class="ic" aria-label="${t('next')}" onclick="mv(1)" ${thisMonth?'disabled style="opacity:.3"':''}>›</button></div></div>
   ${typeof monthBar==='function'?monthBar():''}<div class="wk">${t('wk').map((w,i)=>`<span ${i===0?'style="color:#B4532E"':''}>${w}</span>`).join('')}</div>
   <div class="grid">${cells}</div>
+  <div class="cal-legend"><i></i>${LANG==='ko'?'미션으로 찍은 사진':'Mission photo'}</div>
   ${lastYear?`<div class="note"><div class="th">${img(lastYear.src,'',160)}</div><div style="flex:1;min-width:0"><div class="pill" style="margin-bottom:4px">${t('oneYearAgo')}</div><div style="font:400 14px 'Gowun Batang',serif">${esc(lastYear.memo)}</div></div></div>`:''}
   <p class="credit">${t('tapHint')}</p>`;
 }
