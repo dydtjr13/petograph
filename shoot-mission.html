@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PETOGRAPH 지금 찍기 + 미션 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--paper:#F7F1E8;--card:#FFFBF5;--ink:#3B2A20;--muted:#7A6352;--line:#E8DCCB;--terra:#B4532E;--ok:#2F7D4F}
+*{box-sizing:border-box}
+body{margin:0;background:#EFE6D8;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header.h{max-width:1400px;margin:0 auto;padding:30px 24px 4px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header.h h1{margin:0;font:700 28px 'Gowun Batang',serif}
+header.h p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:880px}
+a.back{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:20px;text-decoration:none;white-space:nowrap}
+section{max-width:1400px;margin:0 auto;padding:24px 24px 6px}
+.ch{display:flex;align-items:baseline;gap:10px}.ch b{font:900 13px 'Noto Sans KR';background:var(--terra);color:#fff;padding:4px 10px;border-radius:10px}.ch h2{margin:0;font:700 22px 'Gowun Batang',serif}
+.cd{margin:6px 0 14px;color:var(--muted);font-size:14px;line-height:1.6;max-width:900px}
+.row{display:flex;gap:26px;overflow-x:auto;padding-bottom:12px}
+.col{flex:none;width:300px}
+.lab{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.5}
+.ph{width:300px;height:610px;border-radius:32px;overflow:hidden;position:relative;box-shadow:0 12px 32px rgba(59,42,32,.2),0 0 0 7px #2B211B;display:flex;flex-direction:column}
+.cam{background:#15100D;color:#FFFBF5}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px}
+.x{width:36px;height:36px;border-radius:18px;background:#2B211B;display:flex;align-items:center;justify-content:center;font-size:14px}
+.live{background:#2B211B;border-radius:16px;padding:6px 10px;font-size:11px;font-weight:700;display:flex;gap:5px;align-items:center}.live i{width:7px;height:7px;border-radius:4px;background:#FF5A3C}
+.vf{flex:1;margin:0 10px;border-radius:20px;overflow:hidden;position:relative}
+img.c{width:100%;height:100%;object-fit:cover;display:block}
+.foot{padding:16px 0 18px;display:flex;align-items:center;justify-content:center;gap:34px;position:relative}
+.shut{width:66px;height:66px;border-radius:33px;border:4px solid #FFFBF5;background:var(--terra)}
+.side{width:44px;height:44px;border-radius:22px;background:#2B211B;display:flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:7px 11px;border-radius:16px;white-space:nowrap}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:14px 14px 18px}
+.btn{height:46px;border-radius:23px;border:0;font:700 14px 'Noto Sans KR';display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.pri{background:var(--terra);color:#fff}.sec{background:#fff;border:1.5px solid #D8CBB8;color:var(--ink)}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:8px 6px 14px;font-size:10px;color:var(--muted)}
+.ns{width:48px;height:48px;border-radius:16px;background:var(--terra);display:flex;align-items:center;justify-content:center;position:relative}
+.ns .bd{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#3B2A20;border:2px solid #FFFBF5;display:flex;align-items:center;justify-content:center;color:#F2B27A}
+.ns .bd.ok{background:var(--ok);color:#fff}
+footer{max-width:1400px;margin:0 auto;padding:6px 24px 44px;color:var(--muted);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<header class="h"><div><h1>지금 찍기 + 오늘의 미션 — 시안 4가지</h1><p>홈에서 미션 카드를 빼고 <b>"지금 찍기" 안으로 미션을 넣는</b> 방식이에요. 모두 ① 미션을 골라 찍거나 ② 그냥 찍을 수 있고, ③ 미션을 마치면 완료 표시가 남아요. 시안마다 "미션 전"과 "미션 완료 후" 화면을 나란히 보여 드려요. (예시 사진 · Unsplash)</p></div><a class="back" href="./">← 앱으로</a></header>
+<div id="root"></div>
+<footer><b>추천</b> · <b>A(카메라 위 미션 칩)</b>를 추천해요. 찍는 흐름이 한 번도 끊기지 않고, 칩을 누르기만 하면 미션 참여가 켜지고 꺼져요. 하단 찍기 버튼의 작은 배지(★ 미션 남음 / ✓ 완료)는 어느 시안을 고르든 함께 넣는 것을 추천해요.</footer>
+<script>
+const PH=(id,w)=>`https://images.unsplash.com/photo-${id}?w=${w||500}&q=65&auto=format&fit=crop`;
+const K='1736102764192-14a41c66301d', K2='1562176546-95420556c872';
+const STAR='<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z"/></svg>';
+const CHK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const CAM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.8"/></svg>';
+const M='하품하는 순간';
+const camBar=`<div class="bar"><span class="x">✕</span><span class="chip" style="background:#2B211B">콩이</span><span class="live"><i></i>LIVE</span></div>`;
+const cam=(top, foot, extra)=>`<div class="ph cam">${camBar}<div class="vf"><img class="c" src="${PH(K)}" alt="">${top||''}</div><div class="foot">${foot||'<span class="side"></span><span class="shut"></span><span class="side"></span>'}</div>${extra||''}</div>`;
+const navPh=(badge)=>`<div class="ph" style="background:var(--paper)"><div style="padding:14px 16px;font:900 18px 'Noto Sans KR';letter-spacing:-.04em">PET<span style="color:#B4532E">●</span>GRAPH</div><div style="flex:1;margin:0 12px;border-radius:16px;overflow:hidden"><img class="c" src="${PH(K2)}" alt=""></div><div class="nav" style="margin-top:12px"><span>홈</span><span>달력</span><span class="ns">${CAM}${badge}</span><span>교환</span><span>프로필</span></div></div>`;
+const V=[
+ {n:'카메라 위 미션 칩', d:'카메라 화면 위쪽에 "오늘 미션" 칩이 떠 있어요. 누르면 미션 참여가 켜지고(주황), 다시 누르면 꺼져요. 꺼진 상태로 찍으면 그냥 사진이에요. 미션을 마친 날에는 칩이 "✓ 오늘 미션 완료"로 바뀌어요.',
+  s:[[cam(`<div style="position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center"><span class="chip" style="background:rgba(21,16,13,.75);border:1.5px solid rgba(255,251,245,.5)">${STAR} 오늘 미션 · ${M} <span style="opacity:.7">참여 안 함</span></span></div>`),'① 기본: 미션 끔 (그냥 찍기)'],
+     [cam(`<div style="position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center"><span class="chip" style="background:#B4532E">${STAR} ${M} · 미션 참여 중</span></div>`),'② 칩을 누르면 미션 참여'],
+     [cam(`<div style="position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center"><span class="chip" style="background:#2F7D4F">${CHK} 오늘 미션 완료 · ${M}</span></div>`),'③ 완료 후: 완료 표시가 남아요']]},
+ {n:'셔터 옆 미션 버튼', d:'셔터 왼쪽에 별 버튼이 있어요. 누르면 오늘 미션 카드가 잠깐 펼쳐지고, 켜진 상태에서 찍으면 미션으로 기록돼요. 화면 위를 가리지 않아요.',
+  s:[[cam('', `<span class="side" style="color:#F2B27A">${STAR}</span><span class="shut"></span><span class="side"></span>`),'① 기본: 별 버튼만 보여요'],
+     [cam(`<div style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(21,16,13,.85);border-radius:14px;padding:10px 12px;font-size:12.5px"><b style="color:#F2B27A">${STAR} 오늘 미션</b><div style="font:700 16px 'Gowun Batang';margin:2px 0">${M}</div><span style="opacity:.75">이대로 찍으면 미션으로 기록돼요</span></div>`, `<span class="side" style="background:#B4532E;color:#fff">${STAR}</span><span class="shut"></span><span class="side"></span>`),'② 누르면 미션 켜짐'],
+     [cam('', `<span class="side" style="background:#2F7D4F;color:#fff">${CHK}</span><span class="shut"></span><span class="side"></span>`),'③ 완료 후: 초록 체크로 바뀌어요']]},
+ {n:'찍기 전에 고르기', d:'"지금 찍기"를 누르면 먼저 짧은 선택 창이 떠요. "오늘의 미션으로 찍기"와 "그냥 찍기" 중 하나를 고르고 카메라로 넘어가요. 가장 분명하지만 한 번 더 눌러야 해요.',
+  s:[[cam('', '', `<div style="position:absolute;inset:0;background:rgba(21,16,13,.55)"></div><div class="sheet"><b style="font-size:15px">무엇을 찍을까요?</b><button class="btn pri" style="margin-top:12px;justify-content:space-between;padding:0 16px"><span>${STAR} 오늘의 미션으로 찍기</span><span class="one" style="font-weight:500;font-size:12px;max-width:120px">${M}</span></button><button class="btn sec" style="margin-top:8px">그냥 찍기</button></div>`),'① 지금 찍기를 누르면'],
+     [cam('', '', `<div style="position:absolute;inset:0;background:rgba(21,16,13,.55)"></div><div class="sheet"><b style="font-size:15px">무엇을 찍을까요?</b><button class="btn" style="margin-top:12px;justify-content:space-between;padding:0 16px;background:#DDEFE3;color:#1F5C38"><span>${CHK} 오늘 미션 완료</span><span class="one" style="font-weight:500;font-size:12px;max-width:120px">${M}</span></button><button class="btn pri" style="margin-top:8px">그냥 찍기</button></div>`),'② 완료 후: 미션 줄에 완료 표시']]},
+ {n:'찍고 나서 고르기', d:'카메라는 그대로 두고, 찍은 다음 확인 화면에서 "이 사진을 오늘 미션으로 올리기"를 켜고 끌 수 있어요. 찍는 순간에는 아무것도 신경 쓰지 않아도 돼요. 지금 앱 방식과 가장 비슷해요.',
+  s:[[`<div class="ph" style="background:var(--paper)"><div style="padding:14px;font:700 16px 'Gowun Batang';text-align:center">오늘의 한 장</div><div style="margin:0 14px;background:#fff;padding:8px 8px 12px;border-radius:4px;box-shadow:0 4px 12px rgba(59,42,32,.15)"><div style="height:250px"><img class="c" src="${PH(K)}" alt=""></div></div><div style="margin:14px;background:#FFFBF5;border:1px solid #E8DCCB;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center"><span style="width:44px;height:26px;border-radius:13px;background:#B4532E;position:relative;flex:none"><span style="position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff"></span></span><div style="min-width:0"><b style="font-size:13px">오늘 미션으로 올리기</b><div class="one" style="font-size:11px;color:#7A6352">${STAR} ${M}</div></div></div><div style="margin:auto 14px 16px"><button class="btn pri">달력에 기록하기</button></div></div>`,'① 확인 화면에서 켜고 끄기'],
+     [`<div class="ph" style="background:var(--paper)"><div style="padding:14px;font:700 16px 'Gowun Batang';text-align:center">오늘의 한 장</div><div style="margin:0 14px;background:#fff;padding:8px 8px 12px;border-radius:4px;box-shadow:0 4px 12px rgba(59,42,32,.15)"><div style="height:250px"><img class="c" src="${PH(K2)}" alt=""></div></div><div style="margin:14px;background:#DDEFE3;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;color:#1F5C38"><span style="width:26px;height:26px;border-radius:13px;background:#2F7D4F;color:#fff;display:flex;align-items:center;justify-content:center;flex:none">${CHK}</span><div style="min-width:0"><b style="font-size:13px">오늘 미션은 이미 완료했어요</b><div class="one" style="font-size:11px">${M} · 이 사진은 일반 사진으로 올라가요</div></div></div><div style="margin:auto 14px 16px"><button class="btn pri">달력에 기록하기</button></div></div>`,'② 완료 후: 완료 표시만 보여요']]}
+];
+const NAVROW=`<section><div class="ch"><b>+</b><h2>공통: 하단 찍기 버튼 배지</h2></div><p class="cd">어느 시안을 고르든, 홈에서도 미션이 남았는지 알 수 있게 찍기 버튼에 작은 배지를 달아요.</p><div class="row"><div class="col">${navPh(`<span class="bd">${STAR}</span>`)}<p class="lab">미션이 남았을 때 ★</p></div><div class="col">${navPh(`<span class="bd ok">${CHK}</span>`)}<p class="lab">미션 완료 ✓</p></div></div></section>`;
+document.getElementById('root').innerHTML = V.map((v,i)=>`<section><div class="ch"><b>${String.fromCharCode(65+i)}</b><h2>${v.n}</h2></div><p class="cd">${v.d}</p><div class="row">${v.s.map(([h,l])=>`<div class="col">${h}<p class="lab">${l}</p></div>`).join('')}</div></section>`).join('') + NAVROW;
+</script>
+</body>
+</html>

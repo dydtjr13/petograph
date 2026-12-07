@@ -204,7 +204,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .lostcar{margin:0 0 10px}
 .lc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .lc-track::-webkit-scrollbar{display:none}
-.lc-slide{flex:0 0 100%;scroll-snap-align:center}
+.lc-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center}
 .lc-slide .lostbar{margin-bottom:0}
 .lc-dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
 .lc-dots span{width:6px;height:6px;border-radius:3px;background:#D8CBB8;transition:width .2s}
@@ -239,6 +239,8 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
  .cam,.review{left:50%;right:auto;width:min(520px,100vw);transform:translateX(-50%);box-shadow:0 0 0 100vmax rgba(43,33,27,.55)}
  .zv{position:fixed}
  .toast{bottom:40px}
+ #dr .mcard{margin:0 0 14px}
+ #dl,#dr{overflow-x:hidden}
  #dr .mcard>div:nth-child(2){flex-direction:column;align-items:stretch;gap:10px}
  #dr .mcard .serif{white-space:normal;overflow:visible}
  #dr .mcard .btn{width:100%}
@@ -282,7 +284,7 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
   </div>
 </div>
 
-<script src="app.js?v=11"></script>
-<script src="features.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="features.js?v=13"></script>
 </body>
 </html>

@@ -862,7 +862,7 @@ function deskRight(){
   const items=[];
   if(LOST && PETS[LOST.pet]) items.push(`<button class="lostbar" style="width:100%;margin:0 0 8px" onclick="openLostDetail('mine')"><div class="lav">${img(avatarOf(LOST.pet),'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostBanner',pName(PETS[LOST.pet]),t('lostSince',minsSince(LOST.since))))}</b><span class="one" style="font-size:12px;opacity:.9">${esc(LOST.place)}</span></span></button>`);
   EX_LOSTS.forEach(x=>items.push(`<button class="lostbar soft" style="width:100%;margin:0 0 8px" onclick="openLostDetail(${jsArg(x.id)})"><div class="lav">${img(x.photo,'',100)}</div><span style="flex:1;min-width:0;text-align:left"><b class="one">${esc(t('lostNear',tr(x.name),x.km))}</b><span class="one" style="font-size:12px">${t('exampleTag')} · ${esc(tr(x.place))}</span></span></button>`));
-  return `<div style="margin:0 -16px">${missionCard()}</div>
+  return `${missionCard()}
     <div class="box" style="margin:0 0 14px"><h3 style="margin:0 0 10px;font:700 16px 'Gowun Batang',serif">${t('nearLost')}</h3>${items.join('')}</div>`;
 }
 const __render2 = window.render;
@@ -1104,7 +1104,7 @@ function lostCarousel(){
   return `<div class="lostcar"><div class="lc-track" id="lctrack">${slides.map(s=>`<div class="lc-slide">${s}</div>`).join('')}</div>${slides.length>1?`<div class="lc-dots" id="lcdots">${slides.map((_,i)=>`<span class="${i===0?'on':''}"></span>`).join('')}</div>`:''}</div>`;
 }
 function deskRight(){
-  return `<div style="margin:0 -16px">${missionCard()}</div>
+  return `${missionCard()}
     <div class="box" style="margin:0 0 14px;padding:14px 0 12px"><h3 style="margin:0 16px 10px;font:700 16px 'Gowun Batang',serif">${t('nearLost')}</h3>${lostCarousel()}</div>
     <div class="adslot" role="complementary" aria-label="${t('adSlot')}">${t('adSlot')}<small>320 × 100</small></div>`;
 }

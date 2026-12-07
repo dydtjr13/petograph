@@ -412,6 +412,8 @@ function vMe(){
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-cal.html">${LANG==='ko'?'달력 미션 표시 시안 보기':'Mission marker concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="pc.html">${LANG==='ko'?'PC 화면 시안 보기':'Desktop concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="mission-bar.html">${LANG==='ko'?'미션 바 시안 보기':'Mission bar concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="shoot-mission.html">${LANG==='ko'?'지금 찍기 + 미션 시안 보기':'Shoot + mission concepts (Korean)'}</a>
+    <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="admin-concepts.html">${LANG==='ko'?'관리자 화면 시안 보기':'Admin concepts (Korean)'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20;margin-bottom:8px" href="./?poster=1">${LANG==='ko'?'실종 전단 디자인 3종 보기':'Lost poster styles'}</a>
     <a class="btn sec" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#3B2A20" href="logos.html">${t('logos')}</a></div>
   <p class="credit">${t('localNote')}</p>`;
