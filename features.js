@@ -1709,7 +1709,7 @@ window.openLostForm = function(k){
 };
 async function previewPoster(){
   if(!LF) return; const place=((document.getElementById('lf-place')||{}).value||'').trim();
-  const L = {pet:LF.pet, feats:LF.feats.slice(), place: place || '—', when:t('lostWhens')[LF.when], date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`};
+  const L = {pet:LF.pet, feats:LF.feats.slice(), place: place || '—', when:t('lostWhens')[LF.when], whenIdx:LF.when, since:Date.now(), date:`${TODAY.y}-${String(TODAY.m+1).padStart(2,'0')}-${String(TODAY.d).padStart(2,'0')}`};
   let url=''; try{ url = (await buildPosterCanvas(L)).toDataURL('image/png'); }catch(e){ toast(t('imgFail')); return; }
   const el=document.createElement('div'); el.className='dim'; el.style.zIndex='55';
   el.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(t('posterPrev'))}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px"><h3 class="one" style="min-width:0">${t('posterPrev')}</h3><button class="btn sec" style="height:40px;flex:none;display:flex" onclick="this.closest('.dim').remove()">${t('close')}</button></div>
@@ -1730,6 +1730,70 @@ const __petChips19 = window.petChips;
 window.petChips = function(onPick){
   return __petChips19(onPick).replace(/(<button class="chip[^"]*"[^>]*>)([^<]*?)<\/button>/g, (m, open, label)=> label.trim() && !/^\S+\s*$/.test(label.trim()) || label.trim()==='+' ? m : `${open}${t('newPetChip')}</button>`);
 };
+
+/* =========================================================
+   v20 — 실종 전단: 글자 세로 가운데 정렬 · 잃어버린 때를 '몇 월 며칠 몇 시'로
+   ========================================================= */
+const WEEK_KO='일월화수목금토', WEEK_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function whenIndex(L){ if(L.whenIdx!=null) return L.whenIdx; const a=D.ko.lostWhens.indexOf(L.when), b=D.en.lostWhens.indexOf(L.when); return a>=0?a:b>=0?b:0; }
+/* 잃어버린 때: 신고한 시각에서 고른 만큼 거슬러 올라가 실제 날짜·시각으로 */
+function lostAtText(L){
+  const idx = whenIndex(L), base = L.since || Date.now(); const MIN=60000;
+  const back = [0,30,60,180][idx]; let d = new Date(back!=null ? base - back*MIN : base);
+  if(idx===5) d = new Date(base - 86400000);
+  const m=d.getMonth()+1, dd=d.getDate(), wk = LANG==='ko'?WEEK_KO[d.getDay()]:WEEK_EN[d.getDay()];
+  let h=d.getHours(), mi=Math.round(d.getMinutes()/5)*5; if(mi===60){ mi=0; h=(h+1)%24; }
+  const ko = LANG==='ko', approx = idx>=1 && idx<=3;
+  const time = ko ? `${h<12?'오전':'오후'} ${(h%12)||12}:${String(mi).padStart(2,'0')}` : `${(h%12)||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}`;
+  const day = ko ? `${m}월 ${dd}일 (${wk})` : `${wk}, ${MON_EN[m-1]} ${dd}`;
+  if(idx===4) return ko ? `${day} 오전` : `${day} · morning`;
+  if(idx===5) return ko ? `${day} · 어제` : `${day} · yesterday`;
+  return ko ? `${day} ${time}${approx?'쯤':''}` : `${day} · ${approx?'around ':''}${time}`;
+}
+/* 글자를 실제 글자 높이 기준으로 세로 가운데에 놓기 */
+function textMid(x, text, cxv, cy, align){
+  x.textAlign = align||'left'; x.textBaseline='alphabetic';
+  const m = x.measureText(text); const asc = m.actualBoundingBoxAscent||0, desc = m.actualBoundingBoxDescent||0;
+  x.fillText(text, cxv, cy + (asc - desc)/2);
+}
+window.buildPosterCanvas = async function(L){
+  const p = PETS[L.pet]; const nm = pName(p); const head = t('posterHead',p.type);
+  const feats = (L.feats||[]).slice(0,3); const when = lostAtText(L);
+  const all = [head, nm, kindText(p), L.place, when, feats.join(''), t('pLastPlace'), t('pLastTime'), t('pFooter'), 'PETGRAPH 0123456789·:()'].join('');
+  await ensureFonts([["900 84px 'Noto Sans KR'", all],["700 44px 'Noto Sans KR'", all],["500 30px 'Noto Sans KR'", all]]);
+  const W=1080, H=1520, M=72; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#FFFFFF'; x.fillRect(0,0,W,H);
+  // 1) 제목 띠 0~180
+  const BAND=180; x.fillStyle='#C2410C'; x.fillRect(0,0,W,BAND);
+  x.fillStyle='#FFFFFF'; const hd = fitText(x, head, W-M*2, "900 {s}px 'Noto Sans KR', sans-serif", 80, 52); textMid(x, hd, W/2, BAND/2, 'center');
+  // 2) 사진 180~800 (글씨 없음)
+  const PH0=BAND, PH1=800; cover(x, await loadImg(avatarOf(L.pet) || L.photo), 0, PH0, W, PH1-PH0, 0);
+  // 3) 이름 줄: 이름(왼쪽) · 품종(오른쪽)을 같은 가운데 높이에
+  const FOOT=110, chipsH = feats.length ? 56+28 : 0, blockH = 100 + chipsH + 3 + 34 + 2*112 - 20;
+  const top0 = PH1 + Math.max(24, ((H-FOOT) - PH1 - blockH)/2);
+  const NY = top0 + 50; x.fillStyle='#1E1611'; const nmT = fitText(x, nm, 600, "900 {s}px 'Noto Sans KR', sans-serif", 68, 44); textMid(x, nmT, M, NY, 'left');
+  x.fillStyle='#6B5444'; const kd = fitText(x, kindText(p), W-M*2-x.measureText(nmT).width-40, "500 {s}px 'Noto Sans KR', sans-serif", 32, 24); textMid(x, kd, W-M, NY, 'right');
+  // 4) 특징 칩
+  let y = NY + 50;
+  if(feats.length){ let cxp=M; const ch=56;
+    feats.forEach(f=>{ x.font="700 26px 'Noto Sans KR', sans-serif"; const w=x.measureText(f).width+44; if(cxp+w>W-M) return;
+      x.fillStyle='#FBE3D6'; x.beginPath(); x.roundRect(cxp,y,w,ch,ch/2); x.fill(); x.fillStyle='#8F2D07'; textMid(x, f, cxp+22, y+ch/2, 'left'); cxp+=w+12; });
+    y += ch + 28; }
+  // 5) 구분선 + 정보 두 줄 (라벨 · 값)
+  x.fillStyle='#EFE6D8'; x.fillRect(M, y, W-M*2, 3); y += 34;
+  const rowH = 112;
+  [[t('pLastPlace'), L.place||'—'],[t('pLastTime'), when]].forEach(([l,v],i)=>{ const ry = y + i*rowH;
+    x.fillStyle='#7A6352'; x.font="500 28px 'Noto Sans KR', sans-serif"; textMid(x, l, M, ry+18, 'left');
+    x.fillStyle='#1E1611'; const vv = fitText(x, v, W-M*2, "700 {s}px 'Noto Sans KR', sans-serif", 44, 30); textMid(x, vv, M, ry+70, 'left'); });
+  // 6) 하단 띠: 안내(왼쪽) · 로고(오른쪽) 같은 가운데 높이
+  x.fillStyle='#F7F1E8'; x.fillRect(0,H-FOOT,W,FOOT); const FY=H-FOOT/2;
+  x.fillStyle='#3B2A20'; const ft = fitText(x, t('pFooter'), W-M*2-330, "700 {s}px 'Noto Sans KR', sans-serif", 28, 20); textMid(x, ft, M, FY, 'left');
+  x.font="900 36px 'Noto Sans KR', sans-serif"; const wm = x.measureText('PETGRAPH'); drawWordmark(x, W-M, FY + ((wm.actualBoundingBoxAscent||0)-(wm.actualBoundingBoxDescent||0))/2, 36);
+  return c;
+};
+/* 신고할 때 고른 '언제'를 숫자로도 저장 */
+const __submitLost20 = window.submitLost;
+window.submitLost = function(){ const idx = LF ? LF.when : null; const fix=()=>{ if(LOST && idx!=null && LOST.whenIdx==null){ LOST.whenIdx = idx; try{ saveLost(); }catch(e){} } }; const r = __submitLost20.apply(this, arguments); fix(); if(r && r.then) r.then(fix); return r; };
 
 /* ---------- 시작 ---------- */
 applyStatic(); render();
