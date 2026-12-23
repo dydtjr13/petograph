@@ -1795,5 +1795,143 @@ window.buildPosterCanvas = async function(L){
 const __submitLost20 = window.submitLost;
 window.submitLost = function(){ const idx = LF ? LF.when : null; const fix=()=>{ if(LOST && idx!=null && LOST.whenIdx==null){ LOST.whenIdx = idx; try{ saveLost(); }catch(e){} } }; const r = __submitLost20.apply(this, arguments); fix(); if(r && r.then) r.then(fix); return r; };
 
+/* =========================================================
+   v21 — 상단 설정 버튼(로그인 · 로그아웃 · 언어 · 관리자 모드)
+         실종 신고: 특징 직접 쓰기 · 마지막으로 본 날짜와 시각 직접 고르기 · 전단 제목 가운데 정렬
+   ========================================================= */
+Object.assign(D.ko, { settings:'설정', setAccount:'계정', setLogin:'로그인 · 회원가입', setLogout:'로그아웃', setLoggedOut:'로그아웃했어요', setLoggedIn:n=>`${n}님, 반가워요`,
+  setLoginSub:'사진과 기록을 안전하게 보관해요', setLang:'언어', setAdmin:'관리자 모드', setAdminDesc:'사진 검수 · 신고 · 실종 관리', setShare:'PETOGRAPH 링크 공유하기', setHome:'홈 화면에 추가하기', setHomeDesc:'전체 화면으로 앱처럼 써요',
+  setHomeIOS:'사파리 아래쪽 공유 버튼 ⬆︎ › 홈 화면에 추가', setHomeAnd:'크롬 오른쪽 위 ⋮ › 홈 화면에 추가', setVersion:'버전', setMock:'시안: 실제 로그인은 서버를 연결하면 동작해요', loginAsAdmin:'관리자 계정으로 로그인 (시안)', setSignedWith:p=>`${p}로 로그인함`,
+  lostFeat:'특징 (직접 적어 주세요 · 최대 3개)', lostFeatPh:['예) 갈색 털, 오른쪽 귀만 접힘','예) 빨간 목줄','예) 겁이 많아요'],
+  lostWhen:'마지막으로 본 날짜와 시각', lostQuick:['지금','30분 전','1시간 전','3시간 전'], lostWhenFuture:'아직 오지 않은 시각이에요', lostWhenOld:'30일 이내만 고를 수 있어요' });
+Object.assign(D.en, { settings:'Settings', setAccount:'Account', setLogin:'Sign in · Sign up', setLogout:'Sign out', setLoggedOut:'Signed out', setLoggedIn:n=>`Welcome, ${n}`,
+  setLoginSub:'Keep photos and records safe', setLang:'Language', setAdmin:'Admin mode', setAdminDesc:'Photo review · reports · lost pets', setShare:'Share PETOGRAPH link', setHome:'Add to Home Screen', setHomeDesc:'Use it full screen like an app',
+  setHomeIOS:'Safari Share ⬆︎ › Add to Home Screen', setHomeAnd:'Chrome ⋮ › Add to Home screen', setVersion:'Version', setMock:'Concept: real sign-in works once the server is connected', loginAsAdmin:'Sign in as admin (concept)', setSignedWith:p=>`Signed in with ${p}`,
+  lostFeat:'Features (write your own · up to 3)', lostFeatPh:['e.g. Brown fur, one folded ear','e.g. Red collar','e.g. Very shy'],
+  lostWhen:'Last seen date and time', lostQuick:['Now','30 min ago','1 hr ago','3 hr ago'], lostWhenFuture:"That time hasn't happened yet", lostWhenOld:'Pick a time within the last 30 days' });
+const APP_VER = '0.9 · 2026.12';
+const PROVIDERS = {kakao:['카카오','Kakao'], naver:['네이버','Naver'], apple:['Apple','Apple'], google:['Google','Google'], email:['이메일','Email']};
+const ADMIN_FALLBACK = [{id:'u1',name:'김대표',email:'owner@petograph.app',role:'super'},{id:'u2',name:'이운영',email:'ops@petograph.app',role:'super'}];
+function account(){ return lsGet('petograph_account', null); }
+function adminOf(acc){ if(!acc || !acc.email) return null; const list = lsGet('petograph_admin_users', null) || ADMIN_FALLBACK; return list.find(a=>a.email===acc.email) || null; }
+
+/* ---------- 상단 공유 버튼 → 설정 버튼 ---------- */
+(function(){ const b=document.getElementById('hb-share'); if(!b) return; b.id='hb-set'; b.setAttribute('onclick','openSettings()'); b.setAttribute('aria-label', t('settings'));
+  b.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+})();
+const __applyStatic21 = window.applyStatic;
+window.applyStatic = function(){ __applyStatic21(); const b=document.getElementById('hb-set'); if(b) b.setAttribute('aria-label', t('settings')); };
+
+const SROW = (icon, title, sub, onclick, right, extra)=>`<button type="button" class="srow" onclick="${onclick}" ${extra||''}><span class="sic">${icon}</span><span style="flex:1;min-width:0;text-align:left"><b class="one" style="display:block;font-size:14px">${title}</b>${sub?`<span class="sub one" style="display:block;font-size:12px">${sub}</span>`:''}</span>${right||'<span style="color:#7A6352;flex:none">›</span>'}</button>`;
+function openSettings(){
+  const acc = account(), adm = adminOf(acc);
+  const ios = /iP(hone|od|ad)/.test(navigator.userAgent);
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('settings')}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${t('settings')}</h3><button class="btn sec" style="height:40px;flex:none;display:flex" onclick="closeLayer()">${t('close')}</button></div>
+    <div class="sgrp">${t('setAccount')}</div>
+    <div class="sbox">${acc ? `<div class="srow" style="cursor:default"><span class="sic" style="background:#3B2A20;color:#fff;font-weight:900">${esc((acc.name||'?').slice(0,1))}</span><span style="flex:1;min-width:0"><b class="one" style="display:block;font-size:14px">${esc(acc.name)}</b><span class="sub one" style="display:block;font-size:12px">${esc(t('setSignedWith', (PROVIDERS[acc.provider]||['',''])[LANG==='ko'?0:1]))}${adm?' · '+(LANG==='ko'?'관리자':'Admin'):''}</span></span></div>
+        ${SROW('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg>', t('setLogout'), '', 'doLogout()')}`
+      : SROW('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>', t('setLogin'), t('setLoginSub'), 'openLogin()')}</div>
+    ${adm ? `<div class="sgrp">${t('setAdmin')}</div><div class="sbox">${SROW('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>', t('setAdmin'), t('setAdminDesc'), 'goAdmin()', '', 'style="background:#FBE3D6"')}</div>` : ''}
+    <div class="sgrp">${t('setLang')}</div>
+    <div class="sbox" style="padding:10px"><div class="seg2">${[['ko','한국어'],['en','English']].map(([l,n])=>`<button type="button" class="${LANG===l?'on':''}" aria-pressed="${LANG===l}" onclick="${LANG===l?'':`setLang('${l}')`}">${n}</button>`).join('')}</div></div>
+    <div class="sgrp">PETOGRAPH</div>
+    <div class="sbox">${SROW('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>', t('setShare'), '', 'shareLink()')}
+      ${isStandalone()?'':SROW('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 9v6M9 12h6"/></svg>', t('setHome'), ios?t('setHomeIOS'):t('setHomeAnd'), `toast(${jsArg(ios?t('setHomeIOS'):t('setHomeAnd'))})`)}
+      <div class="srow" style="cursor:default"><span class="sic">i</span><span style="flex:1"><b style="font-size:14px">${t('setVersion')}</b></span><span class="sub" style="flex:none">${APP_VER}</span></div></div>
+  </div></div>`);
+}
+function goAdmin(){ const adm = adminOf(account()); if(!adm){ toast(t('loginSoon')); return; } lsSet('petograph_admin_me', adm.id); location.href = 'admin.html'; }
+function doLogout(){ lsSet('petograph_account', null); try{ localStorage.removeItem('petograph_account'); }catch(e){} closeLayer(); render(); toast(t('setLoggedOut')); }
+function mockLogin(provider, asAdmin){
+  const acc = asAdmin ? {provider:'kakao', name:'김대표', email:'owner@petograph.app'} : {provider, name: LANG==='ko'?'콩이 보호자':'Kongi parent', email:''};
+  lsSet('petograph_account', acc); closeLayer(); render(); toast(t('setLoggedIn', acc.name)); setTimeout(openSettings, 300);
+}
+/* 로그인 창: 시안이라 눌러도 '로그인한 것처럼' 바뀌어요 */
+window.openLogin = function(){
+  const P = [['kakao','#FEE500','#191919'],['naver','#03C75A','#fff'],['apple','#000','#fff'],['google','#fff','#3B2A20']];
+  layer(`<div class="dim" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="${t('loginTitle')}">
+    <div style="display:flex;justify-content:flex-end"><button class="ic" aria-label="${t('close')}" onclick="closeLayer()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2A20" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="center" style="gap:6px;margin-bottom:18px">${WORDMARK(30)}<h3 style="margin-top:8px">${t('loginTitle')}</h3><p class="sub" style="margin:0;text-align:center">${t('guestDesc')}</p></div>
+    ${P.map(([id,bg,fg])=>`<button class="btn" style="width:100%;margin-bottom:8px;display:flex;background:${bg};color:${fg};${id==='google'?'border:1.5px solid #D8CBB8':''}" onclick="mockLogin('${id}')">${t('loginWith', PROVIDERS[id][LANG==='ko'?0:1])}</button>`).join('')}
+    <button class="btn sec" style="width:100%;display:flex" onclick="mockLogin('email')">${t('loginWith', t('email'))}</button>
+    <p class="sub" style="font-size:11px;text-align:center;margin:12px 0 0">${t('loginTerms')}</p>
+    <p class="sub" style="font-size:11px;text-align:center;margin:6px 0 0">${t('setMock')}</p>
+    <button style="border:0;background:none;color:#7A6352;font-size:12px;text-decoration:underline;width:100%;height:40px" onclick="mockLogin('kakao', true)">${t('loginAsAdmin')}</button>
+  </div></div>`);
+};
+/* 프로필의 계정 카드도 로그인 상태를 따라가요 */
+const __accountCard21 = window.accountCard;
+window.accountCard = function(){ const acc=account(); if(!acc) return __accountCard21();
+  return `<button class="acct" onclick="openSettings()"><div style="flex:1;min-width:0;text-align:left"><b class="one" style="font-size:14px;display:block">${esc(acc.name)}</b><div class="sub one" style="font-size:11.5px;margin-top:2px">${esc(t('setSignedWith', (PROVIDERS[acc.provider]||['',''])[LANG==='ko'?0:1]))}</div></div><span class="pill" style="background:#EFE6D8;color:#3B2A20;flex:none">${t('settings')}</span></button>`; };
+
+/* ---------- 실종 신고: 특징은 직접 쓰고, 날짜 · 시각은 직접 고르기 ---------- */
+const pad2 = n=>String(n).padStart(2,'0');
+const ymdL = d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`, hmL = d=>`${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function lfReadAt(){ const dv=(document.getElementById('lf-date')||{}).value, tv=(document.getElementById('lf-time')||{}).value;
+  if(!dv) return null; const [y,m,d]=dv.split('-').map(Number), [h,mi]=(tv||'00:00').split(':').map(Number); return new Date(y,m-1,d,h||0,mi||0).getTime(); }
+function lfSetAt(ms){ const d=new Date(ms); d.setSeconds(0,0); const di=document.getElementById('lf-date'), ti=document.getElementById('lf-time'); if(di) di.value=ymdL(d); if(ti) ti.value=hmL(d); if(LF) LF.at=d.getTime(); }
+function lfFeatsRead(){ return [...document.querySelectorAll('.lf-feat')].map(i=>i.value.trim()).filter(Boolean).slice(0,3); }
+const __openLostForm21 = window.openLostForm;
+window.openLostForm = function(k){
+  if(LF && LF.pet===k && !Array.isArray(LF.free)) LF.free = []; 
+  __openLostForm21(k);
+  if(!LF.free) LF.free = [];
+  const feats = document.getElementById('lf-feats');
+  if(feats){ const fld = feats.closest('.fld'); fld.innerHTML = `<label>${t('lostFeat')}</label>${[0,1,2].map(i=>`<input class="inp lf-feat" maxlength="30" value="${esc(LF.free[i]||'')}" placeholder="${esc(t('lostFeatPh')[i])}" oninput="LF.free[${i}]=this.value" style="margin-bottom:6px">`).join('')}`; }
+  const when = document.getElementById('lf-when');
+  if(when){ const fld = when.closest('.fld'); const now = new Date(); const min = new Date(Date.now()-30*86400000);
+    fld.innerHTML = `<label>${t('lostWhen')}</label>
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px"><input id="lf-date" class="inp" type="date" max="${ymdL(now)}" min="${ymdL(min)}" aria-label="${LANG==='ko'?'날짜':'Date'}" onchange="LF.at=lfReadAt()"><input id="lf-time" class="inp" type="time" step="300" aria-label="${LANG==='ko'?'시각':'Time'}" onchange="LF.at=lfReadAt()"></div>
+      <div class="tagwrap" style="margin-top:8px">${t('lostQuick').map((q,i)=>`<button type="button" class="tg" onclick="lfSetAt(Date.now()-${[0,30,60,180][i]}*60000)">${q}</button>`).join('')}</div>`;
+    lfSetAt(LF.at || Date.now()); }
+};
+window.submitLost = async function(){
+  const place=(document.getElementById('lf-place')||{}).value||''; if(!place.trim()){ toast(t('lostNeedPlace')); return; }
+  const at = lfReadAt() || Date.now();
+  if(at > Date.now()+60000){ toast(t('lostWhenFuture')); return; }
+  if(at < Date.now()-30*86400000){ toast(t('lostWhenOld')); return; }
+  const d = new Date(at);
+  LOST = {pet:LF.pet, feats:lfFeatsRead(), place:place.trim(), lat:LF.lat, lng:LF.lng, lostAt:at, when:'', since:at, reportedAt:Date.now(),
+    date:ymdL(d), sightings:[]};
+  LOST.when = lostAtText(LOST);
+  saveLost(); LF=null; S.tab='feed'; render(); toast(t('lostSent')); showPoster(LOST);
+};
+/* 전단 미리보기도 지금 쓴 특징 · 시각 그대로 */
+window.previewPoster = async function(){
+  if(!LF) return; const place=((document.getElementById('lf-place')||{}).value||'').trim(); const at = lfReadAt() || Date.now();
+  const L = {pet:LF.pet, feats:lfFeatsRead(), place: place || '—', lostAt:at, since:at, date:ymdL(new Date(at))};
+  let url=''; try{ url = (await buildPosterCanvas(L)).toDataURL('image/png'); }catch(e){ toast(t('imgFail')); return; }
+  const el=document.createElement('div'); el.className='dim'; el.style.zIndex='55';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(t('posterPrev'))}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px"><h3 class="one" style="min-width:0">${t('posterPrev')}</h3><button class="btn sec" style="height:40px;flex:none;display:flex" onclick="this.closest('.dim').remove()">${t('close')}</button></div>
+    <img src="${url}" alt="" style="width:100%;border-radius:12px;box-shadow:0 6px 18px rgba(59,42,32,.15);display:block"><p class="sub" style="font-size:12px;text-align:center;margin:10px 0 0">${t('posterPrevNote')}</p></div>`;
+  el.addEventListener('click', e=>{ if(e.target===el) el.remove(); });
+  document.getElementById('phone').appendChild(el);
+};
+/* 잃어버린 때: 직접 고른 시각이 있으면 그대로 (쯤 없이) */
+const __lostAtText21 = window.lostAtText;
+window.lostAtText = function(L){
+  if(!L || L.lostAt==null) return __lostAtText21(L);
+  const d=new Date(L.lostAt), m=d.getMonth()+1, dd=d.getDate(), wk = LANG==='ko'?WEEK_KO[d.getDay()]:WEEK_EN[d.getDay()], h=d.getHours(), mi=d.getMinutes();
+  return LANG==='ko' ? `${m}월 ${dd}일 (${wk}) ${h<12?'오전':'오후'} ${(h%12)||12}:${pad2(mi)}` : `${wk}, ${MON_EN[m-1]} ${dd} · ${(h%12)||12}:${pad2(mi)} ${h<12?'AM':'PM'}`;
+};
+
+/* ---------- 전단 제목: 글자 폭을 직접 재서 정확히 가운데에 ---------- */
+function textCenterBox(x, text, cx, cy){
+  x.textAlign='left'; x.textBaseline='alphabetic';
+  const m = x.measureText(text); const w = (m.actualBoundingBoxLeft!=null && m.actualBoundingBoxRight!=null) ? (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) : m.width;
+  const left = (m.actualBoundingBoxLeft!=null ? m.actualBoundingBoxLeft : 0);
+  const asc = m.actualBoundingBoxAscent!=null ? m.actualBoundingBoxAscent : parseFloat(x.font)*0.8, desc = m.actualBoundingBoxDescent!=null ? m.actualBoundingBoxDescent : parseFloat(x.font)*0.12;
+  x.fillText(text, cx - w/2 + left, cy + (asc - desc)/2);
+}
+const __buildPoster21 = window.buildPosterCanvas;
+window.buildPosterCanvas = async function(L){
+  const c = await __buildPoster21(L); const x = c.getContext('2d'); const W=c.width, BAND=180, M=72;
+  const head = t('posterHead', PETS[L.pet].type);
+  x.fillStyle='#C2410C'; x.fillRect(0,0,W,BAND); x.fillStyle='#FFFFFF';
+  const hd = fitText(x, head, W-M*2, "900 {s}px 'Noto Sans KR', sans-serif", 76, 48); textCenterBox(x, hd, W/2, BAND/2);
+  return c;
+};
+
 /* ---------- 시작 ---------- */
 applyStatic(); render();

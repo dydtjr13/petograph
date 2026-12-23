@@ -350,6 +350,15 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 .btn.pop{animation:kbtn .35s}
 @keyframes kbtn{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
 .dsel{text-align:center;text-align-last:center}
+.sgrp{font-size:12px;font-weight:700;color:var(--muted);margin:16px 4px 6px}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;background:none;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.srow + .srow{border-top:1px solid var(--line)}
+.sic{width:34px;height:34px;border-radius:17px;background:#EFE6D8;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink);font-weight:700}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EFE6D8;border-radius:22px;padding:4px}
+.seg2 button{height:40px;border:0;border-radius:18px;background:none;font:700 14px 'Noto Sans KR',sans-serif;color:var(--muted)}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+input[type=date].inp,input[type=time].inp{min-width:0;width:100%;-webkit-appearance:none;appearance:none;text-align:left}
 .credit{font-size:10.5px;color:var(--muted);text-align:center;padding:4px 16px 18px}
 .credit a{color:var(--muted)}
 </style>
@@ -382,6 +391,6 @@ nav{flex:none;display:flex;align-items:flex-end;background:var(--card);border-to
 </div>
 
 <script src="app.js?v=16"></script>
-<script src="features.js?v=20"></script>
+<script src="features.js?v=21"></script>
 </body>
 </html>
